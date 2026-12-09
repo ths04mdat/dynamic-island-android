@@ -1,0 +1,7 @@
+# Copy this file to `signing.properties` (gitignored) to sign Release APKs with your own keystore.
+# Alternatively, supply ISLAND_KEYSTORE_PATH, ISLAND_KEYSTORE_PASS, ISLAND_KEY_ALIAS, ISLAND_KEY_PASS via env vars.
+# If omitted, Release builds fall back gracefully to the local debug signing key.
+storeFile=keystore/your-release.jks
+storePassword=CHANGE_ME
+keyAlias=your_alias
+keyPassword=CHANGE_ME

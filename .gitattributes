@@ -1,0 +1,11 @@
+# Auto detect text files and normalize line endings
+* text=auto
+
+# Keep Unix LF for shell scripts (required by Linux CI runners)
+gradlew text eol=lf
+*.sh text eol=lf
+
+# Keep Windows CRLF for Windows batch & PowerShell scripts
+gradlew.bat text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

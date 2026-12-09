@@ -1,0 +1,130 @@
+# Dynamic Island for Android (`v4.4.4`)
+
+[![Android CI](https://github.com/ths04mdat/dynamic-island-android/actions/workflows/android-ci.yml/badge.svg)](https://github.com/ths04mdat/dynamic-island-android/actions/workflows/android-ci.yml)
+[![Version](https://img.shields.io/badge/release-v4.4.4-89B4FA?style=flat)](https://github.com/ths04mdat/dynamic-island-android/releases/tag/v4.4.4)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.0%20%2B%20Compose-CBA6F7?style=flat)](https://kotlinlang.org/)
+[![Android](https://img.shields.io/badge/Android-12%E2%80%9315%20(API%2031--35)-A6E3A1?style=flat)](https://developer.android.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F9E2AF?style=flat)](LICENSE)
+
+> **Languages:** **English** • [Tiếng Việt (README.vi.md)](README.vi.md)
+
+A **native, zero-bloat, 120Hz Dynamic Island** built with **Kotlin 2.0 + Jetpack Compose + Material 3**, engineered from the ground up for centered and off-center punch-hole AMOLED Android devices (first-class tuning for **OPPO / OnePlus / Realme ColorOS 15** with Multi-OEM support for Samsung, Xiaomi, and Pixel).
+
+Unlike ad-heavy Play Store clones that drain battery and break strict banking apps, **Dynamic Island for Android** features a **Banking-Safe Dual-Mode Architecture** (runs smoothly with **zero Accessibility Service**), a **Music Studio** (synced lyrics, interactive play queue, vinyl split bubble), **Study & Deep Focus tools** (Pomodoro + Focus Mute, Google Calendar next-class countdown, Quick Study Pin), **6 curated 9-zone pastel palettes** (defaulting to **Catppuccin Mocha / Latte** + **IBM Plex Sans**), and **zero third-party network/analytics/ad SDKs** (`< 5 MB` signed R8 Release APK).
+
+---
+
+## Highlights
+
+### Banking-Safe Dual-Mode Engine
+- **Banking-Safe Mode (Default — Zero Accessibility)**: Renders via `TYPE_APPLICATION_OVERLAY` + Android 15 `WindowContext` inside a silent foreground keep-alive host, keeping strict banking and ride-hailing apps (VietinBank, Techcombank, Vietcombank, Green SM, etc.) happy.
+- **True `WindowManager.removeView()`**: Detaches the overlay window completely when paused or hidden so zero invisible overlay remains active.
+- **1-Tap ColorOS / Android Quick Settings Tile + Auto-Resume Timer**: Pause the overlay in 1 tap before opening a banking app and let it automatically resume after `3 / 5 / 10 min`.
+- **Optional Full Lockscreen Mode**: Switch to `AccessibilityService` (`canRetrieveWindowContent="false"`) anytime for lockscreen Island, instant Screenshot/Lock tiles, and per-app hide rules — and disable it back in 1 tap via `disableSelf()`.
+
+### Music Studio (Album-Synced & Zero Background Drain)
+- **Live Synced Lyrics (LRCLIB + Offline Disk Cache)**: 1-line or 2-line preview with `±0.5s` sync offset, eighth-note accents, 100-track offline disk cache (`< 500 KB`), tap-to-copy lyric line, and instant shutdown when collapsed.
+- **Interactive Play Queue & Multi-Session Switcher**: Browse and jump to upcoming Spotify / YouTube Music tracks right inside the Island, or switch between active audio apps (`SPOTIFY ▾`).
+- **Soft Controls & Sleep Timer**: Custom Spotify/YT Music-inspired Shuffle, Loop, Play/Pause, Heart/Like (`CustomAction`), volume bar, and gentle `15 / 30 / 45m / End of Track` Sleep Timer with 5-second audio fade-out.
+- **Spinning Vinyl Split Bubble & Grayscale App Fallback**: Smooth GPU-rotated album vinyl bubble in Split Island multitasking; local audio without album art renders a sleek **grayscale app icon** that blends cleanly into AMOLED black.
+
+### Study & Deep Focus
+- **Pomodoro Timer + Focus Mute**: Presets (`25/5`, `50/10`, Custom) pair automatically with your Music vinyl bubble; **Focus Mute** blocks distracting Island popups during focus phases while preserving them in Android's notification shade (always letting incoming `P0_CALL` through) and tracking your daily focus sessions.
+- **Google Calendar Day / Week / Next-Week + Quick Exam Schedule (`+`) & Alarm Clock**: Zero-polling on-demand reader showing ISO 8601 week numbers (`W50` / `T50` / `KW50`), `This Week ↔ Next Week` switcher, a highlighted `≤ 2h` countdown banner, a dedicated **`+` Quick Schedule Creator** (3-item card: *Start–End Time • Subject • Room*, Date/Time + exam presets + quick duration, compact *Once / Weekly / Daily* repeat, active App Color Pack swatches), and a built-in **Alarm Clock** (`AlarmManager.setAlarmClock()`, custom weekday repeat, ringtone picker, vibration, and pulsing P0 Island ringing effect with horizontal swipe-to-dismiss).
+- **Quick Study Pin**: 1-line note/formula/to-do editable both on the Home screen and inline directly inside Dynamic Island Controls.
+
+### Design System, Daily Utilities & Multi-OEM Polish
+- **IBM Plex Sans, Be Vietnam Pro & System Typography**: Bundled **IBM Plex Sans** (Variable + `tnum` tabular numerals) and **Be Vietnam Pro** (Regular/Medium/SemiBold/Bold — crafted for Vietnamese & Latin) with 1-tap switching to **System**.
+- **6 Curated 9-Zone Semantic Color Packs (Dark AMOLED + Light WCAG AA)**: **Catppuccin (Mocha / Latte)** *(default)*, **Pastel Ocean**, **Rosé Pine**, **Nord Arctic**, **Matcha Sage**, and **Graphite Pro** — Media Panel stays exempt and adapts dynamically to album art.
+- **3 Live Languages**: Instant hot-switch across **English (`EN`)**, **Vietnamese (`VI`)**, and **German (`DE`)** for both app and overlay.
+- **Daily Controls & Smart Alerts**:
+  - Customizable **4 Quick Controls** (Torch with multi-step brightness, Pomodoro, 5m Timer, Calculator, Bank Safe, Sleep Timer, Screenshot, Lock).
+  - **Hybrid Weather** (passive Weather notification capture + on-demand Open-Meteo cache, 0% GPS drain) & **3 Idle Pill Info Modes** (`Network / Weather / Clock`).
+  - **Auto-Brightness toggle**, **Charge Limit Alert** (`80%–100%`), **Camera & Mic Privacy Glow Dots**, **Ghost Mode** (`FLAG_SECURE` hidden in screenshots/recordings), **Landscape Game Auto-Hide**, **Floating Window notifications** (ColorOS `windowingMode = 100` / AOSP Freeform fallback), and **4-Layer Contactless NFC / Transit Tap Detection** (animated radar waves → checkmark even for `0đ` no-receipt transit taps like HCMC Bus T10 Visa in Google Wallet).
+- **Zero-Permission JSON Backup & 3-Step Onboarding**: Export/import all preferences and `6 × 2` Home/Lock calibration profiles via Android SAF (`0` storage permissions).
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TD
+    subgraph Providers["1. Event & Data Providers"]
+        N_SVC["IslandNotificationService\nMulti-Session Media • Queue • Allowlist Notifs\nCalls/Meet • Wallet/NFC • Maps • Passive Weather"]
+        S_RCV["SystemEventReceiver\nSuperVOOC 80W • BT Audio Profiles • NFC State • Ringer"]
+        LYR["LyricsProvider\nLRCLIB 3-Tier • L1 RAM + L2 Disk Cache"]
+        CAL["CalendarAgendaProvider\nToday • This Week • Next Week • <=2h Countdown"]
+        ENG["InternalTimerEngine & WeatherProvider\nPomodoro + Focus Mute • Open-Meteo 45m Cache"]
+    end
+
+    subgraph Core["2. State Coordinator, Theme & Storage"]
+        COORD["IslandStateCoordinator\nP0..P4 Priorities • Split Dual • Deferred Queue\nBanking Auto-Resume • Charge Alert • Daily Stats"]
+        PREFS["PreferencesRepository + SettingsBackupManager\nJetpack DataStore + SAF JSON Export/Import"]
+        OEM["DeviceOemProfile + SafeSettingsManager\nMulti-OEM Cutout & Floating Mode • 3-Layer Safe Restore"]
+        THEME["9-Zone ColorPacks (6 Packs) + IBM Plex Sans (tnum)\n+ AppStrings / DeStrings (EN | VI | DE)"]
+    end
+
+    subgraph Services["3. Dual-Mode Overlay Engine"]
+        HOST["OverlayWindowHost\nBANKING_SAFE (WindowContext) | FULL_ACCESSIBILITY\nTrue removeView() • Ghost Mode • NFC Watcher • Lifecycle Sleep"]
+        KEEP["IslandKeepAliveService (Default Host) & IslandQuickTileService"]
+        ACC["IslandAccessibilityService (Optional Full Mode)"]
+    end
+
+    subgraph UI["4. Modular 120Hz Overlay & 4-Tab Compose App"]
+        OVL["DynamicIslandOverlay • MediaOverlay • CallAndNotifOverlay\nLiveActivityOverlay • SystemAlertsOverlay • SplitBubbleOverlay\nExpandedQuickPanel • OverlayComponents"]
+        APP["MainScreen (Home • Features • Style • System)\n+ Onboarding Wizard • QuickControls / QuickApps / Rules Pickers"]
+    end
+
+    Providers --> COORD
+    PREFS --> COORD
+    OEM --> COORD
+    COORD --> HOST
+    KEEP --> HOST
+    ACC --> HOST
+    HOST --> OVL
+    THEME --> OVL
+    THEME --> APP
+    APP --> PREFS
+    APP --> COORD
+```
+
+---
+
+## Build & Installation
+
+### Requirements
+- **JDK 17** & **Android SDK 35** (`minSdk = 31` / Android 12+)
+- **Zero external secrets needed**: if `signing.properties` is absent, Release builds automatically fall back to local debug signing. To sign with your own keystore, copy [`signing.properties.example`](signing.properties.example) to `signing.properties` (gitignored).
+
+### Build, Test & Install via ADB
+```bash
+# 1. Run JVM unit tests (Lyrics parser, JSON backup, WCAG AA color contrast, OEM cutout, Calendar)
+./gradlew testDebugUnitTest
+
+# 2. Build minified & shrunk Release APK (~4.9 MB)
+./gradlew assembleRelease
+```
+
+On Windows PowerShell with an OPPO / Android device connected via USB Debugging:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install_to_oppo.ps1
+```
+> **Banking-Safe tip**: After installing the APK over USB, unplug the cable and turn **Developer Options & USB Debugging OFF** so strict banking apps run without warnings.
+
+---
+
+## Documentation
+- [Vietnamese README (`README.vi.md`)](README.vi.md)
+- [Release Changelog (`CHANGELOG.md`)](CHANGELOG.md)
+- [Initial Architecture Spec (`docs/DESIGN.md`)](docs/DESIGN.md)
+- [Full Engineering & Product Summary (`docs/PROJECT_MASTER_SUMMARY.md`)](docs/PROJECT_MASTER_SUMMARY.md)
+- [Complete Version History (`docs/PROJECT_HISTORY.md`)](docs/PROJECT_HISTORY.md)
+- [Security & Privacy Policy (`SECURITY.md`)](SECURITY.md) • [Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md)
+
+## Acknowledgments
+- [Catppuccin](https://catppuccin.com/), [Rosé Pine](https://rosepinetheme.com/), and [Nord](https://www.nordtheme.com/) for open color design inspiration.
+- [IBM Plex Sans](https://github.com/IBM/plex) (SIL OFL 1.1) for crisp multi-script typography.
+- [LRCLIB](https://lrclib.net/) and [Open-Meteo](https://open-meteo.com/) for free, key-free public APIs.
+
+## License
+Released under the [MIT License](LICENSE) © 2026 [ths04mdat](https://github.com/ths04mdat).

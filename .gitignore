@@ -1,0 +1,19 @@
+# Build & IDE outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+*.iml
+.idea/
+.DS_Store
+*.hprof
+
+# Local SDK & Signing Secrets (NEVER commit!)
+local.properties
+signing.properties
+keystore/
+*.jks
+*.keystore
+
+# Binary release archives (attach APKs to GitHub Releases instead of Git history)
+releases/*.apk

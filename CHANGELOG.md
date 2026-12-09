@@ -1,0 +1,54 @@
+# Changelog
+
+All notable changes to **Dynamic Island for Android** are documented in this file.
+
+## [4.4.4] — 2026-12-09 (GitHub Public Flagship Edition)
+### Added
+- **Quick Calendar Schedule Creator (`+` in Calendar Panel)**: Dedicated 1-tap `+` button right in the Island Calendar header tailored for exam schedules & quick reminders — displays a compact 3-item card (*Start–End Time • Subject/Title • Room/Location*) with native Date/Time pickers (Start → End) + exam start presets (`07:30`, `09:30`, `13:30`, `15:30`) + quick duration presets (`45 / 60 / 90 / 120 / 150m`), compact repeat toggle (*Once* default / *Weekly* / *Daily*), 8 harmonious swatches pulled directly from the active App Color Pack, live AMOLED preview, zero extra permissions, works even without Google Calendar permission, 1-tap edit/delete, and full JSON Backup/Restore support.
+- **Built-in Alarm Clock & Dynamic Island Ringing Effect**: Exact `AlarmManager.setAlarmClock()` scheduling with optional label, 24h time + morning presets, 7-day repeat bitmask (*Once / Mon–Fri / Daily / custom weekdays*), native Android alarm ringtone picker, vibration toggle, `USAGE_ALARM` foreground ringing service (auto-reschedules across reboot), and pulsing P0 Dynamic Island alarm effect with **horizontal swipe-to-dismiss** & 5-minute snooze.
+- **Close Media Player Button**: Dedicated close/stop button to the right of Loop on the Media panel to pause/stop playback and cleanly dismiss the player from Dynamic Island.
+- **Be Vietnam Pro Typography Pack**: Bundled official **Be Vietnam Pro** (`Regular / Medium / SemiBold / Bold`, SIL OFL) alongside **IBM Plex Sans** and **System** (renamed cleanly from *System Roboto*).
+
+### Fixed & Polished
+- **ColorOS 14/15 Background Volume Control**: Added `MODIFY_AUDIO_SETTINGS` and a 4-tier background-safe volume engine (`MediaController.setVolumeTo` → `setStreamVolume` → `adjustStreamVolume` / idle transient focus → `FLAG_SHOW_UI` fallback) so both Controls & Media volume sliders and mute buttons work from any app without opening Dynamic Island in the foreground.
+- **OPPO SuperVOOC Handshake Detection**: Inspects Oplus vendor charging extras, Android negotiated `max_charging_current/voltage`, dual-cell current, and runs a zero-idle-drain 3-shot handshake re-probe (`1.2s / 2.6s / 4.2s` after plug-in) so SuperVOOC upgrades live once MCU negotiation ramps up.
+- **Flexible 3-Line Wrapping in 2-Line Lyrics Mode**: Long active lyric lines now wrap cleanly across 2 lines above the dimmed next line (3 lines total) instead of clipping with `...`.
+- **Cleaner Controls Sliders & Unified Style Test Label**: Removed the Quick Study Pin button from beside the Volume slider (now toggled cleanly via Features → *Quick Study Pin on Controls*, off by default) and unified Appearance Section 4's header button to `Test` (`Thử`).
+
+### Architecture & Quality
+- Modularized `DynamicIslandOverlay.kt` (3,364 LOC) into 6 cohesive Compose overlay modules: `DynamicIslandOverlay.kt`, `MediaOverlay.kt`, `CallAndNotifOverlay.kt`, `LiveActivityOverlay.kt`, `SystemAlertsOverlay.kt`, and `SplitBubbleOverlay.kt`.
+- Removed deprecated `UsageEvents.Event.MOVE_TO_FOREGROUND` usage in `OverlayWindowHost.kt` (clean `0`-warning Kotlin compilation on API 31–35).
+- Added automated **JUnit unit test suite** (`app/src/test/`) covering LRC lyrics parsing & title cleaning, SAF JSON backup round-trip & clamping, WCAG AA contrast across all 6 color packs (Dark & Light), Multi-OEM cutout centering, Banking-Safe Quick Controls fallback, Wallet NFC component matching, Calendar 2-hour countdown, and `EN/VI/DE` ISO week formatting.
+- Added GitHub Actions CI & Tag Auto-Release workflow (`.github/workflows/android-ci.yml`), issue templates, `MIT LICENSE`, bilingual `README.md` / `README.vi.md`, `CONTRIBUTING.md`, `SECURITY.md`, and organized project docs under `docs/`.
+
+## [4.3.0] — 2026-12-09 (Feature-Complete & Pre-GitHub Polish)
+### Added
+- **6 Curated 9-Zone Color Packs** (Dark AMOLED + Light WCAG AA): Catppuccin *(default)*, Pastel Ocean, Rosé Pine, Nord Arctic, Matcha Sage, and Graphite Pro.
+- **3rd Live Language — German (`Deutsch / DE`)** with DIN 5008 typography and ISO week `KW` badges (`EN | VI | DE`).
+- **Banking Auto-Resume Timer** (`Manual / 3m / 5m / 10m`) with live countdown banner on Home.
+- **Customizable 4 Quick Controls** picker (8 actions with automatic Banking-Safe adaptation).
+- **Zero-Permission JSON Backup & Restore** via Android SAF (`CreateDocument` / `OpenDocument`).
+- **3 Idle Pill Info Modes** (`Network / Weather / Clock`) with automatic 0% network polling shutdown in Weather/Clock modes.
+- **Daily Pomodoro Focus Stats**, **Battery Charge Limit Alert** (`80%–100%`), **Offline Lyrics Cache Manager + Tap-to-Copy Lyric Line**.
+- **Grayscale App Icon Fallback** for local Media/Audio without album art across Compact, Expanded, and Vinyl Split Bubble.
+- **4-Layer Contactless NFC / Transit Tap Detection** with animated concentric NFC radar waves → checkmark morph (supports `0đ` no-receipt transit taps like HCMC Bus T10 Visa in Google Wallet via Banking-Safe optional Usage Access).
+- **Multi-OEM Auto-Cutout & Device Intelligence** (`Build.MODEL`, refresh rate, off-center camera centering, Oplus Zoom vs AOSP Freeform fallback) and **3-Step First-Launch Onboarding Wizard**.
+- **Pre-GitHub Security Hygiene**: moved release keystore credentials to gitignored `signing.properties` (with graceful debug fallback), relative `$PSScriptRoot` PowerShell scripts, and anonymized device serials.
+
+## [4.2.0] — 2026-12-09 (Design System & Study Deep Focus)
+- Bundled **IBM Plex Sans Variable Font** (`tnum` tabular numerals) as default typography across app & overlay (optional System Roboto toggle).
+- Introduced **9-Zone Semantic Color System (`Z1–Z9`)** with **Catppuccin Mocha / Latte** default and Mocha Crust translucent Expanded glass (Media Panel exempt — dynamic album colors).
+- Added **Pomodoro Study Mode** (`25/5`, `50/10`, Custom) + **Focus Mute** (blocks Island popups during focus, keeps `P0_CALL` and Android shade intact, live muted counter).
+- Added **Calendar Next-Week (`This Week ↔ Next Week`)** + **Next-Class Countdown (`<= 2h`)** and **Quick Study Pin** (bidirectional inline editing on Island & Home).
+
+## [4.1.0] — 2026-12-09 (Music Studio, Hybrid Weather & Smart Allowlist)
+- Added ISO 8601 week badge on Calendar, Hybrid Weather badge (passive Weather notification + on-demand Open-Meteo 45m cache), Auto-Brightness 1-tap toggle, eighth-note accents on Lyrics, Smart Notification Allowlist + app picker, horizontal swipe-to-dismiss notifications, album-synced Media Panel with phone battery + earbuds relocation, Disk LRC Cache (100 tracks), `±0.5s` lyric offset, 2-line lyrics mode, Heart/Like, multi-session switcher, Sleep Timer with 5s fade-out, and Dark/Light/System toggle.
+
+## [4.0.0] — 2026-12-09 (Banking-Safe Dual-Mode Architecture)
+- Split shared `OverlayWindowHost` supporting default **Banking-Safe Mode** (`TYPE_APPLICATION_OVERLAY` via Android 15 `WindowContext` with zero Accessibility Service) and optional Full Lockscreen Mode, true `WindowManager.removeView()`, ColorOS Quick Settings Tile, and Banking Readiness diagnostics.
+
+## [3.0.0 – 3.3.0] — 2026-12-09 (Music Deluxe, i18n & Fluid Silk)
+- Added live EN/VI localization, Live Synced Lyrics, Interactive Play Queue, spinning Vinyl Split Bubble, Fluid Silk non-bouncy motion, Weekly Google Calendar, Ghost Mode (`FLAG_SECURE`), Google Wallet NFC, Camera/Mic privacy glow dots, and independent 6-type Home/Lock geometry profiles.
+
+## [0.1.0 – 2.1.0] — 2026-12-07 to 2026-12-09 (Foundation & Ultra Battery Saver)
+- Built native 120Hz punch-hole overlay engine, Smart Notifications + Direct Reply, P0 Calls, 3-Layer Safe Restore, Split Island Metaball, Quick Actions & Quick Apps, ColorOS Floating Window (`windowingMode = 100`), Audio-only Bluetooth profile tracking, Ambient Album Glow, and Eco Battery overhaul.

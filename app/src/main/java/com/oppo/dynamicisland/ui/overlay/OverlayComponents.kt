@@ -1,0 +1,934 @@
+package com.oppo.dynamicisland.ui.overlay
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.FilterDrama
+import androidx.compose.material.icons.rounded.Grain
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.NightsStay
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Thunderstorm
+import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.oppo.dynamicisland.core.model.AppLanguage
+import com.oppo.dynamicisland.core.model.ConnectedEarbudsInfo
+import com.oppo.dynamicisland.core.model.LoopMode
+import com.oppo.dynamicisland.core.model.PowerMode
+import com.oppo.dynamicisland.core.model.WeatherCondition
+import com.oppo.dynamicisland.core.model.WeatherSnapshot
+import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
+import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.temporal.WeekFields
+import java.util.Date
+import java.util.Locale
+import kotlin.math.sin
+
+// Reactive 9-Zone Overlay Tokens (driven by active Color Pack — default Catppuccin Mocha!)
+internal val PastelBlueAccent: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z1System
+internal val ZoneAudioAccent: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z2Audio
+internal val WarmAmber: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z3Bright
+internal val TorchGold: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z3Bright
+internal val ZoneTimeAccent: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z4Time
+internal val ZoneCommsAccent: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z5Comms
+internal val SuperVoocGreen: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z6Energy
+internal val PastelMintSoft: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z6Energy
+internal val ZoneStyleAccent: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z7Style
+internal val ZoneWeatherAccent: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z8Weather
+internal val CallRed: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z9Danger
+internal val PrivacyCamGreen: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z6Energy
+internal val PrivacyMicOrange: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.z8Weather
+internal val OverlayOnAccent: Color @Composable @ReadOnlyComposable get() = LocalIslandZoneColors.current.onPrimary
+internal val AmoledBlack = Color(0xFF000000)
+
+// Silky ease-out-expo fluid curve (Apple / OxygenOS 15 feel, zero awkward bounce!)
+internal val FluidSilkEasing = CubicBezierEasing(0.22f, 1.0f, 0.36f, 1.0f)
+
+internal val ExpandedHorizontalPadding = 18.dp
+internal val ExpandedBottomPadding = 14.dp
+
+@Composable
+internal fun CutoutSafeSplitRow(
+    cameraGapDp: Dp = 38.dp,
+    horizontalPadDp: Dp = 14.dp,
+    left: @Composable RowScope.() -> Unit,
+    right: @Composable RowScope.() -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = horizontalPadDp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Start,
+            content = left
+        )
+        Spacer(modifier = Modifier.width(cameraGapDp))
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.End,
+            content = right
+        )
+    }
+}
+
+/**
+ * Static GPU Ambient Glow backdrop used across Media & Expanded Panels.
+ * Zero animation loops -> 0% extra battery drain on AMOLED 120Hz!
+ */
+@Composable
+internal fun AmbientPanelBackdrop(
+    primaryGlow: Color,
+    secondaryGlow: Color,
+    intensity: Float = 1.0f,
+    baseColor: Color = LocalIslandZoneColors.current.overlayExpandedBg,
+    blendTopCutout: Boolean = true
+) {
+    val scale = intensity.coerceIn(0.25f, 1.50f)
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        drawRect(color = baseColor)
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    primaryGlow.copy(alpha = (0.56f * scale).coerceIn(0.08f, 0.90f)),
+                    secondaryGlow.copy(alpha = (0.30f * scale).coerceIn(0.05f, 0.70f)),
+                    Color.Transparent
+                ),
+                center = Offset(size.width * 0.20f, size.height * 0.34f),
+                radius = size.width * 0.88f
+            )
+        )
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    secondaryGlow.copy(alpha = (0.50f * scale).coerceIn(0.08f, 0.85f)),
+                    primaryGlow.copy(alpha = (0.16f * scale).coerceIn(0.04f, 0.50f)),
+                    Color.Transparent
+                ),
+                center = Offset(size.width * 0.84f, size.height * 0.84f),
+                radius = size.width * 0.78f
+            )
+        )
+        if (blendTopCutout) {
+            drawRect(
+                brush = Brush.verticalGradient(
+                    0.0f to AmoledBlack.copy(alpha = 0.94f),
+                    0.14f to AmoledBlack.copy(alpha = 0.52f),
+                    0.28f to Color.Transparent
+                )
+            )
+        }
+    }
+}
+
+/**
+ * Glowing privacy indicator dot(s) for active Camera (pastel sage green) and/or Microphone (soft amber).
+ * Pure static radial gradient draw -> 0% background CPU/GPU drain!
+ */
+@Composable
+internal fun PrivacyGlowDots(
+    cameraActive: Boolean,
+    micActive: Boolean,
+    dotSize: Dp = 7.dp,
+    modifier: Modifier = Modifier
+) {
+    if (!cameraActive && !micActive) return
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (cameraActive) {
+            GlowingDot(color = PrivacyCamGreen, size = dotSize)
+        }
+        if (micActive) {
+            GlowingDot(color = PrivacyMicOrange, size = dotSize)
+        }
+    }
+}
+
+@Composable
+private fun GlowingDot(color: Color, size: Dp) {
+    Canvas(modifier = Modifier.size(size * 2.1f)) {
+        val center = Offset(this.size.width / 2f, this.size.height / 2f)
+        val haloR = this.size.minDimension / 2f
+        val coreR = (size.toPx() / 2f)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(color.copy(alpha = 0.65f), color.copy(alpha = 0.18f), Color.Transparent),
+                center = center,
+                radius = haloR
+            ),
+            radius = haloR,
+            center = center
+        )
+        drawCircle(color = color, radius = coreR, center = center)
+    }
+}
+
+@Composable
+internal fun EarbudsMiniChip(
+    earbuds: ConnectedEarbudsInfo,
+    showName: Boolean,
+    pairedFallbackLabel: String,
+    accentOverride: Color? = null,
+    onClick: () -> Unit
+) {
+    val pct = earbuds.batteryPct
+    val tint = when {
+        accentOverride != null -> accentOverride
+        pct != null && pct <= 20 -> WarmAmber
+        else -> ZoneAudioAccent
+    }
+    val text = when {
+        showName && pct != null -> "${earbuds.deviceName.take(10)} • $pct%"
+        pct != null -> "$pct%"
+        showName -> earbuds.deviceName.take(10)
+        else -> pairedFallbackLabel
+    }
+
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(tint.copy(alpha = 0.16f))
+            .border(0.7.dp, tint.copy(alpha = 0.36f), RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 5.5.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Headphones,
+            contentDescription = earbuds.deviceName,
+            tint = tint,
+            modifier = Modifier.size(10.5.dp)
+        )
+        Spacer(modifier = Modifier.width(2.5.dp))
+        Text(
+            text = text,
+            color = tint,
+            fontSize = 9.2.sp,
+            fontWeight = FontWeight.Bold,
+            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
+ * Synchronized Weather status badge matching Battery & NetSpeed pills in Controls Header (v4.2.0 9-Zone).
+ */
+@Composable
+internal fun WeatherMiniBadge(
+    weather: WeatherSnapshot,
+    onClick: () -> Unit
+) {
+    val (icon, tint) = when (weather.condition) {
+        WeatherCondition.CLEAR_DAY -> Icons.Rounded.WbSunny to ZoneWeatherAccent
+        WeatherCondition.CLEAR_NIGHT -> Icons.Rounded.NightsStay to ZoneTimeAccent
+        WeatherCondition.PARTLY_CLOUDY -> Icons.Rounded.FilterDrama to ZoneWeatherAccent
+        WeatherCondition.CLOUDY -> Icons.Rounded.Cloud to Color(0xFFBAC2DE)
+        WeatherCondition.FOG -> Icons.Rounded.Cloud to Color(0xFFA6ADC8)
+        WeatherCondition.DRIZZLE -> Icons.Rounded.Grain to ZoneAudioAccent
+        WeatherCondition.RAIN -> Icons.Rounded.WaterDrop to ZoneAudioAccent
+        WeatherCondition.STORM -> Icons.Rounded.Thunderstorm to WarmAmber
+        WeatherCondition.SNOW -> Icons.Rounded.AcUnit to ZoneAudioAccent
+    }
+
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(tint.copy(alpha = 0.15f))
+            .border(0.7.dp, tint.copy(alpha = 0.34f), RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 5.dp, vertical = 2.5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = weather.locationLabel,
+            tint = tint,
+            modifier = Modifier.size(10.5.dp)
+        )
+        Spacer(modifier = Modifier.width(2.5.dp))
+        Text(
+            text = "${weather.tempC}°C",
+            color = tint,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+internal fun MiniCircularRingBadge(
+    progress: Float,
+    color: Color,
+    label: String,
+    ringSize: Dp = 24.dp
+) {
+    val clamped = progress.coerceIn(0f, 1f)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.size(ringSize), contentAlignment = Alignment.Center) {
+            Canvas(modifier = Modifier.fillMaxSize().padding(2.dp)) {
+                drawArc(
+                    color = color.copy(alpha = 0.22f),
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    style = Stroke(width = 2.2.dp.toPx())
+                )
+                drawArc(
+                    color = color,
+                    startAngle = -90f,
+                    sweepAngle = 360f * clamped,
+                    useCenter = false,
+                    style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(5.dp))
+        Text(
+            text = label,
+            color = color,
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.Bold,
+            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+internal fun FrostedCircleIconButton(
+    icon: ImageVector,
+    tint: Color,
+    size: Dp,
+    iconSize: Dp,
+    highlighted: Boolean = false,
+    accent: Color = PastelBlueAccent,
+    fillAlpha: Float = 0.11f,
+    borderAlpha: Float = 0.26f,
+    contentDescription: String,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(if (highlighted) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = fillAlpha))
+            .border(
+                width = 0.85.dp,
+                color = if (highlighted) accent.copy(alpha = 0.58f) else Color.White.copy(alpha = borderAlpha),
+                shape = CircleShape
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(iconSize))
+    }
+}
+
+// --- Spotify / YouTube Music Inspired Soft Media Control Buttons ---
+
+/**
+ * Soft Spotify/YTM-style Shuffle button: smooth curved crossing strokes + signature glowing active dot below.
+ */
+@Composable
+internal fun SoftSpotifyShuffleButton(
+    active: Boolean,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    val iconColor by animateColorAsState(
+        targetValue = if (active) accent else Color.White.copy(alpha = 0.68f),
+        animationSpec = tween(180),
+        label = "shuffleTint"
+    )
+    Column(
+        modifier = Modifier
+            .size(width = 38.dp, height = 38.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (active) accent.copy(alpha = 0.12f) else Color.Transparent)
+            .clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Canvas(modifier = Modifier.size(19.dp)) {
+            val w = size.width
+            val h = size.height
+            val sw = 1.85.dp.toPx()
+            val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+            // Smooth S-curve top-left -> bottom-right
+            val pathA = Path().apply {
+                moveTo(w * 0.10f, h * 0.28f)
+                cubicTo(w * 0.42f, h * 0.28f, w * 0.50f, h * 0.72f, w * 0.84f, h * 0.72f)
+            }
+            // Smooth S-curve bottom-left -> top-right
+            val pathB = Path().apply {
+                moveTo(w * 0.10f, h * 0.72f)
+                cubicTo(w * 0.42f, h * 0.72f, w * 0.50f, h * 0.28f, w * 0.84f, h * 0.28f)
+            }
+            drawPath(pathA, color = iconColor, style = stroke)
+            drawPath(pathB, color = iconColor, style = stroke)
+
+            // Soft rounded arrowheads
+            val arrowTop = Path().apply {
+                moveTo(w * 0.71f, h * 0.15f)
+                lineTo(w * 0.87f, h * 0.28f)
+                lineTo(w * 0.71f, h * 0.41f)
+            }
+            val arrowBot = Path().apply {
+                moveTo(w * 0.71f, h * 0.59f)
+                lineTo(w * 0.87f, h * 0.72f)
+                lineTo(w * 0.71f, h * 0.85f)
+            }
+            drawPath(arrowTop, color = iconColor, style = stroke)
+            drawPath(arrowBot, color = iconColor, style = stroke)
+        }
+        Spacer(modifier = Modifier.height(2.5.dp))
+        Box(
+            modifier = Modifier
+                .size(if (active) 3.5.dp else 0.dp)
+                .clip(CircleShape)
+                .background(accent)
+        )
+    }
+}
+
+/**
+ * Soft Spotify/YTM-style Repeat/Loop button: smooth rounded pill loop + crisp "1" badge for Loop One + active dot.
+ */
+@Composable
+internal fun SoftSpotifyRepeatButton(
+    loopMode: LoopMode,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    val active = loopMode != LoopMode.OFF
+    val iconColor by animateColorAsState(
+        targetValue = if (active) accent else Color.White.copy(alpha = 0.68f),
+        animationSpec = tween(180),
+        label = "repeatTint"
+    )
+    Column(
+        modifier = Modifier
+            .size(width = 38.dp, height = 38.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (active) accent.copy(alpha = 0.12f) else Color.Transparent)
+            .clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(modifier = Modifier.size(19.dp), contentAlignment = Alignment.Center) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                val sw = 1.85.dp.toPx()
+                val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+                // Top arc curving right -> arrow
+                val topLoop = Path().apply {
+                    moveTo(w * 0.16f, h * 0.50f)
+                    cubicTo(w * 0.16f, h * 0.25f, w * 0.26f, h * 0.22f, w * 0.44f, h * 0.22f)
+                    lineTo(w * 0.80f, h * 0.22f)
+                }
+                val topArrow = Path().apply {
+                    moveTo(w * 0.68f, h * 0.10f)
+                    lineTo(w * 0.83f, h * 0.22f)
+                    lineTo(w * 0.68f, h * 0.34f)
+                }
+                // Bottom arc curving left -> arrow
+                val botLoop = Path().apply {
+                    moveTo(w * 0.84f, h * 0.50f)
+                    cubicTo(w * 0.84f, h * 0.75f, w * 0.74f, h * 0.78f, w * 0.56f, h * 0.78f)
+                    lineTo(w * 0.20f, h * 0.78f)
+                }
+                val botArrow = Path().apply {
+                    moveTo(w * 0.32f, h * 0.66f)
+                    lineTo(w * 0.17f, h * 0.78f)
+                    lineTo(w * 0.32f, h * 0.90f)
+                }
+                drawPath(topLoop, color = iconColor, style = stroke)
+                drawPath(topArrow, color = iconColor, style = stroke)
+                drawPath(botLoop, color = iconColor, style = stroke)
+                drawPath(botArrow, color = iconColor, style = stroke)
+            }
+            if (loopMode == LoopMode.ONE) {
+                Text(
+                    text = "1",
+                    color = accent,
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    lineHeight = 8.sp
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(2.5.dp))
+        Box(
+            modifier = Modifier
+                .size(if (active) 3.5.dp else 0.dp)
+                .clip(CircleShape)
+                .background(accent)
+        )
+    }
+}
+
+/**
+ * Soft, borderless floating Prev/Next button (Spotify / YTM tactile style).
+ */
+@Composable
+internal fun SoftMediaTransportButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White.copy(alpha = 0.06f))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = Color.White.copy(alpha = 0.95f),
+            modifier = Modifier.size(25.dp)
+        )
+    }
+}
+
+/**
+ * Lush Play/Pause button that softly morphs corner radius between Circle (Paused) & Soft Squircle (Playing).
+ */
+@Composable
+internal fun SoftMorphPlayPauseButton(
+    isPlaying: Boolean,
+    accent: Color,
+    contentDescription: String,
+    onClick: () -> Unit
+) {
+    val cornerDp by animateDpAsState(
+        targetValue = if (isPlaying) 17.dp else 24.dp,
+        animationSpec = tween(240, easing = FluidSilkEasing),
+        label = "playCorner"
+    )
+    val shape = RoundedCornerShape(cornerDp)
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.95f),
+                        accent.copy(alpha = 0.34f).compositeOverSafe(Color.White.copy(alpha = 0.90f))
+                    )
+                )
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+            contentDescription = contentDescription,
+            tint = Color(0xFF0A1018),
+            modifier = Modifier.size(27.dp)
+        )
+    }
+}
+
+private fun Color.compositeOverSafe(bg: Color): Color {
+    val a = this.alpha
+    val inv = 1f - a
+    return Color(
+        red = (this.red * a + bg.red * inv).coerceIn(0f, 1f),
+        green = (this.green * a + bg.green * inv).coerceIn(0f, 1f),
+        blue = (this.blue * a + bg.blue * inv).coerceIn(0f, 1f),
+        alpha = 1f
+    )
+}
+
+@Composable
+internal fun SoftMediaUtilityIcon(
+    icon: ImageVector,
+    active: Boolean,
+    accent: Color,
+    contentDescription: String,
+    onClick: () -> Unit
+) {
+    val bg by animateColorAsState(
+        targetValue = if (active) accent.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.09f),
+        animationSpec = tween(180),
+        label = "utilBg"
+    )
+    val tint by animateColorAsState(
+        targetValue = if (active) accent else Color.White.copy(alpha = 0.78f),
+        animationSpec = tween(180),
+        label = "utilTint"
+    )
+    Box(
+        modifier = Modifier
+            .size(26.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(bg)
+            .border(
+                width = 0.75.dp,
+                color = if (active) accent.copy(alpha = 0.56f) else Color.White.copy(alpha = 0.16f),
+                shape = RoundedCornerShape(10.dp)
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(14.dp))
+    }
+}
+
+@Composable
+internal fun SlimDraggableBar(
+    fraction: Float,
+    activeColor: Color,
+    modifier: Modifier = Modifier,
+    trackAlpha: Float = 0.22f,
+    thumbRadiusDp: Dp = 5.5.dp,
+    enabled: Boolean = true,
+    onFractionChange: (Float) -> Unit
+) {
+    var widthPx by remember { mutableFloatStateOf(1f) }
+    val latestOnChange by rememberUpdatedState(onFractionChange)
+    val clamped = fraction.coerceIn(0f, 1f)
+
+    Box(
+        modifier = modifier
+            .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
+            .then(
+                if (enabled) {
+                    Modifier
+                        .pointerInput(Unit) {
+                            detectTapGestures { offset ->
+                                latestOnChange((offset.x / widthPx).coerceIn(0f, 1f))
+                            }
+                        }
+                        .pointerInput(Unit) {
+                            detectHorizontalDragGestures { change, _ ->
+                                change.consume()
+                                latestOnChange((change.position.x / widthPx).coerceIn(0f, 1f))
+                            }
+                        }
+                } else {
+                    Modifier
+                }
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val cy = size.height / 2f
+            val trackH = 4.dp.toPx()
+            val thumbR = thumbRadiusDp.toPx()
+            val usableW = (size.width - thumbR * 2f).coerceAtLeast(1f)
+            val thumbX = thumbR + usableW * clamped
+
+            drawLine(
+                color = Color.White.copy(alpha = trackAlpha),
+                start = Offset(thumbR, cy),
+                end = Offset(size.width - thumbR, cy),
+                strokeWidth = trackH,
+                cap = StrokeCap.Round
+            )
+            if (clamped > 0.005f) {
+                drawLine(
+                    color = activeColor,
+                    start = Offset(thumbR, cy),
+                    end = Offset(thumbX, cy),
+                    strokeWidth = trackH,
+                    cap = StrokeCap.Round
+                )
+            }
+            drawCircle(
+                color = if (enabled) Color.White else Color.White.copy(alpha = 0.55f),
+                radius = thumbR,
+                center = Offset(thumbX, cy)
+            )
+        }
+    }
+}
+
+@Composable
+internal fun BatteryFriendlyVisualizerBars(
+    active: Boolean,
+    powerMode: PowerMode,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    var phase by remember { mutableFloatStateOf(0f) }
+
+    LaunchedEffect(active, powerMode) {
+        if (!active) return@LaunchedEffect
+        val stepDelayMs = when (powerMode) {
+            PowerMode.ECO -> 180L
+            PowerMode.BALANCED -> 95L
+            PowerMode.SMOOTH -> 55L
+        }
+        val stepRadians = when (powerMode) {
+            PowerMode.ECO -> 0.85f
+            PowerMode.BALANCED -> 0.55f
+            PowerMode.SMOOTH -> 0.36f
+        }
+        while (true) {
+            delay(stepDelayMs)
+            phase += stepRadians
+            if (phase > 62.83f) phase -= 62.83f
+        }
+    }
+
+    Canvas(modifier = modifier) {
+        val levels = if (active) {
+            listOf(
+                0.28f + 0.68f * ((sin(phase.toDouble()).toFloat() + 1f) * 0.5f),
+                0.22f + 0.76f * ((sin((phase * 1.35f + 1.4f).toDouble()).toFloat() + 1f) * 0.5f),
+                0.30f + 0.65f * ((sin((phase * 0.9f + 2.8f).toDouble()).toFloat() + 1f) * 0.5f),
+                0.24f + 0.70f * ((sin((phase * 1.2f + 4.1f).toDouble()).toFloat() + 1f) * 0.5f)
+            )
+        } else {
+            listOf(0.26f, 0.42f, 0.32f, 0.26f)
+        }
+
+        val barWidth = size.width / (levels.size * 1.95f)
+        val gap = (size.width - barWidth * levels.size) / (levels.size - 1).coerceAtLeast(1)
+        levels.forEachIndexed { index, frac ->
+            val barH = (size.height * frac).coerceAtLeast(3f)
+            val left = index * (barWidth + gap)
+            val top = (size.height - barH) / 2f
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(left, top),
+                size = Size(barWidth, barH),
+                cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+            )
+        }
+    }
+}
+
+@Composable
+internal fun NotificationPillAction(
+    modifier: Modifier = Modifier,
+    icon: ImageVector,
+    label: String,
+    highlighted: Boolean,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = modifier
+            .height(34.dp)
+            .clip(RoundedCornerShape(17.dp))
+            .background(if (highlighted) accent.copy(alpha = 0.26f) else Color.White.copy(alpha = 0.11f))
+            .border(
+                width = 0.8.dp,
+                color = if (highlighted) accent.copy(alpha = 0.52f) else Color.White.copy(alpha = 0.20f),
+                shape = RoundedCornerShape(17.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(14.dp))
+        Spacer(modifier = Modifier.width(5.dp))
+        Text(label, color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+internal fun FrostedQuickTile(
+    icon: ImageVector,
+    label: String,
+    highlighted: Boolean,
+    highlightAccent: Color = PastelBlueAccent,
+    circleSize: Dp = 40.dp,
+    iconSize: Dp = 19.dp,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 5.dp, vertical = 3.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(circleSize)
+                .clip(CircleShape)
+                .background(if (highlighted) highlightAccent.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.10f))
+                .border(
+                    width = 0.9.dp,
+                    color = if (highlighted) highlightAccent.copy(alpha = 0.68f) else Color.White.copy(alpha = 0.24f),
+                    shape = CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                icon,
+                contentDescription = label,
+                tint = if (highlighted) highlightAccent else Color.White.copy(alpha = 0.92f),
+                modifier = Modifier.size(iconSize)
+            )
+        }
+        Spacer(modifier = Modifier.height(3.dp))
+        Text(
+            text = label,
+            color = if (highlighted) highlightAccent else Color.White.copy(alpha = 0.86f),
+            fontSize = 9.5.sp,
+            fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+internal fun drawableToOverlayBmp(drawable: Drawable, sizePx: Int): Bitmap {
+    if (drawable is BitmapDrawable && drawable.bitmap != null) {
+        return Bitmap.createScaledBitmap(drawable.bitmap, sizePx, sizePx, true)
+    }
+    val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bmp)
+    drawable.setBounds(0, 0, canvas.width, canvas.height)
+    drawable.draw(canvas)
+    return bmp
+}
+
+internal fun formatTime(ms: Long): String {
+    val totalSeconds = (ms / 1000L).coerceAtLeast(0L)
+    val mins = totalSeconds / 60L
+    val secs = totalSeconds % 60L
+    return "%02d:%02d".format(mins, secs)
+}
+
+internal fun formatClockTime(ms: Long): String {
+    return try {
+        SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(ms))
+    } catch (_: Exception) {
+        ""
+    }
+}
+
+internal fun formatIsoWeekBadge(language: AppLanguage, weekOffset: Int = 0): String {
+    return try {
+        val week = LocalDate.now().plusWeeks(weekOffset.toLong()).get(WeekFields.ISO.weekOfWeekBasedYear())
+        when (language) {
+            AppLanguage.VI -> "T$week"
+            AppLanguage.DE -> "KW$week"
+            AppLanguage.EN_US -> "W$week"
+        }
+    } catch (_: Exception) {
+        ""
+    }
+}
+
+internal fun formatAgendaDateHeader(language: AppLanguage): String {
+    return try {
+        val (locale, pattern) = when (language) {
+            AppLanguage.VI -> Locale("vi", "VN") to "EEEE, dd/MM"
+            AppLanguage.DE -> Locale.GERMANY to "EEE, dd.MM."
+            AppLanguage.EN_US -> Locale.US to "EEE, MMM d"
+        }
+        SimpleDateFormat(pattern, locale).format(Date()).replaceFirstChar { it.uppercase(locale) }
+    } catch (_: Exception) {
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+    }
+}
+
+internal fun formatWeekDayRowHeader(dayStartMs: Long, language: AppLanguage): String {
+    return try {
+        val (locale, pattern) = when (language) {
+            AppLanguage.VI -> Locale("vi", "VN") to "EEEE • dd/MM"
+            AppLanguage.DE -> Locale.GERMANY to "EEEE • dd.MM."
+            AppLanguage.EN_US -> Locale.US to "EEE • MMM d"
+        }
+        SimpleDateFormat(pattern, locale).format(Date(dayStartMs)).replaceFirstChar { it.uppercase(locale) }
+    } catch (_: Exception) {
+        SimpleDateFormat("MM-dd", Locale.US).format(Date(dayStartMs))
+    }
+}
+
+internal fun pastelizeEventColor(rawColor: Int, fallback: Color = Color(0xFFB4BEFE)): Color {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(rawColor, hsv)
+    if (hsv[1] < 0.12f) return fallback
+    hsv[1] = hsv[1].coerceIn(0.28f, 0.48f)
+    hsv[2] = hsv[2].coerceIn(0.86f, 0.96f)
+    return Color(android.graphics.Color.HSVToColor(hsv))
+}

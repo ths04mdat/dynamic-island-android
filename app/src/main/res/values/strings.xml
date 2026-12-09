@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Dynamic Island</string>
+    <string name="accessibility_service_label">Dynamic Island Overlay (OPPO A6 Pro 5G)</string>
+    <string name="accessibility_service_description">Displays a smooth 120Hz Dynamic Island around the punch-hole camera on the status bar and lock screen.</string>
+    <string name="notification_service_label">Dynamic Island Media &amp; Notifications</string>
+    <string name="qs_tile_label">Dynamic Island</string>
+</resources>
