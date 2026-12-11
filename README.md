@@ -113,7 +113,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install_to_oppo.ps1
 
 ---
 
-## Documentation
+## Documentation & Interactive Preview
+- **[Interactive Live Web Preview (`docs/index.html`)](https://ths04mdat.github.io/dynamic-island-android/)** — experience 100% of v4.4.4 states, effects, gestures, 6 Color Packs, fonts, 4-tab Settings App & all 9 Dialogs live in your browser (see [`docs/PREVIEW.md`](docs/PREVIEW.md))
 - [Vietnamese README (`README.vi.md`)](README.vi.md)
 - [Release Changelog (`CHANGELOG.md`)](CHANGELOG.md)
 - [Initial Architecture Spec (`docs/DESIGN.md`)](docs/DESIGN.md)

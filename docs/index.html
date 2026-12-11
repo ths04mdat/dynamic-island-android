@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Island v4.4.4 — Interactive Live Preview & Studio</title>
+  <meta name="description" content="Experience every feature, animation, gesture, 9-zone color pack, font, language, and setting of Dynamic Island for Android v4.4.4 interactively." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Top Global Bar -->
+    <header class="top-header">
+      <div class="brand-cluster">
+        <div class="brand-pill-logo" aria-hidden="true">
+          <span class="brand-camera-dot"></span>
+          <span class="brand-eq"><i></i><i></i><i></i></span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>Dynamic Island <span class="ver-badge">v4.4.4</span></h1>
+            <span class="public-badge" id="hdr-edition">GitHub Public Flagship</span>
+          </div>
+          <p class="brand-sub" id="hdr-subtitle">Interactive 120Hz Preview • 100% Features, Effects, 4-Tab App &amp; 9 Dialogs</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Viewport Mode Switcher -->
+        <div class="segmented-bar" id="viewport-switcher" role="tablist" aria-label="Phone Viewport">
+          <button type="button" class="seg-btn active" data-viewport="full" id="btn-vp-full">Full OPPO</button>
+          <button type="button" class="seg-btn" data-viewport="top" id="btn-vp-top">Top Close-Up</button>
+        </div>
+
+        <!-- Theme Dark / Light / System -->
+        <div class="segmented-bar compact" id="header-theme-switcher" role="tablist" aria-label="App Theme">
+          <button type="button" class="seg-btn active" data-theme-mode="0" title="Dark" id="hdr-theme-dark"></button>
+          <button type="button" class="seg-btn" data-theme-mode="1" title="Light" id="hdr-theme-light"></button>
+          <button type="button" class="seg-btn" data-theme-mode="2" title="System" id="hdr-theme-sys"></button>
+        </div>
+
+        <!-- Language EN / VI / DE -->
+        <div class="segmented-bar compact" id="header-lang-switcher" role="tablist" aria-label="Language">
+          <button type="button" class="seg-btn" data-lang="en-US">EN</button>
+          <button type="button" class="seg-btn active" data-lang="vi">VI</button>
+          <button type="button" class="seg-btn" data-lang="de-DE">DE</button>
+        </div>
+
+        <!-- Sound Cue Toggle -->
+        <button type="button" class="icon-chip-btn" id="btn-sound-toggle" title="Toggle Web Audio cues"></button>
+
+        <!-- Docs link -->
+        <a class="icon-chip-btn link-chip" href="PREVIEW.md" target="_blank" rel="noopener" id="hdr-docs-link">PREVIEW.md</a>
+      </div>
+    </header>
+
+    <!-- Main Split Stage: Left = Interactive OPPO Phone; Right = Studio Workbench -->
+    <main class="main-stage">
+      <!-- PHONE STAGE COLUMN -->
+      <section class="phone-stage-col" aria-label="Interactive Phone Preview">
+        <!-- Quick Phone Context Strip -->
+        <div class="phone-context-bar" id="phone-context-bar">
+          <!-- Populated dynamically by studio.js -->
+        </div>
+
+        <!-- Hardware Device Frame -->
+        <div class="phone-frame-outer" id="phone-frame-outer" data-viewport="full">
+          <div class="oppo-phone" id="oppo-phone">
+            <!-- Hardware side buttons -->
+            <span class="hw-btn hw-vol-up" title="Volume Up" id="hw-vol-up"></span>
+            <span class="hw-btn hw-vol-down" title="Volume Down" id="hw-vol-down"></span>
+            <span class="hw-btn hw-power" title="Lock / Unlock Screen" id="hw-power"></span>
+
+            <!-- Phone Display Screen -->
+            <div class="phone-screen" id="phone-screen">
+              <!-- Wallpaper Layer: fullScreen.jpg (Full OPPO), topOppoPhoneScreen.jpg (Top Close-Up), wallpaper.jpg (Clean Wallpaper) -->
+              <div class="wallpaper-layer" id="wallpaper-layer" data-wall="full">
+                <img src="assets/fullScreen.jpg" alt="OPPO Full Home Screen" class="full-oppo-img" draggable="false" />
+                <img src="assets/topOppoPhoneScreen.jpg" alt="OPPO Top Screen" class="top-oppo-img" draggable="false" />
+                <img src="assets/wallpaper.jpg" alt="OPPO Clean Wallpaper" class="clean-wall-img" draggable="false" />
+                <div class="clean-wall-statusbar" aria-hidden="true">
+                  <span class="tnum">09:04</span>
+                  <span class="cw-icons">5G • 85%</span>
+                </div>
+                <div class="home-hotspots" id="home-hotspots"></div>
+              </div>
+
+              <!-- Lockscreen Overlay Layer -->
+              <div class="lockscreen-layer hidden" id="lockscreen-layer"></div>
+
+              <!-- Simulated Banking App / Landscape Game Overlay Layer -->
+              <div class="sim-app-layer hidden" id="sim-app-layer"></div>
+
+              <!-- Full 4-Tab Companion App Layer -->
+              <div class="companion-app-layer" id="companion-app-layer">
+                <div class="companion-status-spacer"></div>
+                <div class="companion-app-shell" id="companion-app-shell"></div>
+              </div>
+
+              <!-- ColorOS Quick Settings Pull-Down Shade -->
+              <div class="qs-shade-layer hidden" id="qs-shade-layer"></div>
+
+              <!-- Active Dialogs Modal Layer (all 9 dialogs + Pomodoro custom + Uninstall) -->
+              <div class="phone-dialog-backdrop hidden" id="phone-dialog-backdrop"></div>
+
+              <!-- Simulated Brightness Dimmer -->
+              <div class="brightness-dimmer" id="brightness-dimmer"></div>
+
+              <!-- Screenshot Flash & Ghost Mode Capture Preview -->
+              <div class="screenshot-flash hidden" id="screenshot-flash"></div>
+
+              <!-- Toast Banner inside phone -->
+              <div class="phone-toast hidden" id="phone-toast"></div>
+
+              <!-- Physical Punch-Hole Camera Lens -->
+              <div class="physical-camera-cutout" id="physical-camera-cutout" aria-hidden="true">
+                <span class="camera-lens-inner"></span>
+              </div>
+
+              <!-- DYNAMIC ISLAND OVERLAY HOST (Always above everything except true removeView() HIDDEN) -->
+              <div class="di-overlay-host" id="di-overlay-host">
+                <div class="di-assembly" id="di-assembly">
+                  <!-- Left Split Bubble Slot -->
+                  <div class="di-bubble-slot left" id="di-slot-left"></div>
+
+                  <!-- Primary Dynamic Island Pill / Expanded Panel -->
+                  <div class="di-pill" id="di-pill" role="region" aria-label="Dynamic Island">
+                    <div class="di-ambient" id="di-ambient"></div>
+                    <div class="di-content" id="di-content"></div>
+                    <div class="di-privacy-corner hidden" id="di-privacy-corner"></div>
+                  </div>
+
+                  <!-- Right Split Bubble Slot -->
+                  <div class="di-bubble-slot right" id="di-slot-right"></div>
+                </div>
+              </div>
+
+              <!-- Home Gesture Pill Bar -->
+              <div class="android-gesture-bar" id="android-gesture-bar" title="Toggle Home / Companion App">
+                <span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gesture & Live Telemetry Strip beneath phone -->
+        <div class="phone-telemetry-bar" id="phone-telemetry-bar"></div>
+      </section>
+
+      <!-- INTERACTIVE STUDIO WORKBENCH COLUMN -->
+      <aside class="studio-col" aria-label="Interactive Feature & Theme Studio">
+        <div class="studio-tabs" id="studio-tabs"></div>
+        <div class="studio-body" id="studio-body"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Hidden file input for real JSON Backup Import -->
+  <input type="file" id="json-import-input" accept="application/json,.json" class="hidden" />
+
+  <!-- Classic scripts in dependency order (works both on GitHub Pages & file:// offline!) -->
+  <script src="js/icons.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/overlay.js"></script>
+  <script src="js/companion.js"></script>
+  <script src="js/studio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

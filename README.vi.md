@@ -56,7 +56,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install_to_oppo.ps1
 ```
 > *Mẹo Banking-Safe*: Sau khi cài xong qua USB, hãy rút cáp và **tắt lại USB Debugging + Tùy chọn nhà phát triển** để mở app ngân hàng và Green SM bình thường.
 
-## Tài liệu Chi tiết
+## Bản Preview Tương tác & Tài liệu Chi tiết
+- **[Website Preview Tương tác (`docs/index.html`)](https://ths04mdat.github.io/dynamic-island-android/)** — trải nghiệm trực tiếp 100% tính năng, hiệu ứng, cử chỉ, 6 bộ màu, phông chữ, 4 tab App Cài đặt & toàn bộ 9 Dialogs trên trình duyệt (chi tiết tại [`docs/PREVIEW.md`](docs/PREVIEW.md))
 - [Lịch sử thay đổi (`CHANGELOG.md`)](CHANGELOG.md)
 - [Đặc tả Kiến trúc ban đầu (`docs/DESIGN.md`)](docs/DESIGN.md)
 - [Báo cáo Tổng hợp Kỹ thuật & Sản phẩm (`docs/PROJECT_MASTER_SUMMARY.md`)](docs/PROJECT_MASTER_SUMMARY.md)
