@@ -838,9 +838,10 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun saveHeadsUpSnapshot(originalValue: Int) {
+        val safeOriginal = if (originalValue > 0) originalValue else 1
         context.dataStore.edit {
-            if (it[Keys.HAS_SNAPSHOT_HEADS_UP] != true) {
-                it[Keys.ORIG_HEADS_UP_VAL] = originalValue
+            if (it[Keys.HAS_SNAPSHOT_HEADS_UP] != true || (it[Keys.ORIG_HEADS_UP_VAL] ?: 0) <= 0) {
+                it[Keys.ORIG_HEADS_UP_VAL] = safeOriginal
                 it[Keys.HAS_SNAPSHOT_HEADS_UP] = true
             }
         }
@@ -849,6 +850,7 @@ class PreferencesRepository(private val context: Context) {
     suspend fun clearHeadsUpSnapshot() {
         context.dataStore.edit {
             it[Keys.HAS_SNAPSHOT_HEADS_UP] = false
+            it[Keys.ORIG_HEADS_UP_VAL] = 1
             it[Keys.SUPPRESS_HEADS_UP] = false
         }
     }

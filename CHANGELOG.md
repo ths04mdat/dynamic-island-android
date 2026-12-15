@@ -2,6 +2,10 @@
 
 All notable changes to **Dynamic Island for Android** are documented in this file.
 
+## [4.7.1] — 2026-12-15 (Hotfix — SafeSettingsManager Heads-Up Snapshot Trap)
+### Fixed
+- **Heads-Up `0 -> 0` Loop Trap (`SafeSettingsManager`)**: Prevented `saveHeadsUpSnapshot()` from recording `0` as the original factory value (which occurred after reinstalling while `heads_up_notifications_enabled` was still `0`) and ensured `restoreOriginalSettings()` always restores `1` when no valid non-zero snapshot exists.
+
 ## [4.7.0] — 2026-12-15 (Gate 5 — Modular Core Architecture, Clean i18n Split & Expanded Test Suite)
 ### Architecture & Quality
 - **Zero-Bloat Manual DI Container (`AppContainer`)**: Centralized core service & repository ownership in `core/di/AppContainer.kt` while keeping `DynamicIslandApp` cleanly backward-compatible.

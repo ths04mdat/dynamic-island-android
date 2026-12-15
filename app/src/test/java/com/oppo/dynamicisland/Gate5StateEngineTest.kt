@@ -14,6 +14,7 @@ import com.oppo.dynamicisland.core.model.NotificationIslandItem
 import com.oppo.dynamicisland.core.model.QuickActionsIslandItem
 import com.oppo.dynamicisland.core.model.TimerIslandItem
 import com.oppo.dynamicisland.core.model.TimerKind
+import com.oppo.dynamicisland.core.settings.SafeSettingsManager
 import com.oppo.dynamicisland.providers.alarm.IslandAlarmScheduler
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
@@ -317,5 +318,16 @@ class Gate5StateEngineTest {
         delay(sec * 1000L)
         collapsed = true
         assertTrue(collapsed)
+    }
+
+    @Test
+    fun safeSettingsManager_neverRestoresPoisonedZeroHeadsUpSnapshot() {
+        // Poisoned 0 snapshot left over from a prior uninstall must self-heal to 1
+        assertEquals(1, SafeSettingsManager.resolveSafeRestoreTarget(hasSnapshot = true, savedOriginal = 0))
+        assertEquals(1, SafeSettingsManager.resolveSafeRestoreTarget(hasSnapshot = true, savedOriginal = -1))
+        assertEquals(1, SafeSettingsManager.resolveSafeRestoreTarget(hasSnapshot = false, savedOriginal = 0))
+        // Legitimate non-zero snapshot is preserved
+        assertEquals(1, SafeSettingsManager.resolveSafeRestoreTarget(hasSnapshot = true, savedOriginal = 1))
+        assertEquals(2, SafeSettingsManager.resolveSafeRestoreTarget(hasSnapshot = true, savedOriginal = 2))
     }
 }

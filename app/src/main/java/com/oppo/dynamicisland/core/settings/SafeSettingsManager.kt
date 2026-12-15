@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import com.oppo.dynamicisland.core.i18n.stringsFor
+import com.oppo.dynamicisland.core.util.IslandLogger
 
 /**
  * Manages optional ADB WRITE_SECURE_SETTINGS modifications (suppressing ColorOS native Heads-up)
@@ -20,6 +21,14 @@ class SafeSettingsManager(
     companion object {
         const val KEY_HEADS_UP = "heads_up_notifications_enabled"
         const val KEY_DISABLE_FRONT_FINGER_SOUND = "disable_front_finger_sound"
+
+        /**
+         * Pure JVM-testable guard: prevents a poisoned snapshot (0 left over from an earlier
+         * uninstall) from trapping the Heads-up toggle in an infinite 0 -> 0 loop.
+         */
+        internal fun resolveSafeRestoreTarget(hasSnapshot: Boolean, savedOriginal: Int): Int {
+            return if (hasSnapshot && savedOriginal > 0) savedOriginal else 1
+        }
     }
 
     data class RestoreResult(
@@ -82,14 +91,27 @@ class SafeSettingsManager(
         return try {
             if (suppress) {
                 val current = getCurrentSystemHeadsUpValue()
-                prefsRepo.saveHeadsUpSnapshot(current)
-                Settings.Global.putInt(context.contentResolver, KEY_HEADS_UP, 0)
-                prefsRepo.setSuppressHeadsUp(true)
+                // Never poison the restore snapshot with 0; factory Android/ColorOS default is 1.
+                prefsRepo.saveHeadsUpSnapshot(if (current > 0) current else 1)
+                val wrote = Settings.Global.putInt(context.contentResolver, KEY_HEADS_UP, 0)
+                val verified = getCurrentSystemHeadsUpValue() == 0
+                if (wrote && verified) {
+                    prefsRepo.setSuppressHeadsUp(true)
+                    true
+                } else {
+                    IslandLogger.warn("SafeSettings", "Heads-up putInt(0) wrote=$wrote verified=$verified")
+                    prefsRepo.setSuppressHeadsUp(false)
+                    false
+                }
             } else {
-                restoreOriginalSettings()
+                val res = restoreOriginalSettings()
+                if (!res.success) {
+                    IslandLogger.warn("SafeSettings", "Heads-up restore failed: ${res.message}")
+                }
+                res.success
             }
-            true
-        } catch (_: SecurityException) {
+        } catch (e: Exception) {
+            IslandLogger.warn("SafeSettings", "setNativeHeadsUpSuppressed($suppress) failed", e)
             prefsRepo.setSuppressHeadsUp(false)
             false
         }
@@ -102,11 +124,10 @@ class SafeSettingsManager(
     suspend fun restoreOriginalSettings(): RestoreResult {
         val currentPrefs = prefsRepo.getCurrent()
         val s = stringsFor(currentPrefs.appLanguage)
-        val targetValue = if (currentPrefs.hasSnapshotHeadsUp) {
-            currentPrefs.originalHeadsUpValue
-        } else {
-            1
-        }
+        val targetValue = resolveSafeRestoreTarget(
+            hasSnapshot = currentPrefs.hasSnapshotHeadsUp,
+            savedOriginal = currentPrefs.originalHeadsUpValue
+        )
 
         if (!hasWriteSecureSettingsPermission()) {
             prefsRepo.clearHeadsUpSnapshot()
