@@ -580,4 +580,15 @@ object DeStrings : IslandStrings {
     override val toastSystemAlarmSent: (String) -> String = { t -> "Wecker $t an System-Uhr gesendet" }
     override val toastSystemAlarmFail = "System-Uhr-App konnte nicht geöffnet werden"
     override val queueUnsupportedHint = "Dieser Musikplayer gibt keine Wiedergabeliste an Android frei"
+    override val vnLiveActivitiesTitle = "VN Live-Aktivitäten (Grab • Xanh SM • Be • Shopee)"
+    override val vnLiveActivitiesDesc = "Zeigt Kennzeichen, Ankunftszeit (ETA) & Lieferstatus direkt auf der Island & Split-Bubble"
+    override val smartOtpTitle = "Smart-OTP 1-Tap-Kopie"
+    override val smartOtpDesc = "Erkennt 4–8-stellige OTP-Codes mit sicherer Zwischenablage (versteckt im Tastaturverlauf, respektiert App-Lock)"
+    override val otpCopyBtn: (String) -> String = { code -> "$code kopieren" }
+    override val toastOtpCopied = "OTP sicher kopiert"
+    override val bankingAutoTitle = "Banking-Auto-Pause (Routines / Tasker)"
+    override val bankingAutoDesc = "0 % Hintergrund-Akku: Island per Broadcast mit lokalem Token automatisch pausieren/fortsetzen"
+    override val bankingAutoTokenLabel = "Lokaler Token"
+    override val bankingAutoCopySetupBtn = "Broadcast-Konfiguration kopieren"
+    override val toastBankingAutoCopied = "Banking-Auto-Pause-Broadcast kopiert"
 }

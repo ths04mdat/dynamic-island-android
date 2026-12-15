@@ -597,6 +597,18 @@ interface IslandStrings {
     val toastSystemAlarmSent: (String) -> String
     val toastSystemAlarmFail: String
     val queueUnsupportedHint: String
+    // Gate 3 (v4.6.0): VN Live Activities, Smart OTP & Banking Auto-Pause Routines
+    val vnLiveActivitiesTitle: String
+    val vnLiveActivitiesDesc: String
+    val smartOtpTitle: String
+    val smartOtpDesc: String
+    val otpCopyBtn: (String) -> String
+    val toastOtpCopied: String
+    val bankingAutoTitle: String
+    val bankingAutoDesc: String
+    val bankingAutoTokenLabel: String
+    val bankingAutoCopySetupBtn: String
+    val toastBankingAutoCopied: String
 
     fun powerModeLabel(mode: PowerMode): String = when (mode) {
         PowerMode.ECO -> powerEco
@@ -1181,6 +1193,17 @@ object EnUsStrings : IslandStrings {
     override val toastSystemAlarmSent: (String) -> String = { t -> "Sent $t alarm to System Clock" }
     override val toastSystemAlarmFail = "Could not open System Clock app"
     override val queueUnsupportedHint = "This media player does not expose a live queue to Android"
+    override val vnLiveActivitiesTitle = "VN Live Activities (Grab • Xanh SM • Be • Shopee)"
+    override val vnLiveActivitiesDesc = "Show driver plate, ETA & delivery progress live on the Island pill and Split Bubble"
+    override val smartOtpTitle = "Smart OTP 1-Tap Copy"
+    override val smartOtpDesc = "Detect 4–8 digit OTP codes with a 1-tap sensitive clipboard button (hidden from keyboard history, skips App-Locked apps)"
+    override val otpCopyBtn: (String) -> String = { code -> "Copy $code" }
+    override val toastOtpCopied = "OTP copied (hidden from clipboard history)"
+    override val bankingAutoTitle = "Banking Auto-Pause (Routines / Tasker)"
+    override val bankingAutoDesc = "0% battery drain: trigger instant Island pause/resume via ColorOS Routines or MacroDroid broadcast with a local token"
+    override val bankingAutoTokenLabel = "Local Token"
+    override val bankingAutoCopySetupBtn = "Copy Broadcast Intent Setup"
+    override val toastBankingAutoCopied = "Copied Banking Auto-Pause broadcast setup"
 }
 
 object ViStrings : IslandStrings {
@@ -1759,6 +1782,17 @@ object ViStrings : IslandStrings {
     override val toastSystemAlarmSent: (String) -> String = { t -> "Đã đặt báo thức $t vào Đồng hồ hệ thống" }
     override val toastSystemAlarmFail = "Không tìm thấy ứng dụng Đồng hồ hệ thống"
     override val queueUnsupportedHint = "Ứng dụng nhạc này không xuất danh sách chờ lên hệ thống"
+    override val vnLiveActivitiesTitle = "Live Activities VN (Grab • Xanh SM • Be • Shopee)"
+    override val vnLiveActivitiesDesc = "Hiển thị biển số xe, thời gian tới (ETA) & trạng thái giao hàng ngay trên viên thuốc P2 và Split Bubble"
+    override val smartOtpTitle = "Chép nhanh mã OTP 1 chạm"
+    override val smartOtpDesc = "Tự bắt mã OTP 4–8 số để sao chép 1 chạm (ẩn khỏi lịch sử bàn phím Android 13+, bỏ qua app đang khóa App-Lock)"
+    override val otpCopyBtn: (String) -> String = { code -> "Chép $code" }
+    override val toastOtpCopied = "Đã sao chép OTP (ẩn khỏi lịch sử clipboard)"
+    override val bankingAutoTitle = "Tự ẩn Bank qua ColorOS Routines / Tasker"
+    override val bankingAutoDesc = "0% hao pin nền: tự động tháo lớp phủ khi mở app Ngân hàng bằng Broadcast có mã bảo vệ cục bộ"
+    override val bankingAutoTokenLabel = "Mã bảo vệ cục bộ"
+    override val bankingAutoCopySetupBtn = "Sao chép cấu hình Broadcast"
+    override val toastBankingAutoCopied = "Đã sao chép hướng dẫn Broadcast Banking Auto-Pause"
 }
 
 fun stringsFor(language: AppLanguage): IslandStrings = when (language) {

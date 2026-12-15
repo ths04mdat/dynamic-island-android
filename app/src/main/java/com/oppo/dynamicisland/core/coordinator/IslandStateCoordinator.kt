@@ -1,6 +1,7 @@
 package com.oppo.dynamicisland.core.coordinator
 
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -13,6 +14,7 @@ import android.hardware.camera2.CameraManager
 import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
+import android.os.PersistableBundle
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.VibratorManager
@@ -44,6 +46,7 @@ import com.oppo.dynamicisland.core.model.NavDirection
 import com.oppo.dynamicisland.core.model.NavigationIslandItem
 import com.oppo.dynamicisland.core.model.NotificationActionSummary
 import com.oppo.dynamicisland.core.model.NotificationIslandItem
+import com.oppo.dynamicisland.core.model.OtpIslandItem
 import com.oppo.dynamicisland.core.model.OverlayHostMode
 import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.core.model.PriorityTier
@@ -54,6 +57,7 @@ import com.oppo.dynamicisland.core.model.RingerModeType
 import com.oppo.dynamicisland.core.model.SleepTimerMode
 import com.oppo.dynamicisland.core.model.TimerIslandItem
 import com.oppo.dynamicisland.core.model.UnlockIslandItem
+import com.oppo.dynamicisland.core.model.VnLiveActivityIslandItem
 import com.oppo.dynamicisland.core.model.WalletPaymentIslandItem
 import com.oppo.dynamicisland.core.model.WeatherSnapshot
 import com.oppo.dynamicisland.core.settings.PreferencesRepository
@@ -961,6 +965,45 @@ class IslandStateCoordinator(
         } catch (e: Exception) {
             IslandLogger.warn("Coordinator", "Copy lyric line failed", e)
         }
+    }
+
+    /**
+     * Copies an extracted OTP code using Android 13+ EXTRA_IS_SENSITIVE so the code is
+     * hidden from keyboard clipboard history, and never logs the code.
+     */
+    fun copyOtpCodeToClipboard(code: String) {
+        val clean = code.trim()
+        if (clean.isEmpty()) return
+        try {
+            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            val clip = ClipData.newPlainText("otp", clean)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                clip.description.extras = PersistableBundle().apply {
+                    putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+                }
+            }
+            cm?.setPrimaryClip(clip)
+            Toast.makeText(context, currentStrings().toastOtpCopied, Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            IslandLogger.warn("Coordinator", "Copy OTP failed", e)
+        }
+        dismissTransientIfMatching("transient_otp")
+    }
+
+    private fun dismissTransientIfMatching(itemId: String) {
+        if (activeTransientItem?.id == itemId) {
+            transientJob?.cancel()
+            transientJob = null
+            activeTransientItem = null
+            isExpanded = false
+            recomputeState()
+        }
+    }
+
+    fun openVnLiveActivityApp(notificationKey: String, sourcePackage: String) {
+        collapse(force = true)
+        notificationActionHandler?.onOpenNotification(notificationKey, sourcePackage, asFloatingWindow = false)
+            ?: launchPackageFromOverlay(sourcePackage, asFloatingWindow = false)
     }
 
     fun triggerQuickControlAction(action: QuickControlAction) {
@@ -2168,6 +2211,8 @@ class IslandStateCoordinator(
             }
             is CallIslandItem -> openCallApp(primary)
             is AlarmRingingIslandItem -> dismissRingingAlarm()
+            is VnLiveActivityIslandItem -> openVnLiveActivityApp(primary.notificationKey, primary.sourcePackage)
+            is OtpIslandItem -> copyOtpCodeToClipboard(primary.otpCode)
             is WalletPaymentIslandItem -> openWalletApp(primary)
             is ChargingIslandItem -> {
                 launchIntentFromOverlay(Intent(Intent.ACTION_POWER_USAGE_SUMMARY))

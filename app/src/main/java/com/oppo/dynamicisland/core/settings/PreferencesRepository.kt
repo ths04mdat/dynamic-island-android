@@ -88,6 +88,10 @@ class PreferencesRepository(private val context: Context) {
         val FLOATING_WINDOW_PKGS = stringSetPreferencesKey("floating_window_pkgs")
         val CALLS_ENABLED = booleanPreferencesKey("calls_enabled")
         val LIVE_ACTIVITIES_ENABLED = booleanPreferencesKey("live_activities_enabled")
+        val VN_LIVE_ACTIVITIES_ENABLED = booleanPreferencesKey("vn_live_activities_enabled")
+        val SMART_OTP_COPY_ENABLED = booleanPreferencesKey("smart_otp_copy_enabled")
+        val BANKING_AUTOMATION_ENABLED = booleanPreferencesKey("banking_automation_enabled")
+        val BANKING_AUTOMATION_TOKEN = stringPreferencesKey("banking_automation_token")
         val SPLIT_ISLAND_ENABLED = booleanPreferencesKey("split_island_enabled")
         val SUPPRESS_HEADS_UP = booleanPreferencesKey("suppress_heads_up")
         val ORIG_HEADS_UP_VAL = intPreferencesKey("orig_heads_up_val")
@@ -316,6 +320,10 @@ class PreferencesRepository(private val context: Context) {
             floatingWindowPackages = prefs[Keys.FLOATING_WINDOW_PKGS] ?: DefaultFloatingWindowPackages,
             callsEnabled = prefs[Keys.CALLS_ENABLED] ?: true,
             liveActivitiesEnabled = prefs[Keys.LIVE_ACTIVITIES_ENABLED] ?: true,
+            vnLiveActivitiesEnabled = prefs[Keys.VN_LIVE_ACTIVITIES_ENABLED] ?: true,
+            smartOtpCopyEnabled = prefs[Keys.SMART_OTP_COPY_ENABLED] ?: false,
+            bankingAutomationEnabled = prefs[Keys.BANKING_AUTOMATION_ENABLED] ?: false,
+            bankingAutomationToken = prefs[Keys.BANKING_AUTOMATION_TOKEN] ?: "",
             splitIslandEnabled = prefs[Keys.SPLIT_ISLAND_ENABLED] ?: true,
             suppressNativeHeadsUp = prefs[Keys.SUPPRESS_HEADS_UP] ?: false,
             originalHeadsUpValue = prefs[Keys.ORIG_HEADS_UP_VAL] ?: 1,
@@ -450,6 +458,33 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setAlarmSaveToSystemClock(useSystem: Boolean) {
         context.dataStore.edit { it[Keys.ALARM_SAVE_TO_SYSTEM_CLOCK] = useSystem }
+    }
+
+    suspend fun setVnLiveActivitiesEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.VN_LIVE_ACTIVITIES_ENABLED] = enabled }
+    }
+
+    suspend fun setSmartOtpCopyEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.SMART_OTP_COPY_ENABLED] = enabled }
+    }
+
+    suspend fun setBankingAutomationEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.BANKING_AUTOMATION_ENABLED] = enabled
+            if (enabled && prefs[Keys.BANKING_AUTOMATION_TOKEN].isNullOrBlank()) {
+                val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+                val rnd = java.security.SecureRandom()
+                val generated = (1..8).map { chars[rnd.nextInt(chars.length)] }.joinToString("")
+                prefs[Keys.BANKING_AUTOMATION_TOKEN] = generated
+            }
+        }
+    }
+
+    suspend fun regenerateBankingAutomationToken() {
+        val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        val rnd = java.security.SecureRandom()
+        val generated = (1..8).map { chars[rnd.nextInt(chars.length)] }.joinToString("")
+        context.dataStore.edit { it[Keys.BANKING_AUTOMATION_TOKEN] = generated }
     }
 
     suspend fun setBankingAutoResumeMinutes(minutes: Int) {

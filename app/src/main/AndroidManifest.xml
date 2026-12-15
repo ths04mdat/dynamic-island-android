@@ -136,5 +136,15 @@
             </intent-filter>
         </receiver>
 
+        <!-- Token-Protected Banking Auto-Pause Automation Receiver (ColorOS Routines / Tasker / MacroDroid) -->
+        <receiver
+            android:name=".service.BankingAutomationReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="io.personal.dynamicisland.ACTION_SET_BANKING_PAUSE" />
+            </intent-filter>
+        </receiver>
+
     </application>
 </manifest>

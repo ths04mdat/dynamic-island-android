@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Contactless
 import androidx.compose.material.icons.rounded.DashboardCustomize
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LocationOn
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.MarkChatUnread
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Password
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.PushPin
@@ -341,6 +343,15 @@ fun ModulesTab(
                     onCheckedChange = { scope.launch { prefsRepo.setMaskLockscreen(it) } }
                 )
                 GroupDivider()
+                SettingSwitchRow(
+                    icon = Icons.Rounded.Password,
+                    iconTint = ZoneEnergy,
+                    title = s.smartOtpTitle,
+                    subtitle = s.smartOtpDesc,
+                    checked = prefs.smartOtpCopyEnabled,
+                    onCheckedChange = { scope.launch { prefsRepo.setSmartOtpCopyEnabled(it) } }
+                )
+                GroupDivider()
                 SettingActionRow(
                     icon = Icons.Rounded.AppBlocking,
                     iconTint = ZoneDanger,
@@ -362,6 +373,16 @@ fun ModulesTab(
                     subtitle = s.liveActivitiesDesc,
                     checked = prefs.liveActivitiesEnabled,
                     onCheckedChange = { scope.launch { prefsRepo.setLiveActivitiesEnabled(it) } }
+                )
+                GroupDivider()
+                SettingSwitchRow(
+                    icon = Icons.Rounded.DirectionsCar,
+                    iconTint = ZoneEnergy,
+                    title = s.vnLiveActivitiesTitle,
+                    subtitle = s.vnLiveActivitiesDesc,
+                    checked = prefs.vnLiveActivitiesEnabled,
+                    enabled = prefs.liveActivitiesEnabled,
+                    onCheckedChange = { scope.launch { prefsRepo.setVnLiveActivitiesEnabled(it) } }
                 )
                 GroupDivider()
                 SettingSwitchRow(

@@ -214,6 +214,12 @@ enum class NavDirection {
     ARRIVE
 }
 
+enum class VnServiceKind {
+    RIDE_HAILING,
+    FOOD_DELIVERY,
+    PARCEL_DELIVERY
+}
+
 data class ConnectedEarbudsInfo(
     val deviceName: String,
     val address: String,
@@ -470,6 +476,41 @@ data class DownloadProgressIslandItem(
         get() = if (max > 0) (progress.toFloat() / max.toFloat()).coerceIn(0f, 1f) else 0f
 }
 
+/**
+ * Vietnam daily-life P2 Live Activity (Grab, Xanh SM, Be, ShopeeFood, Shopee) — v4.6.0 Gate 3.
+ */
+data class VnLiveActivityIslandItem(
+    override val id: String,
+    override val priority: PriorityTier = PriorityTier.P2_LIVE_ACTIVITY,
+    override val accentColor: Int = 0xFF00B14F.toInt(),
+    override val sourcePackage: String,
+    override val timestampMs: Long = System.currentTimeMillis(),
+    val notificationKey: String,
+    val serviceKind: VnServiceKind,
+    val providerName: String,
+    val badgeText: String,
+    val headline: String,
+    val subline: String,
+    val plateNumber: String = "",
+    val etaText: String = "",
+    val isDemo: Boolean = false
+) : IslandItem
+
+/**
+ * Privacy-hardened P1 Smart OTP banner with 1-tap EXTRA_IS_SENSITIVE clipboard copy — v4.6.0 Gate 3.
+ */
+data class OtpIslandItem(
+    override val id: String = "transient_otp",
+    override val priority: PriorityTier = PriorityTier.P1_TRANSIENT,
+    override val accentColor: Int = 0xFF8BE5B5.toInt(),
+    override val sourcePackage: String,
+    override val timestampMs: Long = System.currentTimeMillis(),
+    val notificationKey: String,
+    val senderLabel: String,
+    val otpCode: String,
+    val isDemo: Boolean = false
+) : IslandItem
+
 data class ChargingIslandItem(
     override val id: String = "system_charging",
     override val priority: PriorityTier = PriorityTier.P1_TRANSIENT,
@@ -705,6 +746,10 @@ data class IslandPreferences(
     val floatingWindowPackages: Set<String> = DefaultFloatingWindowPackages,
     val callsEnabled: Boolean = true,
     val liveActivitiesEnabled: Boolean = true,
+    val vnLiveActivitiesEnabled: Boolean = true,
+    val smartOtpCopyEnabled: Boolean = false,
+    val bankingAutomationEnabled: Boolean = false,
+    val bankingAutomationToken: String = "",
     val splitIslandEnabled: Boolean = true,
     val suppressNativeHeadsUp: Boolean = false,
     val originalHeadsUpValue: Int = 1,

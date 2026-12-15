@@ -2,6 +2,12 @@
 
 All notable changes to **Dynamic Island for Android** are documented in this file.
 
+## [4.6.0] — 2026-12-15 (Gate 3 — Vietnam Daily Live Activities, Smart OTP & Banking Routines)
+### Added
+- **VN Live Activities (`VnLiveActivityParser` + `VnAndOtpOverlay`)**: Dedicated P2 live activity pill, expanded card, and Split Bubble support for **Grab / GrabFood**, **Xanh SM**, **Be / beFood**, **ShopeeFood**, and **Shopee** — extracts Vietnamese license plates (`51G-123.45`, `59X3-456.78`), ETA, and delivery status while filtering out promotional/voucher/completed spam.
+- **Smart OTP 1-Tap Copy (`OtpNotificationParser`)**: Opt-in privacy-hardened OTP extractor (4–8 digits, VI/EN/DE context-gated so transaction amounts/years/phone numbers are ignored); shows a 28s transient Island pill with 1-tap `ClipDescription.EXTRA_IS_SENSITIVE` clipboard copy (hidden from Android 13+ keyboard history), automatically skipping App-Locked apps and masked lockscreens.
+- **Zero-Drain Banking Auto-Pause Automation (`BankingAutomationReceiver`)**: Token-protected broadcast receiver (`io.personal.dynamicisland.ACTION_SET_BANKING_PAUSE`) with 1-tap setup instructions in System settings so ColorOS Routines, Tasker, or MacroDroid can instantly `removeView()` / resume Dynamic Island on banking apps with 0% background polling.
+
 ## [4.5.0] — 2026-12-15 (Gate 2 — Google Calendar Sync, Dual-Engine Alarm & Music Studio Resilience)
 ### Added
 - **Google Calendar-First Quick Creator (`WRITE_CALENDAR` + Fallback `ACTION_INSERT`)**: The `+` button in the Island Calendar panel now writes, edits, and deletes events directly in your chosen Google Calendar via `CalendarContract.Events` + `CalendarContract.Reminders` (`Off / 15m / 30m / 1h`), maps app color swatches cleanly to `CalendarContract.Colors`, handles RFC 5545 `DURATION` + `RRULE` recurrence properly, offers a zero-permission `Intent.ACTION_INSERT` fallback, and includes a **1-Tap Legacy Migration Banner** to push old v4.4.4 local schedules straight to Google Calendar.

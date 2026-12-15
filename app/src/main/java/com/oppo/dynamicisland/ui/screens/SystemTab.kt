@@ -85,6 +85,7 @@ import com.oppo.dynamicisland.core.model.IslandUiState
 import com.oppo.dynamicisland.core.model.OverlayHostMode
 import com.oppo.dynamicisland.core.settings.SafeSettingsManager
 import com.oppo.dynamicisland.core.util.IslandLogger
+import com.oppo.dynamicisland.service.BankingAutomationReceiver
 import com.oppo.dynamicisland.ui.PermissionSnapshot
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoBg
@@ -112,6 +113,7 @@ fun SystemTab(
     onSelectColorPack: (AppColorPack) -> Unit,
     onSelectFontPreset: (AppFontPreset) -> Unit,
     onSelectBankingAutoResume: (Int) -> Unit,
+    onToggleBankingAutomation: (Boolean) -> Unit = {},
     onExportSettingsJson: () -> Unit,
     onImportSettingsJson: () -> Unit,
     onReopenOnboarding: () -> Unit,
@@ -413,6 +415,55 @@ fun SystemTab(
                         onSelect = { idx -> onSelectBankingAutoResume(options[idx]) }
                     )
                     Text(s.bankingAutoResumeDesc, fontSize = 11.sp, color = OppoTextSecondary, lineHeight = 14.sp)
+                }
+                GroupDivider()
+                // v4.6.0 Zero-Drain Banking Auto-Pause Automation (ColorOS Routines / Tasker / MacroDroid)
+                SettingSwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    iconTint = PastelGreen,
+                    title = s.bankingAutoTitle,
+                    subtitle = s.bankingAutoDesc,
+                    checked = prefs.bankingAutomationEnabled,
+                    onCheckedChange = onToggleBankingAutomation
+                )
+                AnimatedVisibility(visible = prefs.bankingAutomationEnabled && prefs.bankingAutomationToken.isNotBlank()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(OppoBg)
+                            .padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "${s.bankingAutoTokenLabel}: ${prefs.bankingAutomationToken}",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = PastelGreen
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                val setupText = buildString {
+                                    appendLine("Action: ${BankingAutomationReceiver.ACTION_SET_BANKING_PAUSE}")
+                                    appendLine("Package: ${context.packageName}")
+                                    appendLine("Extra (String) token = ${prefs.bankingAutomationToken}")
+                                    appendLine("Extra (Boolean) paused = true  (on Banking App open)")
+                                    appendLine("Extra (Boolean) paused = false (on Banking App exit)")
+                                }
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                cm?.setPrimaryClip(ClipData.newPlainText("banking_auto_setup", setupText))
+                                Toast.makeText(context, s.toastBankingAutoCopied, Toast.LENGTH_SHORT).show()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(s.bankingAutoCopySetupBtn, color = OppoTextPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
             }
         }

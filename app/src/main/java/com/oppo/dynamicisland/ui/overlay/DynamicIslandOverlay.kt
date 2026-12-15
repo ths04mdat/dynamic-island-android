@@ -68,12 +68,14 @@ import com.oppo.dynamicisland.core.model.IslandItem
 import com.oppo.dynamicisland.core.model.MediaIslandItem
 import com.oppo.dynamicisland.core.model.NavigationIslandItem
 import com.oppo.dynamicisland.core.model.NotificationIslandItem
+import com.oppo.dynamicisland.core.model.OtpIslandItem
 import com.oppo.dynamicisland.core.model.QuickActionsIslandItem
 import com.oppo.dynamicisland.core.model.RingerIslandItem
 import com.oppo.dynamicisland.core.model.SleepTimerMode
 import com.oppo.dynamicisland.core.model.TimerIslandItem
 import com.oppo.dynamicisland.core.model.TimerKind
 import com.oppo.dynamicisland.core.model.UnlockIslandItem
+import com.oppo.dynamicisland.core.model.VnLiveActivityIslandItem
 import com.oppo.dynamicisland.core.model.WalletPaymentIslandItem
 import com.oppo.dynamicisland.core.model.isSystemConfigAlert
 import com.oppo.dynamicisland.ui.theme.IslandZonePalette
@@ -539,6 +541,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                         is TimerIslandItem -> CompactTimerContent(item, cameraGapDp, pillHorizontalPad)
                                         is NavigationIslandItem -> CompactNavigationContent(item, cameraGapDp, pillHorizontalPad)
                                         is DownloadProgressIslandItem -> CompactDownloadContent(item, cameraGapDp, pillHorizontalPad, isScreenOn, prefs.powerMode)
+                                        is VnLiveActivityIslandItem -> CompactVnLiveActivityContent(item, cameraGapDp, pillHorizontalPad)
                                         else -> Box(modifier = Modifier.fillMaxSize())
                                     }
                                 }
@@ -552,6 +555,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                     is BluetoothIslandItem -> TransientBluetoothContent(item, cameraGapDp, pillHorizontalPad)
                                     is RingerIslandItem -> TransientRingerContent(item, cameraGapDp, pillHorizontalPad)
                                     is WalletPaymentIslandItem -> TransientWalletContent(item, cameraGapDp, pillHorizontalPad)
+                                    is OtpIslandItem -> TransientOtpContent(item, coordinator, cameraGapDp, pillHorizontalPad)
                                     else -> Box(modifier = Modifier.fillMaxSize())
                                 }
                             }
@@ -595,6 +599,8 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                     )
                                     is NavigationIslandItem -> ExpandedNavigationContent(item, coordinator, expandedTopClearance)
                                     is DownloadProgressIslandItem -> ExpandedDownloadContent(item, coordinator, expandedTopClearance)
+                                    is VnLiveActivityIslandItem -> ExpandedVnLiveActivityContent(item, coordinator, expandedTopClearance)
+                                    is OtpIslandItem -> ExpandedOtpContent(item, coordinator, expandedTopClearance)
                                     is QuickActionsIslandItem -> ExpandedQuickActionsContent(
                                         item = item,
                                         batteryPct = state.batteryPct,
@@ -723,6 +729,8 @@ private fun resolveAmbientColors(item: IslandItem?, zones: IslandZonePalette): P
             val base = Color(item.accentColor)
             base.copy(alpha = 0.60f) to zones.overlayExpandedBg
         }
+        is VnLiveActivityIslandItem -> deriveZoneAmbientPair(Color(item.accentColor))
+        is OtpIslandItem -> deriveZoneAmbientPair(zones.z6Energy)
         is TimerIslandItem ->
             deriveZoneAmbientPair(if (item.kind == TimerKind.POMODORO_BREAK) zones.z6Energy else zones.z4Time)
         else -> deriveZoneAmbientPair(zones.z1System)

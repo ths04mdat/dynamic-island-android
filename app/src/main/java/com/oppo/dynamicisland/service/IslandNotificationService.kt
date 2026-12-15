@@ -43,13 +43,17 @@ import com.oppo.dynamicisland.core.model.NavDirection
 import com.oppo.dynamicisland.core.model.NavigationIslandItem
 import com.oppo.dynamicisland.core.model.NotificationActionSummary
 import com.oppo.dynamicisland.core.model.NotificationIslandItem
+import com.oppo.dynamicisland.core.model.OtpIslandItem
 import com.oppo.dynamicisland.core.model.TimerIslandItem
 import com.oppo.dynamicisland.core.model.TimerKind
+import com.oppo.dynamicisland.core.model.VnLiveActivityIslandItem
 import com.oppo.dynamicisland.core.model.WalletPaymentIslandItem
 import com.oppo.dynamicisland.core.util.IslandLogger
 import com.oppo.dynamicisland.providers.alarm.IslandAlarmScheduler
 import com.oppo.dynamicisland.providers.notification.NativeAlarmParser
 import com.oppo.dynamicisland.providers.notification.NotificationActionStore
+import com.oppo.dynamicisland.providers.notification.OtpNotificationParser
+import com.oppo.dynamicisland.providers.notification.VnLiveActivityParser
 import java.time.LocalTime
 import java.util.concurrent.ConcurrentHashMap
 
@@ -1318,6 +1322,46 @@ class IslandNotificationService : NotificationListenerService() {
     ): Boolean {
         val pkg = sbn.packageName
         val key = sbn.key
+        val prefs = coordinator.uiState.value.preferences
+
+        // 4.0. Vietnam Daily-Life Live Activities (Grab, Xanh SM, Be, ShopeeFood, Shopee) — v4.6.0
+        if (prefs.vnLiveActivitiesEnabled && VnLiveActivityParser.isSupportedPackage(pkg)) {
+            val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+            val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+            val parsed = VnLiveActivityParser.parseNotification(pkg, title, text, sbn.isOngoing)
+            if (parsed != null) {
+                val itemId = "live_vn_$pkg"
+                activeLiveKeys[key] = itemId
+                NotificationActionStore.put(
+                    key,
+                    NotificationActionStore.StoredNotificationActions(
+                        contentIntent = notification.contentIntent,
+                        actions = notification.actions.orEmpty().toList(),
+                        replyAction = null,
+                        replyRemoteInput = null,
+                        markReadAction = null,
+                        answerAction = null,
+                        declineAction = null
+                    )
+                )
+                coordinator.upsertPersistentItem(
+                    VnLiveActivityIslandItem(
+                        id = itemId,
+                        accentColor = parsed.accentColor,
+                        sourcePackage = pkg,
+                        notificationKey = key,
+                        serviceKind = parsed.serviceKind,
+                        providerName = parsed.providerName,
+                        badgeText = parsed.badgeText,
+                        headline = parsed.headline,
+                        subline = parsed.subline,
+                        plateNumber = parsed.plateNumber,
+                        etaText = parsed.etaText
+                    )
+                )
+                return true
+            }
+        }
 
         if (pkg == "com.google.android.apps.maps" && (sbn.isOngoing || notification.category == Notification.CATEGORY_NAVIGATION)) {
             val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
@@ -1637,6 +1681,24 @@ class IslandNotificationService : NotificationListenerService() {
         val avatarIcon = extractAvatarBitmap(notification, extras)
         val accentColor = if (notification.color != 0) notification.color else cachedMeta.accentColor
         val forceMask = shouldForceMaskSensitive(pkg, notification, extras, ranking, prefs)
+
+        // Smart OTP 1-Tap Copy (Opt-in, skips App-Locked apps and respects lockscreen privacy)
+        val isLockedAndMasked = coordinator.uiState.value.isLocked && prefs.maskSensitiveOnLockscreen
+        if (prefs.smartOtpCopyEnabled && !forceMask && !isLockedAndMasked) {
+            val parsedOtp = OtpNotificationParser.extractOtp(senderTitle, messageText, appName)
+            if (parsedOtp != null) {
+                coordinator.postTransientAlert(
+                    OtpIslandItem(
+                        sourcePackage = pkg,
+                        notificationKey = key,
+                        senderLabel = parsedOtp.senderLabel,
+                        otpCode = parsedOtp.code
+                    ),
+                    durationMs = 28_000L
+                )
+                return
+            }
+        }
 
         val item = NotificationIslandItem(
             id = "notif_$key",

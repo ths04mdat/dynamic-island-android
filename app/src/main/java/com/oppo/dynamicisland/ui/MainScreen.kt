@@ -415,6 +415,7 @@ fun MainScreen(
                         onSelectColorPack = { pack -> scope.launch { prefsRepo.setAppColorPack(pack) } },
                         onSelectFontPreset = { preset -> scope.launch { prefsRepo.setAppFontPreset(preset) } },
                         onSelectBankingAutoResume = { mins -> scope.launch { prefsRepo.setBankingAutoResumeMinutes(mins) } },
+                        onToggleBankingAutomation = { enabled -> scope.launch { prefsRepo.setBankingAutomationEnabled(enabled) } },
                         onExportSettingsJson = onExportSettingsJson,
                         onImportSettingsJson = onImportSettingsJson,
                         onReopenOnboarding = { showOnboardingManually = true },

@@ -52,6 +52,7 @@ import com.oppo.dynamicisland.core.model.NavigationIslandItem
 import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.core.model.TimerIslandItem
 import com.oppo.dynamicisland.core.model.TimerKind
+import com.oppo.dynamicisland.core.model.VnLiveActivityIslandItem
 import kotlinx.coroutines.delay
 
 @Composable
@@ -240,6 +241,14 @@ private fun SecondarySplitBubble(
                     imageVector = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
                     contentDescription = null,
                     tint = accent,
+                    modifier = Modifier.size(iconSize)
+                )
+            }
+            is VnLiveActivityIslandItem -> {
+                Icon(
+                    imageVector = vnServiceIcon(item.serviceKind),
+                    contentDescription = null,
+                    tint = Color(item.accentColor),
                     modifier = Modifier.size(iconSize)
                 )
             }
