@@ -122,17 +122,28 @@
     });
     document.getElementById('hw-vol-up')?.addEventListener('click', () => {
       const r = DI.state.runtime;
-      r.volumeFrac = Math.min(1, r.volumeFrac + 0.1);
+      const wasMuted = r.volumeFrac <= 0.01;
+      r.volumeFrac = Math.min(1, Number((r.volumeFrac + 0.1).toFixed(2)));
       r.lastNonZeroVol = r.volumeFrac;
       DI.state.showToast(`Media Volume: ${Math.round(r.volumeFrac * 100)}%`);
+      if (wasMuted) DI.overlay.render();
       DI.overlay.patchLive();
     });
     document.getElementById('hw-vol-down')?.addEventListener('click', () => {
       const r = DI.state.runtime;
-      r.volumeFrac = Math.max(0, r.volumeFrac - 0.1);
-      if (r.volumeFrac <= 0.01) DI.state.triggerRinger('SILENT');
-      else DI.state.showToast(`Media Volume: ${Math.round(r.volumeFrac * 100)}%`);
-      DI.overlay.patchLive();
+      r.volumeFrac = Math.max(0, Number((r.volumeFrac - 0.1).toFixed(2)));
+      if (r.volumeFrac <= 0.01) {
+        if (r.isExpanded) {
+          DI.state.showToast('Media Volume: 0% (Muted)');
+          DI.overlay.render();
+          DI.overlay.patchLive();
+        } else {
+          DI.state.triggerRinger('SILENT');
+        }
+      } else {
+        DI.state.showToast(`Media Volume: ${Math.round(r.volumeFrac * 100)}%`);
+        DI.overlay.patchLive();
+      }
     });
 
     // Bottom Android gesture bar toggles Home Wallpaper <-> Companion App

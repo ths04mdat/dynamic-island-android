@@ -96,13 +96,13 @@
         else if (item?.type === 'quick_actions') {
           const hasPin = item.pageIndex === 0 && p.quickStudyPinEnabled;
           const hasTorch = item.pageIndex === 0 && r.isTorchOn;
-          const minQ = (hasTorch && hasPin) ? 316 : (hasTorch ? 286 : (hasPin ? 284 : (item.pageIndex === 2 ? (r.calendarWeekMode ? 304 : 278) : 248)));
+          const minQ = (hasTorch && hasPin) ? 324 : (hasTorch ? 294 : (hasPin ? 292 : (item.pageIndex === 2 ? (r.calendarWeekMode ? 304 : 278) : 256)));
           h = Math.max(baseH, minQ);
         } else if (item?.type === 'media') {
-          const minM = r.isQueueOpen ? Math.max(baseH + 112, 348)
-            : (r.isLyricsEnabled && p.lyricsTwoLineMode ? Math.max(baseH + 114, 356)
-            : (r.isLyricsEnabled ? Math.max(baseH + 76, 316)
-            : (r.isSleepTimerMenuOpen ? Math.max(baseH + 46, 286) : Math.max(baseH, 240))));
+          const minM = r.isQueueOpen ? Math.max(baseH + 116, 352)
+            : (r.isLyricsEnabled && p.lyricsTwoLineMode ? Math.max(baseH + 118, 360)
+            : (r.isLyricsEnabled ? Math.max(baseH + 80, 320)
+            : (r.isSleepTimerMenuOpen ? Math.max(baseH + 50, 290) : Math.max(baseH, 246))));
           h = minM;
         } else if (item?.type === 'alarm') h = Math.max(baseH, 188);
         else if (item?.type === 'call') h = Math.max(baseH, 198);
@@ -1247,7 +1247,7 @@
       it?.focusMuteActive, it?.mutedNotifCount, it?.pageIndex, it?.otpCode, it?.plate, it?.etaText,
       r.isLyricsEnabled, r.isQueueOpen, r.isSleepTimerMenuOpen, r.sleepTimerMode,
       r.isReplyInputOpen, r.isEditingStudyPin, r.isTorchOn, r.torchLevel,
-      r.isAutoBrightness, r.calendarWeekMode, r.calendarWeekOffset,
+      r.isAutoBrightness, r.volumeFrac <= 0.01, r.calendarWeekMode, r.calendarWeekOffset,
       r.isCameraInUse, r.isMicInUse, r.weather?.tempC, r.weather?.condition,
       r.connectedEarbuds?.batteryPct, r.batteryPct, r.isCharging, r.isLocked,
       p.appLanguage, p.appColorPack, JSON.stringify(st.customColorOverrides),
@@ -1321,6 +1321,13 @@
     setTxt('volPct', volPct + '%');
     setW('volFill', volPct + '%');
     setL('volFill', volPct + '%');
+
+    const brPct = Math.round(r.brightnessFrac * 100);
+    setW('brFill', brPct + '%');
+    setL('brFill', brPct + '%');
+    if (st.perms.writeSettings && !r.isAutoBrightness) {
+      setTxt('brPct', brPct + '%');
+    }
   }
 
   // --- Interactive Clicks, Sliders & Real Touch/Mouse Gestures on Dynamic Island ---

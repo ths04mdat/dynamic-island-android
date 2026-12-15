@@ -187,21 +187,21 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                         val hasStudyPinRow = p.pageIndex == 0 && prefs.quickStudyPinEnabled
                         val hasMultiTorch = p.pageIndex == 0 && state.isTorchOn && state.torchMaxLevel > 1
                         val minQuickH = when {
-                            hasMultiTorch && hasStudyPinRow -> 314f
-                            hasMultiTorch -> 284f
-                            hasStudyPinRow -> 282f
+                            hasMultiTorch && hasStudyPinRow -> 322f
+                            hasMultiTorch -> 292f
+                            hasStudyPinRow -> 290f
                             p.pageIndex == 2 -> if (state.calendarWeekMode) 296f else 272f
-                            else -> 248f
+                            else -> 256f
                         }
                         max(userExpandedH, minQuickH).dp
                     }
                     is MediaIslandItem -> {
                         val minMediaH = when {
-                            state.isQueueOpen -> max(userExpandedH + 112f, 346f)
-                            state.isLyricsEnabled && prefs.lyricsTwoLineMode -> max(userExpandedH + 114f, 354f)
-                            state.isLyricsEnabled -> max(userExpandedH + 76f, 314f)
-                            state.isSleepTimerMenuOpen -> max(userExpandedH + 46f, 286f)
-                            else -> max(userExpandedH, 240f)
+                            state.isQueueOpen -> max(userExpandedH + 116f, 350f)
+                            state.isLyricsEnabled && prefs.lyricsTwoLineMode -> max(userExpandedH + 118f, 358f)
+                            state.isLyricsEnabled -> max(userExpandedH + 80f, 318f)
+                            state.isSleepTimerMenuOpen -> max(userExpandedH + 50f, 290f)
+                            else -> max(userExpandedH, 246f)
                         }
                         minMediaH.dp
                     }

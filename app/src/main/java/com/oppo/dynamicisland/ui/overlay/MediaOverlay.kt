@@ -57,6 +57,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -184,11 +185,14 @@ internal fun ExpandedMediaContent(
     val controls = coordinator.quickControls
     var volumeFrac by remember { mutableFloatStateOf(controls.getMediaVolumeFraction()) }
     var lastNonZeroVolume by remember { mutableFloatStateOf(volumeFrac.coerceAtLeast(0.45f)) }
+    var isDraggingVolume by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        val current = controls.getMediaVolumeFraction()
-        volumeFrac = current
-        if (current > 0.02f) lastNonZeroVolume = current
+    ObserveSystemVolumeLive(
+        controls = controls,
+        isDragging = isDraggingVolume
+    ) { freshVol ->
+        volumeFrac = freshVol
+        if (freshVol > 0.02f) lastNonZeroVolume = freshVol
     }
 
     var livePositionMs by remember(item.positionMs, item.isPlaying, item.lastPositionUpdateMs, item.title) {
@@ -468,7 +472,9 @@ internal fun ExpandedMediaContent(
             SlimDraggableBar(
                 fraction = seekFraction,
                 activeColor = accent,
-                modifier = Modifier.weight(1f).height(20.dp),
+                trackHeightDp = 7.dp,
+                thumbRadiusDp = 7.2.dp,
+                modifier = Modifier.weight(1f).height(26.dp),
                 onFractionChange = { newFrac ->
                     coordinator.notifyExpandedUserInteraction()
                     if (durationSafe > 0L) {
@@ -583,9 +589,11 @@ internal fun ExpandedMediaContent(
             SlimDraggableBar(
                 fraction = volumeFrac,
                 activeColor = accent,
-                trackAlpha = 0.24f,
-                thumbRadiusDp = 4.8.dp,
-                modifier = Modifier.weight(1f).height(20.dp),
+                trackAlpha = 0.26f,
+                trackHeightDp = 6.5.dp,
+                thumbRadiusDp = 6.8.dp,
+                modifier = Modifier.weight(1f).height(26.dp),
+                onDragStateChange = { dragging -> isDraggingVolume = dragging },
                 onFractionChange = { newVol ->
                     coordinator.notifyExpandedUserInteraction()
                     volumeFrac = newVol
@@ -598,15 +606,15 @@ internal fun ExpandedMediaContent(
 
             Text(
                 text = "${(volumeFrac * 100).roundToInt()}%",
-                color = accent.copy(alpha = 0.88f),
-                fontSize = 9.2.sp,
+                color = accent.copy(alpha = 0.90f),
+                fontSize = 9.5.sp,
                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.End,
-                modifier = Modifier.width(26.dp)
+                modifier = Modifier.width(28.dp)
             )
 
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(5.dp))
 
             if (item.hasLikeAction) {
                 SoftMediaUtilityIcon(
@@ -615,7 +623,7 @@ internal fun ExpandedMediaContent(
                     accent = accent,
                     contentDescription = s.likeTrackCd
                 ) { coordinator.toggleCurrentMediaLike() }
-                Spacer(modifier = Modifier.width(4.5.dp))
+                Spacer(modifier = Modifier.width(4.dp))
             }
 
             SoftMediaUtilityIcon(
@@ -625,7 +633,7 @@ internal fun ExpandedMediaContent(
                 contentDescription = s.sleepTimerCd
             ) { coordinator.toggleSleepTimerMenu() }
 
-            Spacer(modifier = Modifier.width(4.5.dp))
+            Spacer(modifier = Modifier.width(4.dp))
 
             SoftMediaUtilityIcon(
                 icon = Icons.Rounded.Lyrics,
@@ -634,7 +642,7 @@ internal fun ExpandedMediaContent(
                 contentDescription = s.lyricsCd
             ) { coordinator.toggleMediaLyrics() }
 
-            Spacer(modifier = Modifier.width(4.5.dp))
+            Spacer(modifier = Modifier.width(4.dp))
 
             SoftMediaUtilityIcon(
                 icon = Icons.AutoMirrored.Rounded.QueueMusic,

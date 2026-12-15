@@ -921,14 +921,15 @@ button {
 .ov-sleep-chip { flex: 1; font-size: 9.5px; font-weight: 700; padding: 3.5px 2px; border-radius: 8px; background: rgba(255, 255, 255, 0.09); color: rgba(255, 255, 255, 0.84); }
 .ov-sleep-chip.on { background: var(--chip-c); color: #11111B; }
 
-/* Slim Draggable Sliders */
+/* Ergonomic Liquid Glass Sliders on Dynamic Island (matching Companion App thickness!) */
 .ov-slider-row { display: flex; align-items: center; gap: 7px; width: 100%; }
-.ov-time-lbl { font-size: 10px; color: rgba(255, 255, 255, 0.78); }
-.ov-pct-lbl, .ov-pct-btn { width: 32px; text-align: right; font-size: 9.5px; font-weight: 600; color: rgba(255, 255, 255, 0.82); }
-.ov-slim-slider { position: relative; flex: 1; height: 20px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
-.ov-sl-track { width: 100%; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.22); }
-.ov-sl-fill { position: absolute; left: 0; height: 4px; border-radius: 4px; background: var(--sl-c); pointer-events: none; }
-.ov-sl-thumb { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #FFF; transform: translateX(-50%); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--sl-c) 38%, transparent), 0 1px 5px rgba(0, 0, 0, 0.55); pointer-events: none; }
+.ov-time-lbl { font-size: 10px; color: rgba(255, 255, 255, 0.80); }
+.ov-pct-lbl, .ov-pct-btn { width: 34px; text-align: right; font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.88); }
+.ov-slim-slider { position: relative; flex: 1; height: 26px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+.ov-sl-track { width: 100%; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.24); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+.ov-sl-fill { position: absolute; left: 0; height: 7px; border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--sl-c) 82%, transparent), var(--sl-c)); pointer-events: none; }
+.ov-sl-thumb { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #FFF; border: 1.5px solid color-mix(in srgb, var(--sl-c) 65%, transparent); transform: translateX(-50%); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-c) 32%, transparent), 0 2px 6px rgba(0, 0, 0, 0.55); pointer-events: none; transition: transform 110ms ease; }
+.ov-slim-slider:active .ov-sl-thumb { transform: translateX(-50%) scale(1.16); }
 
 /* Soft Media Transport Buttons */
 .ov-media-controls { display: flex; align-items: center; justify-content: center; gap: 7px; }
