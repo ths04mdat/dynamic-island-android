@@ -274,7 +274,10 @@ data class CalendarEventEntry(
     val hasExplicitEnd: Boolean = true,
     val isCustom: Boolean = false,
     val customEventId: Long = 0L,
-    val customColorZone: Int = -1
+    val customColorZone: Int = -1,
+    val calendarId: Long = -1L,
+    val canEdit: Boolean = false,
+    val hasRecurrence: Boolean = false
 )
 
 data class CalendarDayAgenda(
@@ -407,7 +410,8 @@ data class AlarmRingingIslandItem(
     val alarmId: Long,
     val label: String,
     val timeText: String,
-    val isDemo: Boolean = false
+    val isDemo: Boolean = false,
+    val nativeNotificationKey: String? = null
 ) : IslandItem
 
 data class TimerIslandItem(
@@ -678,6 +682,8 @@ data class IslandPreferences(
     val quickStudyPinEnabled: Boolean = false,
     val customCalendarEvents: List<CustomCalendarEvent> = emptyList(),
     val customAlarms: List<IslandAlarm> = emptyList(),
+    val defaultWriteCalendarId: Long = -1L,
+    val alarmSaveToSystemClock: Boolean = true,
     val onboardingCompleted: Boolean = false,
     val adaptiveGlowEnabled: Boolean = true,
     val ambientAlbumGlowEnabled: Boolean = true,
@@ -748,6 +754,7 @@ data class IslandUiState(
     val isFocusMuteActive: Boolean = false,
     val focusMutedNotifCount: Int = 0,
     val hasCalendarPermission: Boolean = false,
+    val nextSystemAlarmTriggerMs: Long? = null,
     val batteryPct: Int = 100,
     val isCharging: Boolean = false,
     val isBankingPaused: Boolean = false,

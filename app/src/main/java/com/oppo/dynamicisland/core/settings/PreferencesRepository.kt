@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -64,6 +65,8 @@ class PreferencesRepository(private val context: Context) {
         val QUICK_STUDY_PIN_ENABLED = booleanPreferencesKey("quick_study_pin_enabled")
         val CUSTOM_CALENDAR_EVENTS_JSON = stringPreferencesKey("custom_calendar_events_json")
         val CUSTOM_ALARMS_JSON = stringPreferencesKey("custom_alarms_json")
+        val DEFAULT_WRITE_CALENDAR_ID = longPreferencesKey("default_write_calendar_id")
+        val ALARM_SAVE_TO_SYSTEM_CLOCK = booleanPreferencesKey("alarm_save_to_system_clock")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val ADAPTIVE_GLOW = booleanPreferencesKey("adaptive_glow")
         val AMBIENT_ALBUM_GLOW = booleanPreferencesKey("ambient_album_glow")
@@ -290,6 +293,8 @@ class PreferencesRepository(private val context: Context) {
             quickStudyPinEnabled = prefs[Keys.QUICK_STUDY_PIN_ENABLED] ?: false,
             customCalendarEvents = SettingsBackupManager.decodeCustomEventsJson(prefs[Keys.CUSTOM_CALENDAR_EVENTS_JSON]),
             customAlarms = SettingsBackupManager.decodeCustomAlarmsJson(prefs[Keys.CUSTOM_ALARMS_JSON]),
+            defaultWriteCalendarId = prefs[Keys.DEFAULT_WRITE_CALENDAR_ID] ?: -1L,
+            alarmSaveToSystemClock = prefs[Keys.ALARM_SAVE_TO_SYSTEM_CLOCK] ?: true,
             onboardingCompleted = onboardingDone,
             adaptiveGlowEnabled = prefs[Keys.ADAPTIVE_GLOW] ?: true,
             ambientAlbumGlowEnabled = prefs[Keys.AMBIENT_ALBUM_GLOW] ?: true,
@@ -437,6 +442,14 @@ class PreferencesRepository(private val context: Context) {
                 .filterNot { it.id == eventId }
             prefs[Keys.CUSTOM_CALENDAR_EVENTS_JSON] = SettingsBackupManager.encodeCustomEventsJson(updated)
         }
+    }
+
+    suspend fun setDefaultWriteCalendarId(calendarId: Long) {
+        context.dataStore.edit { it[Keys.DEFAULT_WRITE_CALENDAR_ID] = calendarId }
+    }
+
+    suspend fun setAlarmSaveToSystemClock(useSystem: Boolean) {
+        context.dataStore.edit { it[Keys.ALARM_SAVE_TO_SYSTEM_CLOCK] = useSystem }
     }
 
     suspend fun setBankingAutoResumeMinutes(minutes: Int) {

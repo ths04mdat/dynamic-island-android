@@ -1,17 +1,13 @@
 package com.oppo.dynamicisland.providers.media
 
 import android.content.Context
-import com.oppo.dynamicisland.BuildConfig
 import com.oppo.dynamicisland.core.model.LyricLine
 import com.oppo.dynamicisland.core.model.LyricsUiState
+import com.oppo.dynamicisland.core.net.HttpClientLite
 import com.oppo.dynamicisland.core.util.IslandLogger
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.BufferedReader
 import java.io.File
-import java.io.InputStreamReader
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 import java.security.MessageDigest
 import kotlin.math.abs
@@ -41,6 +37,8 @@ class LyricsProvider(
     companion object {
         private const val MAX_RAM_CACHE_ENTRIES = 24
         private const val MAX_DISK_CACHE_FILES = 100
+        private const val MAX_SAVED_TRACK_OFFSETS = 200
+        private const val OFFSETS_FILE_NAME = "track_offsets.json"
     }
 
     // Pure-Kotlin synchronized access-order LRU map (identical behavior on Android & JVM unit tests)
@@ -49,7 +47,69 @@ class LyricsProvider(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, LyricsUiState>?): Boolean =
             size > MAX_RAM_CACHE_ENTRIES
     }
+    private val offsetsLock = Any()
+    private var offsetsLoaded = false
+    private val trackOffsets = object : LinkedHashMap<String, Long>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean =
+            size > MAX_SAVED_TRACK_OFFSETS
+    }
     private val diskDir: File? = context?.let { File(it.cacheDir, "lyrics") }
+
+    fun getTrackOffsetMs(trackKey: String): Long {
+        if (trackKey.isBlank()) return 0L
+        ensureOffsetsLoaded()
+        return synchronized(offsetsLock) { trackOffsets[trackKey] ?: 0L }
+    }
+
+    fun saveTrackOffsetMs(trackKey: String, offsetMs: Long) {
+        if (trackKey.isBlank()) return
+        ensureOffsetsLoaded()
+        val clamped = offsetMs.coerceIn(-5_000L, 5_000L)
+        synchronized(offsetsLock) {
+            if (clamped == 0L) {
+                trackOffsets.remove(trackKey)
+            } else {
+                trackOffsets[trackKey] = clamped
+            }
+        }
+        persistOffsetsToDisk()
+    }
+
+    private fun ensureOffsetsLoaded() {
+        synchronized(offsetsLock) {
+            if (offsetsLoaded) return
+            offsetsLoaded = true
+            val dir = diskDir ?: return
+            val file = File(dir, OFFSETS_FILE_NAME)
+            if (!file.exists()) return
+            try {
+                val obj = JSONObject(file.readText(Charsets.UTF_8))
+                val keys = obj.keys()
+                while (keys.hasNext()) {
+                    val k = keys.next()
+                    val v = obj.optLong(k, 0L).coerceIn(-5_000L, 5_000L)
+                    if (v != 0L) trackOffsets[k] = v
+                }
+            } catch (e: Exception) {
+                IslandLogger.warn("LyricsProvider", "Failed to load track lyric offsets", e)
+            }
+        }
+    }
+
+    private fun persistOffsetsToDisk() {
+        val dir = diskDir ?: return
+        val snapshot = synchronized(offsetsLock) { LinkedHashMap(trackOffsets) }
+        try {
+            if (!dir.exists()) dir.mkdirs()
+            val obj = JSONObject()
+            for ((k, v) in snapshot) {
+                obj.put(k, v)
+            }
+            File(dir, OFFSETS_FILE_NAME).writeText(obj.toString(), Charsets.UTF_8)
+        } catch (e: Exception) {
+            IslandLogger.warn("LyricsProvider", "Failed to persist track lyric offsets", e)
+        }
+    }
 
     private fun cacheGet(key: String): LyricsUiState? = synchronized(cacheLock) { cache[key] }
 
@@ -84,7 +144,7 @@ class LyricsProvider(
         val dir = diskDir ?: return 0 to 0L
         if (!dir.exists()) return 0 to 0L
         return try {
-            val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".json") } ?: emptyArray()
+            val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && f.name != OFFSETS_FILE_NAME } ?: emptyArray()
             files.size to files.sumOf { it.length() }
         } catch (_: Exception) {
             0 to 0L
@@ -96,7 +156,7 @@ class LyricsProvider(
         val dir = diskDir ?: return 0
         if (!dir.exists()) return 0
         return try {
-            val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".json") } ?: emptyArray()
+            val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && f.name != OFFSETS_FILE_NAME } ?: emptyArray()
             var removed = 0
             for (f in files) {
                 if (f.delete()) removed++
@@ -134,7 +194,12 @@ class LyricsProvider(
      * 2. Cleaned title + primary artist `/api/get` (handles "(Official Video)", "- Original Soundtrack", feat. tags)
      * 3. Fuzzy `/api/search` picking the closest synced LRC match by duration
      */
-    fun fetchLyrics(title: String, artist: String, durationMs: Long): LyricsUiState {
+    fun fetchLyrics(
+        title: String,
+        artist: String,
+        durationMs: Long,
+        bypassCircuitBreaker: Boolean = false
+    ): LyricsUiState {
         val trackKey = buildTrackKey(title, artist)
         cacheGet(trackKey)?.let { return it }
         readFromDisk(trackKey)?.let { diskHit ->
@@ -147,13 +212,13 @@ class LyricsProvider(
         val durationSec = if (durationMs > 5_000L) (durationMs / 1000L).toInt() else null
 
         val lookups = buildList<() -> LookupOutcome> {
-            add { tryDirectGet(trackKey, title.trim(), artist.trim(), durationSec) }
+            add { tryDirectGet(trackKey, title.trim(), artist.trim(), durationSec, bypassCircuitBreaker) }
             if (cleanTitle != title.trim() || primaryArtist != artist.trim()) {
-                add { tryDirectGet(trackKey, cleanTitle, primaryArtist, durationSec) }
+                add { tryDirectGet(trackKey, cleanTitle, primaryArtist, durationSec, bypassCircuitBreaker) }
             }
-            add { trySearch(trackKey, "$cleanTitle $primaryArtist".trim(), durationSec) }
+            add { trySearch(trackKey, "$cleanTitle $primaryArtist".trim(), durationSec, bypassCircuitBreaker) }
             if (cleanTitle.isNotBlank() && primaryArtist.isNotBlank()) {
-                add { trySearch(trackKey, cleanTitle, durationSec) }
+                add { trySearch(trackKey, cleanTitle, durationSec, bypassCircuitBreaker) }
             }
         }
 
@@ -283,7 +348,8 @@ class LyricsProvider(
         trackKey: String,
         trackName: String,
         artistName: String,
-        durationSec: Int?
+        durationSec: Int?,
+        bypassCircuitBreaker: Boolean = false
     ): LookupOutcome {
         if (trackName.isBlank()) return LookupOutcome.NotFound
         val params = buildString {
@@ -295,7 +361,7 @@ class LyricsProvider(
                 append("&duration=").append(durationSec)
             }
         }
-        return when (val fetched = executeGet("https://lrclib.net/api/get?$params")) {
+        return when (val fetched = executeGet("https://lrclib.net/api/get?$params", bypassCircuitBreaker)) {
             is HttpFetchResult.NetworkError -> LookupOutcome.NetworkError
             is HttpFetchResult.NotFound -> LookupOutcome.NotFound
             is HttpFetchResult.Ok -> try {
@@ -308,9 +374,14 @@ class LyricsProvider(
         }
     }
 
-    private fun trySearch(trackKey: String, query: String, durationSec: Int?): LookupOutcome {
+    private fun trySearch(
+        trackKey: String,
+        query: String,
+        durationSec: Int?,
+        bypassCircuitBreaker: Boolean = false
+    ): LookupOutcome {
         if (query.isBlank()) return LookupOutcome.NotFound
-        return when (val fetched = executeGet("https://lrclib.net/api/search?q=${encode(query)}")) {
+        return when (val fetched = executeGet("https://lrclib.net/api/search?q=${encode(query)}", bypassCircuitBreaker)) {
             is HttpFetchResult.NetworkError -> LookupOutcome.NetworkError
             is HttpFetchResult.NotFound -> LookupOutcome.NotFound
             is HttpFetchResult.Ok -> try {
@@ -419,35 +490,14 @@ class LyricsProvider(
 
     private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
 
-    private fun executeGet(urlStr: String): HttpFetchResult =
-        httpFetcher?.invoke(urlStr) ?: defaultHttpGet(urlStr)
+    private fun executeGet(urlStr: String, bypassCircuitBreaker: Boolean = false): HttpFetchResult =
+        httpFetcher?.invoke(urlStr) ?: defaultHttpGet(urlStr, bypassCircuitBreaker)
 
-    private fun defaultHttpGet(urlStr: String): HttpFetchResult {
-        var conn: HttpURLConnection? = null
-        return try {
-            conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 4500
-                readTimeout = 4500
-                setRequestProperty("User-Agent", "DynamicIslandOppo/${BuildConfig.VERSION_NAME} (Android)")
-                setRequestProperty("Accept", "application/json")
-            }
-            when (val code = conn.responseCode) {
-                HttpURLConnection.HTTP_OK -> {
-                    val body = BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
-                    HttpFetchResult.Ok(body)
-                }
-                HttpURLConnection.HTTP_NOT_FOUND -> HttpFetchResult.NotFound
-                else -> {
-                    IslandLogger.warn("LyricsProvider", "LRCLIB HTTP $code")
-                    HttpFetchResult.NetworkError
-                }
-            }
-        } catch (e: Exception) {
-            IslandLogger.warn("LyricsProvider", "LRCLIB request failed", e)
-            HttpFetchResult.NetworkError
-        } finally {
-            conn?.disconnect()
+    private fun defaultHttpGet(urlStr: String, bypassCircuitBreaker: Boolean): HttpFetchResult {
+        return when (val resp = HttpClientLite.shared.get(urlStr, tag = "LyricsProvider", bypassCircuitBreaker = bypassCircuitBreaker)) {
+            is HttpClientLite.HttpResponse.Ok -> HttpFetchResult.Ok(resp.body)
+            is HttpClientLite.HttpResponse.NotFound -> HttpFetchResult.NotFound
+            is HttpClientLite.HttpResponse.NetworkError -> HttpFetchResult.NetworkError
         }
     }
 }

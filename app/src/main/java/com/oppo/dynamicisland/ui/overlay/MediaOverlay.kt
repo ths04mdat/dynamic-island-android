@@ -994,9 +994,18 @@ private fun MediaPlayQueueDrawer(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = s.queueEmpty,
-                        color = Color.White.copy(alpha = 0.62f),
+                        color = Color.White.copy(alpha = 0.68f),
                         fontSize = 10.5.sp,
+                        fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = s.queueUnsupportedHint,
+                        color = Color.White.copy(alpha = 0.45f),
+                        fontSize = 9.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(

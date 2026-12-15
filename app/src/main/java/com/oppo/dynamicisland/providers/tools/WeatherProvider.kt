@@ -8,17 +8,13 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import androidx.core.content.ContextCompat
-import com.oppo.dynamicisland.BuildConfig
 import com.oppo.dynamicisland.core.model.WeatherCondition
 import com.oppo.dynamicisland.core.model.WeatherSnapshot
 import com.oppo.dynamicisland.core.model.WeatherSource
+import com.oppo.dynamicisland.core.net.HttpClientLite
 import com.oppo.dynamicisland.core.util.IslandLogger
 import org.json.JSONObject
-import java.io.BufferedReader
 import java.io.File
-import java.io.InputStreamReader
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 import java.util.Calendar
 import kotlin.math.roundToInt
@@ -220,7 +216,7 @@ class WeatherProvider(private val context: Context) {
 
         // 3. Fetch Open-Meteo (free, no API key, ~280 bytes JSON)
         val url = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code,is_day&timezone=auto"
-        val body = httpGet(url) ?: return getFreshPassiveNotificationSnapshot() ?: loadCachedSnapshot()
+        val body = httpGet(url, bypassCircuitBreaker = forceRefresh) ?: return getFreshPassiveNotificationSnapshot() ?: loadCachedSnapshot()
         return try {
             val root = JSONObject(body)
             val current = root.optJSONObject("current") ?: return loadCachedSnapshot()
@@ -328,26 +324,10 @@ class WeatherProvider(private val context: Context) {
         else -> if (isDay) WeatherCondition.PARTLY_CLOUDY else WeatherCondition.CLEAR_NIGHT
     }
 
-    private fun httpGet(urlStr: String): String? {
-        var conn: HttpURLConnection? = null
-        return try {
-            conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 4500
-                readTimeout = 4500
-                setRequestProperty("User-Agent", "DynamicIslandOppo/${BuildConfig.VERSION_NAME} (Android)")
-                setRequestProperty("Accept", "application/json")
-            }
-            if (conn.responseCode != HttpURLConnection.HTTP_OK) {
-                IslandLogger.warn("WeatherProvider", "Open-Meteo HTTP ${conn.responseCode}")
-                return null
-            }
-            BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
-        } catch (e: Exception) {
-            IslandLogger.warn("WeatherProvider", "Open-Meteo request failed", e)
-            null
-        } finally {
-            conn?.disconnect()
+    private fun httpGet(urlStr: String, bypassCircuitBreaker: Boolean = false): String? {
+        return when (val resp = HttpClientLite.shared.get(urlStr, tag = "WeatherProvider", bypassCircuitBreaker = bypassCircuitBreaker)) {
+            is HttpClientLite.HttpResponse.Ok -> resp.body
+            else -> null
         }
     }
 }

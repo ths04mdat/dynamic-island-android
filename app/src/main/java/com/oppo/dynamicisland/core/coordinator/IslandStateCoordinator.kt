@@ -61,7 +61,9 @@ import com.oppo.dynamicisland.core.settings.SafeSettingsManager
 import com.oppo.dynamicisland.core.util.IslandLogger
 import com.oppo.dynamicisland.providers.alarm.IslandAlarmRingingService
 import com.oppo.dynamicisland.providers.alarm.IslandAlarmScheduler
+import com.oppo.dynamicisland.providers.alarm.SystemAlarmBridge
 import com.oppo.dynamicisland.providers.calendar.CalendarAgendaProvider
+import com.oppo.dynamicisland.providers.calendar.SystemCalendarEventInput
 import com.oppo.dynamicisland.providers.live.InternalTimerEngine
 import com.oppo.dynamicisland.providers.media.LyricsProvider
 import com.oppo.dynamicisland.providers.notification.NotificationActionStore
@@ -167,6 +169,7 @@ class IslandStateCoordinator(
     private var isFocusMuteActive: Boolean = false
     private var focusMutedNotifCount: Int = 0
     private var hasCalendarPermission: Boolean = false
+    private var nextSystemAlarmTriggerMs: Long? = null
     private var lastCalendarFetchMs: Long = 0L
 
     private var batteryPct: Int = 100
@@ -223,6 +226,7 @@ class IslandStateCoordinator(
         probeTorchCapabilities()
         readInitialBatteryState()
         hasCalendarPermission = calendarProvider.hasCalendarPermission()
+        nextSystemAlarmTriggerMs = SystemAlarmBridge.readNextSystemAlarmTriggerMs(context)
         weatherSnapshot = weatherProvider.loadCachedSnapshot()
         scope.launch {
             prefsRepo.preferencesFlow.collect { prefs ->
@@ -423,6 +427,13 @@ class IslandStateCoordinator(
     fun adjustLyricsOffset(deltaMs: Long) {
         notifyExpandedUserInteraction()
         lyricsOffsetMs = (lyricsOffsetMs + deltaMs).coerceIn(-5_000L, 5_000L)
+        val trackKey = lastLyricsTrackKey
+        val savedOffset = lyricsOffsetMs
+        if (!trackKey.isNullOrBlank()) {
+            scope.launch(Dispatchers.IO) {
+                lyricsProvider.saveTrackOffsetMs(trackKey, savedOffset)
+            }
+        }
         recomputeState()
     }
 
@@ -430,6 +441,12 @@ class IslandStateCoordinator(
         notifyExpandedUserInteraction()
         if (lyricsOffsetMs != 0L) {
             lyricsOffsetMs = 0L
+            val trackKey = lastLyricsTrackKey
+            if (!trackKey.isNullOrBlank()) {
+                scope.launch(Dispatchers.IO) {
+                    lyricsProvider.saveTrackOffsetMs(trackKey, 0L)
+                }
+            }
             recomputeState()
         }
     }
@@ -601,11 +618,11 @@ class IslandStateCoordinator(
         val media = _uiState.value.primaryItem as? MediaIslandItem ?: return
         lastLyricsTrackKey = null
         lyricsState = LyricsUiState.Idle
-        ensureLyricsLoadedForMedia(media)
+        ensureLyricsLoadedForMedia(media, bypassCircuitBreaker = true)
         recomputeState(resetAutoCollapse = true)
     }
 
-    private fun ensureLyricsLoadedForMedia(media: MediaIslandItem) {
+    private fun ensureLyricsLoadedForMedia(media: MediaIslandItem, bypassCircuitBreaker: Boolean = false) {
         val trackKey = lyricsProvider.buildTrackKey(media.title, media.artist)
         if (trackKey == lastLyricsTrackKey &&
             lyricsState !is LyricsUiState.Idle &&
@@ -613,7 +630,8 @@ class IslandStateCoordinator(
         ) {
             return
         }
-        if (trackKey != lastLyricsTrackKey) {
+        val trackChanged = trackKey != lastLyricsTrackKey
+        if (trackChanged) {
             lyricsOffsetMs = 0L
         }
         lastLyricsTrackKey = trackKey
@@ -622,6 +640,16 @@ class IslandStateCoordinator(
             lyricsFetchJob?.cancel()
             lyricsState = lyricsProvider.getDemoLyrics(trackKey)
             return
+        }
+
+        if (trackChanged) {
+            scope.launch {
+                val restored = withContext(Dispatchers.IO) { lyricsProvider.getTrackOffsetMs(trackKey) }
+                if (lastLyricsTrackKey == trackKey && lyricsOffsetMs == 0L && restored != 0L) {
+                    lyricsOffsetMs = restored
+                    recomputeState()
+                }
+            }
         }
 
         lyricsProvider.getCached(media.title, media.artist)?.let { cached ->
@@ -634,7 +662,12 @@ class IslandStateCoordinator(
         lyricsFetchJob?.cancel()
         lyricsFetchJob = scope.launch {
             val fetched = withContext(Dispatchers.IO) {
-                lyricsProvider.fetchLyrics(media.title, media.artist, media.durationMs)
+                lyricsProvider.fetchLyrics(
+                    title = media.title,
+                    artist = media.artist,
+                    durationMs = media.durationMs,
+                    bypassCircuitBreaker = bypassCircuitBreaker
+                )
             }
             if (isLyricsEnabled && isExpanded && !isScreenOff && lastLyricsTrackKey == trackKey) {
                 lyricsState = fetched
@@ -671,10 +704,19 @@ class IslandStateCoordinator(
         }
     }
 
+    fun refreshNextSystemAlarm() {
+        val nextMs = SystemAlarmBridge.readNextSystemAlarmTriggerMs(context)
+        if (nextSystemAlarmTriggerMs != nextMs) {
+            nextSystemAlarmTriggerMs = nextMs
+            recomputeState()
+        }
+    }
+
     fun refreshCalendarToday(force: Boolean = false) {
         val granted = calendarProvider.hasCalendarPermission()
         val customEvents = currentPrefs.customCalendarEvents
         hasCalendarPermission = granted
+        nextSystemAlarmTriggerMs = SystemAlarmBridge.readNextSystemAlarmTriggerMs(context)
         if (!granted && customEvents.isEmpty()) {
             todayCalendarEvents = emptyList()
             weekCalendarDays = emptyList()
@@ -699,16 +741,107 @@ class IslandStateCoordinator(
         }
     }
 
-    fun openQuickCalendarAdd(editEventId: Long = 0L) {
+    fun openQuickCalendarAdd(editEventId: Long = 0L, editSystemEventId: Long = 0L) {
         collapse(force = true)
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
             putExtra("open_add_calendar_event", true)
             if (editEventId != 0L) {
                 putExtra("edit_calendar_event_id", editEventId)
             }
+            if (editSystemEventId != 0L) {
+                putExtra("edit_system_calendar_event_id", editSystemEventId)
+            }
         }
         if (intent != null) {
             launchIntentFromOverlay(intent)
+        }
+    }
+
+    fun saveSystemCalendarEvent(
+        input: SystemCalendarEventInput,
+        editSystemEventId: Long = 0L
+    ) {
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                if (editSystemEventId > 0L) {
+                    calendarProvider.updateSystemEvent(editSystemEventId, input)
+                } else {
+                    calendarProvider.insertSystemEvent(input) != null
+                }
+            }
+            if (ok && input.calendarId > 0L) {
+                prefsRepo.setDefaultWriteCalendarId(input.calendarId)
+            }
+            refreshCalendarToday(force = true)
+            withContext(Dispatchers.Main) {
+                val msg = when {
+                    !ok -> currentStrings().toastCalendarSyncFail
+                    editSystemEventId > 0L -> currentStrings().toastCalendarUpdated(input.title)
+                    else -> currentStrings().toastCalendarSynced(input.title)
+                }
+                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    fun deleteSystemCalendarEvent(eventId: Long) {
+        notifyExpandedUserInteraction()
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                calendarProvider.deleteSystemEvent(eventId)
+            }
+            refreshCalendarToday(force = true)
+            withContext(Dispatchers.Main) {
+                Toast.makeText(
+                    context,
+                    if (ok) currentStrings().toastCalendarDeleted else currentStrings().toastCalendarSyncFail,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    fun migrateLegacyCalendarEventsToGoogle(targetCalendarId: Long) {
+        scope.launch {
+            val legacy = currentPrefs.customCalendarEvents
+            if (legacy.isEmpty()) return@launch
+            val migratedIds = withContext(Dispatchers.IO) {
+                val done = mutableListOf<Long>()
+                for (ev in legacy) {
+                    val inserted = calendarProvider.insertSystemEvent(
+                        SystemCalendarEventInput(
+                            calendarId = targetCalendarId,
+                            title = ev.title,
+                            location = ev.location,
+                            dateEpochDay = ev.dateEpochDay,
+                            startMinuteOfDay = ev.startMinuteOfDay,
+                            durationMinutes = ev.durationMinutes,
+                            repeat = ev.repeat,
+                            preferredColorArgb = null,
+                            reminderMinutes = 15
+                        )
+                    )
+                    if (inserted != null) {
+                        done.add(ev.id)
+                    }
+                }
+                done
+            }
+            for (id in migratedIds) {
+                prefsRepo.deleteCustomCalendarEvent(id)
+            }
+            if (targetCalendarId > 0L && migratedIds.isNotEmpty()) {
+                prefsRepo.setDefaultWriteCalendarId(targetCalendarId)
+            }
+            refreshCalendarToday(force = true)
+            withContext(Dispatchers.Main) {
+                val msg = if (migratedIds.isNotEmpty()) {
+                    currentStrings().toastCalendarMigrated(migratedIds.size)
+                } else {
+                    currentStrings().toastCalendarSyncFail
+                }
+                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -895,6 +1028,7 @@ class IslandStateCoordinator(
         scope.launch {
             prefsRepo.upsertCustomAlarm(alarm)
             IslandAlarmScheduler.scheduleAlarm(context, alarm)
+            refreshNextSystemAlarm()
             val timeStr = IslandAlarmScheduler.formatAlarmClock(alarm.hour, alarm.minute)
             withContext(Dispatchers.Main) {
                 Toast.makeText(context, currentStrings().toastAlarmSaved(timeStr), Toast.LENGTH_SHORT).show()
@@ -911,6 +1045,7 @@ class IslandStateCoordinator(
             } else {
                 IslandAlarmScheduler.cancelAlarm(context, alarmId)
             }
+            refreshNextSystemAlarm()
         }
     }
 
@@ -918,10 +1053,49 @@ class IslandStateCoordinator(
         IslandAlarmScheduler.cancelAlarm(context, alarmId)
         scope.launch {
             prefsRepo.deleteCustomAlarm(alarmId)
+            refreshNextSystemAlarm()
             withContext(Dispatchers.Main) {
                 Toast.makeText(context, currentStrings().toastAlarmDeleted, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    fun onNativeSystemAlarmRinging(
+        notificationKey: String,
+        sourcePackage: String,
+        label: String,
+        timeText: String
+    ) {
+        val item = AlarmRingingIslandItem(
+            alarmId = notificationKey.hashCode().toLong(),
+            sourcePackage = sourcePackage,
+            label = label.ifBlank { currentStrings().alarmDefaultLabel },
+            timeText = timeText,
+            isDemo = false,
+            nativeNotificationKey = notificationKey
+        )
+        transientJob?.cancel()
+        activeTransientItem = null
+        isQuickActionsOpen = false
+        isReplyInputFocused = false
+        stopLyricsAndQueue()
+        minimizedSingleToBubbleId = null
+        activeItems[item.id] = item
+        preferredPrimaryId = item.id
+        isExpanded = true
+        recomputeState(resetAutoCollapse = false)
+    }
+
+    fun onNativeSystemAlarmRemoved(notificationKey: String) {
+        val existing = activeItems["alarm_ringing"] as? AlarmRingingIslandItem ?: return
+        if (existing.nativeNotificationKey != notificationKey) return
+        activeItems.remove("alarm_ringing")
+        if (preferredPrimaryId == "alarm_ringing") preferredPrimaryId = null
+        isExpanded = false
+        isQuickActionsOpen = false
+        panelTransitionDir = 0
+        refreshNextSystemAlarm()
+        recomputeState()
     }
 
     fun onAlarmStartedRinging(alarmId: Long, label: String, timeText: String, isDemo: Boolean = false) {
@@ -929,7 +1103,8 @@ class IslandStateCoordinator(
             alarmId = alarmId,
             label = label.ifBlank { currentStrings().alarmDefaultLabel },
             timeText = timeText,
-            isDemo = isDemo
+            isDemo = isDemo,
+            nativeNotificationKey = null
         )
         transientJob?.cancel()
         activeTransientItem = null
@@ -945,7 +1120,13 @@ class IslandStateCoordinator(
 
     fun dismissRingingAlarm(stopService: Boolean = true) {
         val existing = activeItems["alarm_ringing"] as? AlarmRingingIslandItem
-        if (stopService && existing?.isDemo != true) {
+        val nativeKey = existing?.nativeNotificationKey
+        if (nativeKey != null) {
+            val handled = NotificationActionStore.triggerAlarmDismiss(nativeKey)
+            if (!handled) {
+                NotificationActionStore.openContentIntent(nativeKey, asFloatingWindow = false)
+            }
+        } else if (stopService && existing?.isDemo != true) {
             IslandAlarmRingingService.stopRinging(context)
         }
         activeItems.remove("alarm_ringing")
@@ -953,13 +1134,20 @@ class IslandStateCoordinator(
         isExpanded = false
         isQuickActionsOpen = false
         panelTransitionDir = 0
+        refreshNextSystemAlarm()
         recomputeState()
         Toast.makeText(context, currentStrings().toastAlarmDismissed, Toast.LENGTH_SHORT).show()
     }
 
     fun snoozeRingingAlarm(minutes: Int = 5) {
         val existing = activeItems["alarm_ringing"] as? AlarmRingingIslandItem
-        if (existing != null && !existing.isDemo) {
+        val nativeKey = existing?.nativeNotificationKey
+        if (nativeKey != null) {
+            val handled = NotificationActionStore.triggerAlarmSnooze(nativeKey)
+            if (!handled) {
+                NotificationActionStore.openContentIntent(nativeKey, asFloatingWindow = false)
+            }
+        } else if (existing != null && !existing.isDemo) {
             val uri = IslandAlarmRingingService.activeRingtoneUri
             val vib = IslandAlarmRingingService.activeVibrate
             IslandAlarmRingingService.stopRinging(context)
@@ -977,6 +1165,7 @@ class IslandStateCoordinator(
         isExpanded = false
         isQuickActionsOpen = false
         panelTransitionDir = 0
+        refreshNextSystemAlarm()
         recomputeState()
         Toast.makeText(context, currentStrings().toastAlarmSnoozed(minutes), Toast.LENGTH_SHORT).show()
     }
@@ -2661,6 +2850,7 @@ class IslandStateCoordinator(
             isFocusMuteActive = isFocusMuteActive,
             focusMutedNotifCount = focusMutedNotifCount,
             hasCalendarPermission = hasCalendarPermission,
+            nextSystemAlarmTriggerMs = nextSystemAlarmTriggerMs,
             batteryPct = batteryPct,
             isCharging = isCharging,
             isBankingPaused = isBankingPaused,

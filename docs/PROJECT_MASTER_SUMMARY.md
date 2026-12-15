@@ -1,7 +1,7 @@
 # Tổng Kết Toàn Diện Dự Án: Dynamic Island Suite cho OPPO / ColorOS 15
 
 > **Tài liệu Tổng hợp Kỹ thuật (Tech), Sản phẩm & Kinh doanh (Business / Product), Trải nghiệm (UX) và Vận hành**  
-> **Phiên bản hiện tại**: `v4.4.5` (`versionCode = 45` — Personal Flagship Edition, OPPO A6 Pro 5G / ColorOS 15) • **Định danh gói**: `io.personal.dynamicisland`  
+> **Phiên bản hiện tại**: `v4.5.0` (`versionCode = 46` — Personal Flagship Edition, OPPO A6 Pro 5G / ColorOS 15) • **Định danh gói**: `io.personal.dynamicisland`  
 > **Nền tảng**: Native Android (Kotlin 2.0 + Jetpack Compose + Material 3) • **Thiết bị chuẩn hóa**: OPPO A6 Pro 5G (`CPH2781`, Android 15 / ColorOS 15)  
 > **Cập nhật lần cuối**: `2026-12-15`
 
@@ -25,12 +25,12 @@
 
 **Dynamic Island Suite** là một ứng dụng lớp phủ hệ thống (System Overlay) viết hoàn toàn bằng **Native Kotlin + Jetpack Compose**, được kiến trúc từ đầu cho màn hình AMOLED 120Hz đục lỗ chính giữa của **OPPO A6 Pro 5G (ColorOS 15 / Android 15)**. Khác với các ứng dụng "nhái giao diện" thông thường trên Play Store, dự án lấy **trải nghiệm nghe nhạc cá nhân** làm trung tâm (Live Synced Lyrics, Play Queue tương tác trực tiếp Spotify/YouTube Music, bong bóng đĩa vinyl xoay, Ambient Album Glow), kết hợp **trợ lý học tập & thao tác nhanh** (Lịch học ngày/tuần đồng bộ Google Calendar, Quick Apps, Cửa sổ nổi ColorOS, bộ đếm giờ) trong khi đạt mức tiêu thụ tài nguyên cực nhẹ và **0% theo dõi dữ liệu**.
 
-### Chỉ số Dự án Thực tế (`v4.4.5`)
+### Chỉ số Dự án Thực tế (`v4.5.0`)
 
 | Hạng mục | Thông số xác minh thực tế |
 | :--- | :--- |
-| **Phiên bản phát hành** | `v4.4.5` (`versionCode = 45` — **Personal Flagship Edition**, MIT License) |
-| **Quy mô mã nguồn** | **55 tệp `.kt` chính** (`~27.300` LOC) + **5 tệp JUnit Unit Tests** (`26+` tests) • **21 quyền khai báo** trong Manifest • **4 script PowerShell chuẩn đường dẫn tương đối** |
+| **Phiên bản phát hành** | `v4.5.0` (`versionCode = 46` — **Personal Flagship Edition**, MIT License) |
+| **Quy mô mã nguồn** | **58 tệp `.kt` chính** (`~28.300` LOC) + **6 tệp JUnit Unit Tests** (`28` tests) • **23 quyền khai báo** trong Manifest • **4 script PowerShell chuẩn đường dẫn tương đối** |
 | **Dung lượng APK Release** | **`~5.5 MB`** (R8 Minify + Resource Shrink + ký bằng `personal-release.jks`, bao gồm IBM Plex Sans Variable + Be Vietnam Pro + 6 Bộ màu + EN/VI/DE + SAF JSON Backup + `IslandLogger` chẩn đoán) |
 | **Mục tiêu SDK** | `minSdk = 31` (Android 12) • `compileSdk = 35` • `targetSdk = 35` (Android 15) |
 | **Thiết bị kiểm chứng thật** | OPPO A6 Pro 5G (`CPH2781`, `1080×2372 px`, `480 dpi` / `360 dp`, 120Hz) + Auto-Cutout biên động không kẹp `±40dp` |

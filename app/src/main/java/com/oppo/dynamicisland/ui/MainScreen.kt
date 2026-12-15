@@ -104,6 +104,8 @@ fun MainScreen(
     onConsumeQuickAppsRequest: () -> Unit = {},
     openAddCalendarRequest: Boolean = false,
     editCalendarEventId: Long = 0L,
+    editSystemCalendarEventId: Long = 0L,
+    calendarPermRevision: Int = 0,
     onDismissAddCalendarRequest: () -> Unit = {},
     openAlarmManagerRequest: Boolean = false,
     onOpenAlarmManagerRequest: () -> Unit = {},
@@ -137,6 +139,7 @@ fun MainScreen(
             if (event == Lifecycle.Event.ON_RESUME) {
                 permSnap = readPermissions(context, safeSettingsManager)
                 coordinator.refreshLyricsCacheStats()
+                coordinator.refreshNextSystemAlarm()
                 if (permSnap.calendar) {
                     coordinator.refreshCalendarToday()
                 }
@@ -189,8 +192,16 @@ fun MainScreen(
         if (openAddCalendarRequest) {
             QuickCalendarEventDialog(
                 appLanguage = prefs.appLanguage,
+                calendarProvider = coordinator.calendarProvider,
+                defaultWriteCalendarId = prefs.defaultWriteCalendarId,
+                calendarPermRevision = calendarPermRevision,
                 existingEvents = prefs.customCalendarEvents,
                 initialEditEventId = editCalendarEventId,
+                initialEditSystemEventId = editSystemCalendarEventId,
+                onRequestCalendarWritePermission = onRequestCalendarPermission,
+                onSaveSystemEvent = { input, sysEditId -> coordinator.saveSystemCalendarEvent(input, sysEditId) },
+                onDeleteSystemEvent = { sysId -> coordinator.deleteSystemCalendarEvent(sysId) },
+                onMigrateLegacyEvents = { targetCalId -> coordinator.migrateLegacyCalendarEventsToGoogle(targetCalId) },
                 onSaveEvent = { ev -> coordinator.saveCustomCalendarEvent(ev) },
                 onDeleteEvent = { id -> coordinator.deleteCustomCalendarEvent(id) },
                 onDismiss = onDismissAddCalendarRequest
@@ -200,6 +211,11 @@ fun MainScreen(
         if (openAlarmManagerRequest) {
             AlarmManagerDialog(
                 alarms = prefs.customAlarms,
+                defaultSaveToSystemClock = prefs.alarmSaveToSystemClock,
+                onChangeSaveToSystemClock = { useSystem ->
+                    scope.launch { prefsRepo.setAlarmSaveToSystemClock(useSystem) }
+                },
+                onSystemAlarmChanged = { coordinator.refreshNextSystemAlarm() },
                 onSaveAlarm = { alarm -> coordinator.saveCustomAlarm(alarm) },
                 onToggleAlarm = { id, enabled -> coordinator.toggleCustomAlarm(id, enabled) },
                 onDeleteAlarm = { id -> coordinator.deleteCustomAlarm(id) },

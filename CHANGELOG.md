@@ -2,6 +2,16 @@
 
 All notable changes to **Dynamic Island for Android** are documented in this file.
 
+## [4.5.0] — 2026-12-15 (Gate 2 — Google Calendar Sync, Dual-Engine Alarm & Music Studio Resilience)
+### Added
+- **Google Calendar-First Quick Creator (`WRITE_CALENDAR` + Fallback `ACTION_INSERT`)**: The `+` button in the Island Calendar panel now writes, edits, and deletes events directly in your chosen Google Calendar via `CalendarContract.Events` + `CalendarContract.Reminders` (`Off / 15m / 30m / 1h`), maps app color swatches cleanly to `CalendarContract.Colors`, handles RFC 5545 `DURATION` + `RRULE` recurrence properly, offers a zero-permission `Intent.ACTION_INSERT` fallback, and includes a **1-Tap Legacy Migration Banner** to push old v4.4.4 local schedules straight to Google Calendar.
+- **Dual-Engine Alarm + Native OPPO Clock Mirror (`CATEGORY_ALARM`)**:
+  - Added `SystemAlarmBridge` (`com.android.alarm.permission.SET_ALARM`) so `AlarmManagerDialog` lets you save directly into **OPPO / Google System Clock** (default, preserving ColorOS power-off alarm & RAM-cleaner immunity) or manage built-in Island alarms, plus a 1-tap **"Open System Clock"** shortcut (`ACTION_SHOW_ALARMS`) and a live **Next Alarm Badge** (`AlarmManager.nextAlarmClock`) on the Island Calendar header.
+  - Added `NativeAlarmParser` so actively ringing OPPO/Google/Samsung Clock alarms automatically mirror onto **P0 Dynamic Island** with live **swipe-to-dismiss** and **Snooze** wired directly to the native clock's `Notification.Actions` (EN/VI/DE), while strictly ignoring upcoming/missed alarm banners.
+- **Resilient Zero-Bloat Network Client (`HttpClientLite`)**: Unified `HttpURLConnection` layer for Lyrics & Weather with 1x backoff retry on transient IO/5xx errors and a per-host 10-minute circuit breaker on HTTP 429/repeated outages (instant bypass on manual Retry).
+- **Per-Track Lyrics Offset Persistence**: Adjusting `±0.5s` lyric sync now remembers your exact offset per track (`track_offsets.json` in cacheDir) across song changes and app restarts.
+- **Clearer Play Queue Status**: Added explicit hint when a media app does not expose a live queue to Android.
+
 ## [4.4.5] — 2026-12-15 (Gate 1 — Stability, Bug Fixes & Diagnostic Polish)
 ### Fixed
 - **BUG-01 (OPPO Clock Alarm Misclassification)**: Excluded `Notification.CATEGORY_ALARM` and non-chronometer clock notifications from the P2 `TimerKind.STOPWATCH` live-activity branch so ringing/upcoming OPPO Clock alarms are no longer shown as a stopwatch.

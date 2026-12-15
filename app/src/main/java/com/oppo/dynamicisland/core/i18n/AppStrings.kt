@@ -571,6 +571,32 @@ interface IslandStrings {
     val toastAlarmSnoozed: (Int) -> String
     val btnCopyDiagLog: String
     val toastDiagLogCopied: (Int) -> String
+    // Gate 2 (v4.5.0): Google Calendar Sync & Dual-Engine Alarm
+    val calendarSyncTargetLabel: String
+    val calendarSyncGoogleBadge: String
+    val calendarSyncLocalBadge: String
+    val calendarWritePermBanner: String
+    val calendarGrantWriteBtn: String
+    val calendarFallbackInsertBtn: String
+    val calendarReminderLabel: String
+    val calendarReminderOff: String
+    val calendarReminderMins: (Int) -> String
+    val calendarRecurringWarn: String
+    val calendarMigrateBanner: (Int) -> String
+    val calendarMigrateBtn: String
+    val toastCalendarSynced: (String) -> String
+    val toastCalendarUpdated: (String) -> String
+    val toastCalendarDeleted: String
+    val toastCalendarSyncFail: String
+    val toastCalendarMigrated: (Int) -> String
+    val alarmTargetSystem: String
+    val alarmTargetIsland: String
+    val alarmTargetSystemHint: String
+    val alarmTargetIslandHint: String
+    val alarmOpenNativeClockBtn: String
+    val toastSystemAlarmSent: (String) -> String
+    val toastSystemAlarmFail: String
+    val queueUnsupportedHint: String
 
     fun powerModeLabel(mode: PowerMode): String = when (mode) {
         PowerMode.ECO -> powerEco
@@ -1130,6 +1156,31 @@ object EnUsStrings : IslandStrings {
     override val toastAlarmSnoozed: (Int) -> String = { m -> "Snoozed for ${m}m" }
     override val btnCopyDiagLog = "Copy Diagnostic Log"
     override val toastDiagLogCopied: (Int) -> String = { n -> "Copied diagnostic log ($n entries)" }
+    override val calendarSyncTargetLabel = "Save to Calendar"
+    override val calendarSyncGoogleBadge = "Google Calendar"
+    override val calendarSyncLocalBadge = "Local only"
+    override val calendarWritePermBanner = "Grant Calendar write access to sync events directly to Google Calendar"
+    override val calendarGrantWriteBtn = "Grant Write"
+    override val calendarFallbackInsertBtn = "Open Google Calendar"
+    override val calendarReminderLabel = "Reminder"
+    override val calendarReminderOff = "Off"
+    override val calendarReminderMins: (Int) -> String = { m -> if (m >= 60) "${m / 60}h" else "${m}m" }
+    override val calendarRecurringWarn = "Editing or deleting updates the entire recurring series in Google Calendar"
+    override val calendarMigrateBanner: (Int) -> String = { n -> "$n legacy local event(s) can be synced to Google Calendar" }
+    override val calendarMigrateBtn = "Sync All"
+    override val toastCalendarSynced: (String) -> String = { title -> "Synced to Google Calendar: $title" }
+    override val toastCalendarUpdated: (String) -> String = { title -> "Updated in Google Calendar: $title" }
+    override val toastCalendarDeleted = "Deleted from Google Calendar"
+    override val toastCalendarSyncFail = "Could not write to Google Calendar"
+    override val toastCalendarMigrated: (Int) -> String = { n -> "Synced $n local event(s) to Google Calendar" }
+    override val alarmTargetSystem = "System Clock"
+    override val alarmTargetIsland = "Island Alarm"
+    override val alarmTargetSystemHint = "Creates in OPPO / Google Clock (supports power-off alarm & P0 Island mirror)"
+    override val alarmTargetIslandHint = "Managed inside Island with full toggle/edit list & built-in ringing service"
+    override val alarmOpenNativeClockBtn = "Open System Clock"
+    override val toastSystemAlarmSent: (String) -> String = { t -> "Sent $t alarm to System Clock" }
+    override val toastSystemAlarmFail = "Could not open System Clock app"
+    override val queueUnsupportedHint = "This media player does not expose a live queue to Android"
 }
 
 object ViStrings : IslandStrings {
@@ -1683,6 +1734,31 @@ object ViStrings : IslandStrings {
     override val toastAlarmSnoozed: (Int) -> String = { m -> "Báo lại sau ${m} phút" }
     override val btnCopyDiagLog = "Sao chép nhật ký lỗi (ẩn dữ liệu riêng)"
     override val toastDiagLogCopied: (Int) -> String = { n -> "Đã sao chép nhật ký chẩn đoán ($n mục)" }
+    override val calendarSyncTargetLabel = "Lưu vào Lịch"
+    override val calendarSyncGoogleBadge = "Google Calendar"
+    override val calendarSyncLocalBadge = "Chỉ lưu cục bộ"
+    override val calendarWritePermBanner = "Cấp quyền ghi Lịch để đồng bộ trực tiếp sự kiện lên Google Calendar"
+    override val calendarGrantWriteBtn = "Cấp quyền ghi"
+    override val calendarFallbackInsertBtn = "Mở Google Calendar"
+    override val calendarReminderLabel = "Nhắc trước"
+    override val calendarReminderOff = "Tắt"
+    override val calendarReminderMins: (Int) -> String = { m -> if (m >= 60) "${m / 60}g" else "${m}p" }
+    override val calendarRecurringWarn = "Sửa hoặc xóa sẽ áp dụng cho cả chuỗi sự kiện lặp trên Google Calendar"
+    override val calendarMigrateBanner: (Int) -> String = { n -> "Có $n lịch cục bộ cũ — đồng bộ lên Google Calendar ngay" }
+    override val calendarMigrateBtn = "Đồng bộ hết"
+    override val toastCalendarSynced: (String) -> String = { title -> "Đã lưu lên Google Calendar: $title" }
+    override val toastCalendarUpdated: (String) -> String = { title -> "Đã cập nhật Google Calendar: $title" }
+    override val toastCalendarDeleted = "Đã xóa khỏi Google Calendar"
+    override val toastCalendarSyncFail = "Không thể ghi vào Google Calendar"
+    override val toastCalendarMigrated: (Int) -> String = { n -> "Đã đồng bộ $n lịch cũ lên Google Calendar" }
+    override val alarmTargetSystem = "Đồng hồ hệ thống"
+    override val alarmTargetIsland = "Báo thức Island"
+    override val alarmTargetSystemHint = "Tạo thẳng vào Đồng hồ OPPO (hỗ trợ báo thức tắt nguồn & hiệu ứng P0 trên Island)"
+    override val alarmTargetIslandHint = "Quản lý danh sách bật/tắt/sửa ngay trong Island với dịch vụ reo tích hợp"
+    override val alarmOpenNativeClockBtn = "Mở Đồng hồ gốc"
+    override val toastSystemAlarmSent: (String) -> String = { t -> "Đã đặt báo thức $t vào Đồng hồ hệ thống" }
+    override val toastSystemAlarmFail = "Không tìm thấy ứng dụng Đồng hồ hệ thống"
+    override val queueUnsupportedHint = "Ứng dụng nhạc này không xuất danh sách chờ lên hệ thống"
 }
 
 fun stringsFor(language: AppLanguage): IslandStrings = when (language) {

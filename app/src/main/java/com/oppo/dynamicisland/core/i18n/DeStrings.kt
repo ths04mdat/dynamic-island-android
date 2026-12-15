@@ -555,4 +555,29 @@ object DeStrings : IslandStrings {
     override val toastAlarmSnoozed: (Int) -> String = { m -> "Schlummern für ${m} Min" }
     override val btnCopyDiagLog = "Diagnoseprotokoll kopieren"
     override val toastDiagLogCopied: (Int) -> String = { n -> "Diagnoseprotokoll kopiert ($n Einträge)" }
+    override val calendarSyncTargetLabel = "Speichern in Kalender"
+    override val calendarSyncGoogleBadge = "Google Kalender"
+    override val calendarSyncLocalBadge = "Nur lokal"
+    override val calendarWritePermBanner = "Schreibzugriff erlauben, um Termine direkt mit Google Kalender zu synchronisieren"
+    override val calendarGrantWriteBtn = "Zugriff erlauben"
+    override val calendarFallbackInsertBtn = "Google Kalender öffnen"
+    override val calendarReminderLabel = "Erinnerung"
+    override val calendarReminderOff = "Aus"
+    override val calendarReminderMins: (Int) -> String = { m -> if (m >= 60) "${m / 60}h" else "${m}m" }
+    override val calendarRecurringWarn = "Bearbeiten/Löschen ändert die gesamte Terminserie in Google Kalender"
+    override val calendarMigrateBanner: (Int) -> String = { n -> "$n lokale Termine können zu Google Kalender synchronisiert werden" }
+    override val calendarMigrateBtn = "Alle syncen"
+    override val toastCalendarSynced: (String) -> String = { title -> "In Google Kalender gespeichert: $title" }
+    override val toastCalendarUpdated: (String) -> String = { title -> "In Google Kalender aktualisiert: $title" }
+    override val toastCalendarDeleted = "Aus Google Kalender gelöscht"
+    override val toastCalendarSyncFail = "Speichern in Google Kalender fehlgeschlagen"
+    override val toastCalendarMigrated: (Int) -> String = { n -> "$n lokale Termine zu Google Kalender synchronisiert" }
+    override val alarmTargetSystem = "System-Uhr"
+    override val alarmTargetIsland = "Island-Wecker"
+    override val alarmTargetSystemHint = "Erstellt direkt in der System-Uhr (mit Power-Off-Wecker & P0-Island-Spiegelung)"
+    override val alarmTargetIslandHint = "Vollständige Verwaltung direkt in Dynamic Island mit eigenem Weckdienst"
+    override val alarmOpenNativeClockBtn = "System-Uhr öffnen"
+    override val toastSystemAlarmSent: (String) -> String = { t -> "Wecker $t an System-Uhr gesendet" }
+    override val toastSystemAlarmFail = "System-Uhr-App konnte nicht geöffnet werden"
+    override val queueUnsupportedHint = "Dieser Musikplayer gibt keine Wiedergabeliste an Android frei"
 }

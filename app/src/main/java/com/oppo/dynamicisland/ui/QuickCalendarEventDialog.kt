@@ -2,9 +2,11 @@ package com.oppo.dynamicisland.ui
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,24 +25,30 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.EventNote
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -51,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +74,9 @@ import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.model.AppLanguage
 import com.oppo.dynamicisland.core.model.CustomCalendarEvent
 import com.oppo.dynamicisland.core.model.CustomEventRepeat
+import com.oppo.dynamicisland.providers.calendar.CalendarAgendaProvider
+import com.oppo.dynamicisland.providers.calendar.SystemCalendarEventInput
+import com.oppo.dynamicisland.providers.calendar.WritableCalendarInfo
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoBg
 import com.oppo.dynamicisland.ui.theme.OppoDanger
@@ -75,6 +87,8 @@ import com.oppo.dynamicisland.ui.theme.OppoTextPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextSecondary
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
 import com.oppo.dynamicisland.ui.theme.eventColorSwatch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -87,6 +101,7 @@ private val ExamTimePresets = listOf(
 )
 
 private val ExamDurationPresets = listOf(45, 60, 90, 120, 150)
+private val ReminderPresets = listOf(0, 15, 30, 60)
 
 private fun formatMinutesClock(minuteOfDay: Int): String {
     val norm = ((minuteOfDay % (24 * 60)) + (24 * 60)) % (24 * 60)
@@ -96,8 +111,16 @@ private fun formatMinutesClock(minuteOfDay: Int): String {
 @Composable
 fun QuickCalendarEventDialog(
     appLanguage: AppLanguage,
+    calendarProvider: CalendarAgendaProvider,
+    defaultWriteCalendarId: Long = -1L,
+    calendarPermRevision: Int = 0,
     existingEvents: List<CustomCalendarEvent>,
     initialEditEventId: Long = 0L,
+    initialEditSystemEventId: Long = 0L,
+    onRequestCalendarWritePermission: () -> Unit = {},
+    onSaveSystemEvent: (SystemCalendarEventInput, Long) -> Unit = { _, _ -> },
+    onDeleteSystemEvent: (Long) -> Unit = {},
+    onMigrateLegacyEvents: (Long) -> Unit = {},
     onSaveEvent: (CustomCalendarEvent) -> Unit,
     onDeleteEvent: (Long) -> Unit,
     onDismiss: () -> Unit
@@ -110,6 +133,13 @@ fun QuickCalendarEventDialog(
     val initialEvent = remember(initialEditEventId, existingEvents) {
         if (initialEditEventId != 0L) existingEvents.firstOrNull { it.id == initialEditEventId } else null
     }
+
+    var hasWritePerm by remember(calendarPermRevision) { mutableStateOf(calendarProvider.hasWriteCalendarPermission()) }
+    var writableCalendars by remember { mutableStateOf<List<WritableCalendarInfo>>(emptyList()) }
+    var selectedCalendarId by remember { mutableLongStateOf(defaultWriteCalendarId) }
+    var editingSystemId by remember(initialEditSystemEventId) { mutableLongStateOf(initialEditSystemEventId) }
+    var editingHasRecurrence by remember(initialEditSystemEventId) { mutableStateOf(false) }
+    var reminderMinutes by remember { mutableIntStateOf(15) }
 
     var editingId by remember(initialEditEventId) { mutableLongStateOf(initialEvent?.id ?: 0L) }
     var title by remember(initialEditEventId) { mutableStateOf(initialEvent?.title.orEmpty()) }
@@ -129,6 +159,32 @@ fun QuickCalendarEventDialog(
     var colorZoneIndex by remember(initialEditEventId) {
         mutableIntStateOf(initialEvent?.colorZoneIndex ?: 0)
     }
+
+    LaunchedEffect(calendarPermRevision, initialEditSystemEventId) {
+        hasWritePerm = calendarProvider.hasWriteCalendarPermission()
+        val cals = withContext(Dispatchers.IO) { calendarProvider.getWritableCalendars() }
+        writableCalendars = cals
+        if (cals.isNotEmpty() && cals.none { it.id == selectedCalendarId }) {
+            selectedCalendarId = cals.firstOrNull { it.id == defaultWriteCalendarId }?.id ?: cals.first().id
+        }
+        if (initialEditSystemEventId > 0L) {
+            val draft = withContext(Dispatchers.IO) { calendarProvider.loadSystemEventForEdit(initialEditSystemEventId) }
+            if (draft != null) {
+                editingSystemId = draft.eventId
+                editingId = 0L
+                selectedCalendarId = draft.calendarId
+                title = draft.title
+                location = draft.location
+                dateEpochDay = draft.dateEpochDay
+                startMinuteOfDay = draft.startMinuteOfDay
+                durationMinutes = draft.durationMinutes
+                repeat = draft.repeat
+                editingHasRecurrence = draft.hasRecurrence
+            }
+        }
+    }
+
+    val willSyncToGoogle = editingId == 0L && hasWritePerm && writableCalendars.isNotEmpty() && selectedCalendarId > 0L
 
     val selectedSwatch = palette.eventColorSwatch(colorZoneIndex)
     val selectedDate = remember(dateEpochDay) { LocalDate.ofEpochDay(dateEpochDay) }
@@ -178,13 +234,17 @@ fun QuickCalendarEventDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (editingId != 0L) s.calendarEditDialogTitle else s.calendarAddDialogTitle,
+                            text = if (editingId != 0L || editingSystemId > 0L) s.calendarEditDialogTitle else s.calendarAddDialogTitle,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = OppoTextPrimary
                         )
                         Text(
-                            text = s.calendarAddDialogSub,
+                            text = if (willSyncToGoogle) {
+                                "${s.calendarSyncGoogleBadge} • ${s.calendarAddDialogSub}"
+                            } else {
+                                s.calendarAddDialogSub
+                            },
                             fontSize = 11.sp,
                             color = OppoTextSecondary
                         )
@@ -572,16 +632,184 @@ fun QuickCalendarEventDialog(
                     }
                 }
 
+                // 6.5. Google Calendar Target Picker + Reminder + Fallback / Migration (v4.5.0)
+                if (editingId == 0L) {
+                    if (hasWritePerm && writableCalendars.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(14.dp))
+                                Text(
+                                    text = s.calendarSyncTargetLabel,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = OppoTextPrimary
+                                )
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                writableCalendars.forEach { cal ->
+                                    val calSel = selectedCalendarId == cal.id
+                                    Row(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(if (calSel) selectedSwatch.copy(alpha = 0.22f) else OppoBg.copy(alpha = 0.7f))
+                                            .border(
+                                                width = if (calSel) 1.dp else 0.7.dp,
+                                                color = if (calSel) selectedSwatch else OppoSurfaceVariant,
+                                                shape = RoundedCornerShape(10.dp)
+                                            )
+                                            .clickable { selectedCalendarId = cal.id }
+                                            .padding(horizontal = 9.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(7.dp)
+                                                .clip(CircleShape)
+                                                .background(Color(cal.color))
+                                        )
+                                        Text(
+                                            text = cal.displayName,
+                                            color = if (calSel) OppoTextPrimary else OppoTextSecondary,
+                                            fontSize = 10.5.sp,
+                                            fontWeight = if (calSel) FontWeight.Bold else FontWeight.Medium,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Reminder Selector (Off / 15m / 30m / 1h) for new Google Calendar events
+                            if (editingSystemId == 0L) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = OppoTextSecondary, modifier = Modifier.size(14.dp))
+                                    Text(
+                                        text = s.calendarReminderLabel,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = OppoTextPrimary
+                                    )
+                                    Spacer(modifier = Modifier.width(2.dp))
+                                    ReminderPresets.forEach { mins ->
+                                        QuickFormChip(
+                                            label = if (mins == 0) s.calendarReminderOff else s.calendarReminderMins(mins),
+                                            selected = reminderMinutes == mins,
+                                            accent = selectedSwatch,
+                                            tabular = mins > 0,
+                                            modifier = Modifier.weight(1f)
+                                        ) { reminderMinutes = mins }
+                                    }
+                                }
+                            }
+
+                            if (editingSystemId > 0L && editingHasRecurrence) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(OppoDanger.copy(alpha = 0.12f))
+                                        .border(0.7.dp, OppoDanger.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                                        .padding(horizontal = 9.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = OppoDanger, modifier = Modifier.size(15.dp))
+                                    Text(
+                                        text = s.calendarRecurringWarn,
+                                        color = OppoTextPrimary,
+                                        fontSize = 10.sp,
+                                        lineHeight = 13.5.sp
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(OppoBg.copy(alpha = 0.72f))
+                                .border(0.8.dp, selectedSwatch.copy(alpha = 0.36f), RoundedCornerShape(12.dp))
+                                .padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Text(
+                                text = s.calendarWritePermBanner,
+                                color = OppoTextSecondary,
+                                fontSize = 10.5.sp,
+                                lineHeight = 14.sp
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = onRequestCalendarWritePermission,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(s.calendarGrantWriteBtn, color = OppoTextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                }
+                                OutlinedButton(
+                                    enabled = canSave,
+                                    onClick = {
+                                        val fallbackIntent = calendarProvider.buildInsertCalendarFallbackIntent(
+                                            SystemCalendarEventInput(
+                                                calendarId = -1L,
+                                                title = title.trim(),
+                                                location = location.trim(),
+                                                dateEpochDay = dateEpochDay,
+                                                startMinuteOfDay = startMinuteOfDay,
+                                                durationMinutes = durationMinutes,
+                                                repeat = repeat,
+                                                preferredColorArgb = null,
+                                                reminderMinutes = reminderMinutes
+                                            )
+                                        )
+                                        try {
+                                            context.startActivity(fallbackIntent)
+                                            onDismiss()
+                                        } catch (_: Exception) {
+                                            Toast.makeText(context, s.toastCalendarSyncFail, Toast.LENGTH_SHORT).show()
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(s.calendarFallbackInsertBtn, color = OppoTextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Action Row: Delete (when editing) / Cancel / Save
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (editingId != 0L) {
+                    if (editingId != 0L || editingSystemId > 0L) {
                         TextButton(
                             onClick = {
-                                onDeleteEvent(editingId)
+                                if (editingSystemId > 0L) {
+                                    onDeleteSystemEvent(editingSystemId)
+                                } else {
+                                    onDeleteEvent(editingId)
+                                }
                                 onDismiss()
                             }
                         ) {
@@ -597,19 +825,36 @@ fun QuickCalendarEventDialog(
                     Button(
                         enabled = canSave,
                         onClick = {
-                            val finalId = if (editingId != 0L) editingId else System.currentTimeMillis()
-                            onSaveEvent(
-                                CustomCalendarEvent(
-                                    id = finalId,
-                                    title = title.trim(),
-                                    location = location.trim(),
-                                    dateEpochDay = dateEpochDay,
-                                    startMinuteOfDay = startMinuteOfDay,
-                                    durationMinutes = durationMinutes,
-                                    repeat = repeat,
-                                    colorZoneIndex = colorZoneIndex
+                            if (willSyncToGoogle) {
+                                onSaveSystemEvent(
+                                    SystemCalendarEventInput(
+                                        calendarId = selectedCalendarId,
+                                        title = title.trim(),
+                                        location = location.trim(),
+                                        dateEpochDay = dateEpochDay,
+                                        startMinuteOfDay = startMinuteOfDay,
+                                        durationMinutes = durationMinutes,
+                                        repeat = repeat,
+                                        preferredColorArgb = selectedSwatch.toArgb(),
+                                        reminderMinutes = reminderMinutes
+                                    ),
+                                    editingSystemId
                                 )
-                            )
+                            } else {
+                                val finalId = if (editingId != 0L) editingId else System.currentTimeMillis()
+                                onSaveEvent(
+                                    CustomCalendarEvent(
+                                        id = finalId,
+                                        title = title.trim(),
+                                        location = location.trim(),
+                                        dateEpochDay = dateEpochDay,
+                                        startMinuteOfDay = startMinuteOfDay,
+                                        durationMinutes = durationMinutes,
+                                        repeat = repeat,
+                                        colorZoneIndex = colorZoneIndex
+                                    )
+                                )
+                            }
                             onDismiss()
                         },
                         colors = ButtonDefaults.buttonColors(
@@ -622,9 +867,37 @@ fun QuickCalendarEventDialog(
                     }
                 }
 
-                // Existing Saved Custom Schedules (quick edit & delete, including future weeks!)
+                // Existing Saved Legacy Local Schedules (+ 1-Tap Google Calendar Migration Banner!)
                 if (existingEvents.isNotEmpty()) {
                     HorizontalDivider(color = OppoSurfaceVariant.copy(alpha = 0.7f))
+                    if (hasWritePerm && writableCalendars.isNotEmpty() && selectedCalendarId > 0L) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(selectedSwatch.copy(alpha = 0.14f))
+                                .border(0.8.dp, selectedSwatch.copy(alpha = 0.45f), RoundedCornerShape(11.dp))
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(16.dp))
+                            Text(
+                                text = s.calendarMigrateBanner(existingEvents.size),
+                                color = OppoTextPrimary,
+                                fontSize = 10.5.sp,
+                                lineHeight = 13.5.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(
+                                onClick = {
+                                    onMigrateLegacyEvents(selectedCalendarId)
+                                }
+                            ) {
+                                Text(s.calendarMigrateBtn, color = selectedSwatch, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
                     Text(
                         text = s.calendarSavedListTitle(existingEvents.size),
                         fontSize = 11.sp,

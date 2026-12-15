@@ -47,7 +47,10 @@ import com.oppo.dynamicisland.core.model.TimerIslandItem
 import com.oppo.dynamicisland.core.model.TimerKind
 import com.oppo.dynamicisland.core.model.WalletPaymentIslandItem
 import com.oppo.dynamicisland.core.util.IslandLogger
+import com.oppo.dynamicisland.providers.alarm.IslandAlarmScheduler
+import com.oppo.dynamicisland.providers.notification.NativeAlarmParser
 import com.oppo.dynamicisland.providers.notification.NotificationActionStore
+import java.time.LocalTime
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -112,6 +115,7 @@ class IslandNotificationService : NotificationListenerService() {
     private val recentNotifSignatureMs = ConcurrentHashMap<String, Pair<Int, Long>>()
     private val recentPkgBurstMs = ConcurrentHashMap<String, Long>()
     private val activeCallKeys = ConcurrentHashMap.newKeySet<String>()
+    private val activeNativeAlarmKeys = ConcurrentHashMap.newKeySet<String>()
     private val activeLiveKeys = ConcurrentHashMap<String, String>()
     private var lastWalletNotifMs: Long = 0L
 
@@ -431,6 +435,11 @@ class IslandNotificationService : NotificationListenerService() {
             return
         }
 
+        // 2.5. Native System Alarm Clock P0 Mirror (OPPO Clock / Google Clock / Samsung Clock)
+        if (tryHandleNativeSystemAlarm(sbn, notification, extras)) {
+            return
+        }
+
         // 3. Google Wallet Card / NFC Payment effect
         if (prefs.walletEffectEnabled && tryHandleWalletPayment(sbn, notification, extras)) {
             return
@@ -477,6 +486,9 @@ class IslandNotificationService : NotificationListenerService() {
         recentNotifSignatureMs.remove(key)
         if (activeCallKeys.remove(key)) {
             coordinator.removeItem("call_$key")
+        }
+        if (activeNativeAlarmKeys.remove(key)) {
+            coordinator.onNativeSystemAlarmRemoved(key)
         }
         activeLiveKeys.remove(key)?.let { liveItemId ->
             coordinator.removeItem(liveItemId)
@@ -1772,6 +1784,60 @@ class IslandNotificationService : NotificationListenerService() {
             l.contains("tắt mic") || l.contains("bật mic")
     }
 
+    private fun tryHandleNativeSystemAlarm(
+        sbn: StatusBarNotification,
+        notification: Notification,
+        extras: Bundle
+    ): Boolean {
+        val pkg = sbn.packageName ?: return false
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+        val actions = notification.actions.orEmpty().toList()
+        val actionTitles = actions.map { it.title?.toString().orEmpty() }
+        val nowTime = LocalTime.now()
+        val nowFormatted = IslandAlarmScheduler.formatAlarmClock(nowTime.hour, nowTime.minute)
+
+        val parsed = NativeAlarmParser.parseRingingNotification(
+            pkg = pkg,
+            category = notification.category,
+            hasFullScreenIntent = notification.fullScreenIntent != null,
+            isOngoing = sbn.isOngoing,
+            title = title,
+            text = text,
+            actionTitles = actionTitles,
+            fallbackLabel = coordinator.currentStrings().alarmDefaultLabel,
+            fallbackNowText = nowFormatted
+        ) ?: return false
+
+        val dismissAction = parsed.dismissActionIndex?.let { actions.getOrNull(it) }
+        val snoozeAction = parsed.snoozeActionIndex?.let { actions.getOrNull(it) }
+        val key = sbn.key
+        activeNativeAlarmKeys.add(key)
+
+        NotificationActionStore.put(
+            key,
+            NotificationActionStore.StoredNotificationActions(
+                contentIntent = notification.contentIntent,
+                actions = actions,
+                replyAction = null,
+                replyRemoteInput = null,
+                markReadAction = null,
+                answerAction = null,
+                declineAction = null,
+                muteAction = null,
+                alarmDismissAction = dismissAction,
+                alarmSnoozeAction = snoozeAction
+            )
+        )
+        coordinator.onNativeSystemAlarmRinging(
+            notificationKey = key,
+            sourcePackage = pkg,
+            label = parsed.label,
+            timeText = parsed.timeText
+        )
+        return true
+    }
+
     private fun cleanupAll() {
         try {
             mediaSessionManager?.removeOnActiveSessionsChangedListener(sessionsChangedListener)
@@ -1785,6 +1851,8 @@ class IslandNotificationService : NotificationListenerService() {
         NotificationActionStore.clear()
         activeCallKeys.forEach { coordinator.removeItem("call_$it") }
         activeCallKeys.clear()
+        activeNativeAlarmKeys.forEach { coordinator.onNativeSystemAlarmRemoved(it) }
+        activeNativeAlarmKeys.clear()
         activeLiveKeys.values.forEach { coordinator.removeItem(it) }
         activeLiveKeys.clear()
         coordinator.mediaTransportHandler = null

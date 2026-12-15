@@ -110,6 +110,7 @@ import com.oppo.dynamicisland.core.model.QuickActionsIslandItem
 import com.oppo.dynamicisland.core.model.QuickControlAction
 import com.oppo.dynamicisland.core.model.WeatherSnapshot
 import com.oppo.dynamicisland.core.model.resolveEffectiveQuickControlSlots
+import com.oppo.dynamicisland.providers.alarm.SystemAlarmBridge
 import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
@@ -170,6 +171,7 @@ internal fun ExpandedQuickActionsContent(
     quickStudyPinText: String,
     quickStudyPinEnabled: Boolean,
     hasActiveAlarm: Boolean,
+    nextSystemAlarmTriggerMs: Long?,
     quickControlSlots: List<QuickControlAction>,
     sleepTimerActive: Boolean,
     todayEvents: List<CalendarEventEntry>,
@@ -310,15 +312,47 @@ internal fun ExpandedQuickActionsContent(
                 }
                 else -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                        FrostedCircleIconButton(
-                            icon = Icons.Rounded.Alarm,
-                            tint = if (hasActiveAlarm) ZoneWeatherAccent else Color.White.copy(alpha = 0.85f),
-                            size = 24.dp,
-                            iconSize = 13.5.dp,
-                            highlighted = hasActiveAlarm,
-                            accent = ZoneWeatherAccent,
-                            contentDescription = s.alarmManagerTitle
-                        ) { coordinator.openAlarmManager() }
+                        if (nextSystemAlarmTriggerMs != null) {
+                            val nextText = remember(nextSystemAlarmTriggerMs) {
+                                SystemAlarmBridge.formatNextAlarmBadge(nextSystemAlarmTriggerMs)
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .height(24.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(ZoneWeatherAccent.copy(alpha = 0.20f))
+                                    .border(0.7.dp, ZoneWeatherAccent.copy(alpha = 0.48f), RoundedCornerShape(12.dp))
+                                    .clickable { coordinator.openAlarmManager() }
+                                    .padding(horizontal = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Alarm,
+                                    contentDescription = s.alarmManagerTitle,
+                                    tint = ZoneWeatherAccent,
+                                    modifier = Modifier.size(11.5.dp)
+                                )
+                                Text(
+                                    text = nextText,
+                                    color = ZoneWeatherAccent,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                    maxLines = 1
+                                )
+                            }
+                        } else {
+                            FrostedCircleIconButton(
+                                icon = Icons.Rounded.Alarm,
+                                tint = if (hasActiveAlarm) ZoneWeatherAccent else Color.White.copy(alpha = 0.85f),
+                                size = 24.dp,
+                                iconSize = 13.5.dp,
+                                highlighted = hasActiveAlarm,
+                                accent = ZoneWeatherAccent,
+                                contentDescription = s.alarmManagerTitle
+                            ) { coordinator.openAlarmManager() }
+                        }
                         FrostedCircleIconButton(
                             icon = Icons.Rounded.Add,
                             tint = ZoneTimeAccent,
@@ -379,6 +413,7 @@ internal fun ExpandedQuickActionsContent(
                     quickStudyPinText = quickStudyPinText,
                     quickStudyPinEnabled = quickStudyPinEnabled,
                     hasActiveAlarm = hasActiveAlarm,
+                    nextSystemAlarmTriggerMs = nextSystemAlarmTriggerMs,
                     quickControlSlots = quickControlSlots,
                     sleepTimerActive = sleepTimerActive,
                     volumeFrac = volumeFrac,
@@ -443,6 +478,7 @@ internal fun ExpandedQuickActionsContent(
                     onGrantPermission = { coordinator.requestCalendarPermissionFromOverlay() },
                     onOpenCalendar = { coordinator.openCalendarApp() },
                     onEditCustomEvent = { id -> coordinator.openQuickCalendarAdd(editEventId = id) },
+                    onEditSystemEvent = { id -> coordinator.openQuickCalendarAdd(editSystemEventId = id) },
                     onDeleteCustomEvent = { id -> coordinator.deleteCustomCalendarEvent(id) }
                 )
             }
@@ -459,6 +495,7 @@ private fun QuickControlsPage(
     quickStudyPinText: String,
     quickStudyPinEnabled: Boolean,
     hasActiveAlarm: Boolean,
+    nextSystemAlarmTriggerMs: Long?,
     quickControlSlots: List<QuickControlAction>,
     sleepTimerActive: Boolean,
     volumeFrac: Float,
@@ -541,13 +578,18 @@ private fun QuickControlsPage(
                         modifier = Modifier.weight(1f)
                     ) { coordinator.triggerQuickControlAction(action) }
 
-                    QuickControlAction.ALARM -> FrostedQuickTile(
-                        icon = Icons.Rounded.Alarm,
-                        label = s.alarmShort,
-                        highlighted = hasActiveAlarm,
-                        highlightAccent = ZoneWeatherAccent,
-                        modifier = Modifier.weight(1f)
-                    ) { coordinator.triggerQuickControlAction(action) }
+                    QuickControlAction.ALARM -> {
+                        val alarmLabel = remember(nextSystemAlarmTriggerMs, s.alarmShort) {
+                            nextSystemAlarmTriggerMs?.let { SystemAlarmBridge.formatNextAlarmBadge(it) } ?: s.alarmShort
+                        }
+                        FrostedQuickTile(
+                            icon = Icons.Rounded.Alarm,
+                            label = alarmLabel,
+                            highlighted = hasActiveAlarm,
+                            highlightAccent = ZoneWeatherAccent,
+                            modifier = Modifier.weight(1f)
+                        ) { coordinator.triggerQuickControlAction(action) }
+                    }
 
                     QuickControlAction.BANKING_PAUSE -> FrostedQuickTile(
                         icon = Icons.Rounded.PauseCircleOutline,
@@ -840,6 +882,7 @@ private fun QuickCalendarAgendaPage(
     onGrantPermission: () -> Unit,
     onOpenCalendar: () -> Unit,
     onEditCustomEvent: (Long) -> Unit,
+    onEditSystemEvent: (Long) -> Unit,
     onDeleteCustomEvent: (Long) -> Unit
 ) {
     val s = LocalIslandStrings.current
@@ -1039,6 +1082,7 @@ private fun QuickCalendarAgendaPage(
                         nowMs = nowMs,
                         onOpenCalendar = onOpenCalendar,
                         onEditCustomEvent = onEditCustomEvent,
+                        onEditSystemEvent = onEditSystemEvent,
                         onDeleteCustomEvent = onDeleteCustomEvent
                     )
                 }
@@ -1139,6 +1183,7 @@ private fun QuickCalendarAgendaPage(
                                 nowMs = nowMs,
                                 onOpenCalendar = onOpenCalendar,
                                 onEditCustomEvent = onEditCustomEvent,
+                                onEditSystemEvent = onEditSystemEvent,
                                 onDeleteCustomEvent = onDeleteCustomEvent
                             )
                         }
@@ -1203,6 +1248,7 @@ private fun CalendarEventRow(
     nowMs: Long,
     onOpenCalendar: () -> Unit,
     onEditCustomEvent: (Long) -> Unit,
+    onEditSystemEvent: (Long) -> Unit,
     onDeleteCustomEvent: (Long) -> Unit
 ) {
     val s = LocalIslandStrings.current
@@ -1234,7 +1280,11 @@ private fun CalendarEventRow(
                 shape = RoundedCornerShape(11.dp)
             )
             .clickable {
-                if (ev.isCustom) onEditCustomEvent(ev.customEventId) else onOpenCalendar()
+                when {
+                    ev.isCustom -> onEditCustomEvent(ev.customEventId)
+                    ev.canEdit && ev.id > 0L -> onEditSystemEvent(ev.id)
+                    else -> onOpenCalendar()
+                }
             }
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically

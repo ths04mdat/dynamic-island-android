@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.lifecycleScope
@@ -35,6 +36,8 @@ class MainActivity : ComponentActivity() {
     private val openAddCalendarTrigger = mutableStateOf(false)
     private val openAlarmManagerTrigger = mutableStateOf(false)
     private val editCalendarEventId = mutableLongStateOf(0L)
+    private val editSystemCalendarEventId = mutableLongStateOf(0L)
+    private val calendarPermRevision = mutableIntStateOf(0)
     private var returnToCallerAfterCalendarAdd = false
     private var returnToCallerAfterAlarmManager = false
     private var isActivityForeground = false
@@ -44,9 +47,10 @@ class MainActivity : ComponentActivity() {
     ) { /* UI refreshes automatically on resume */ }
 
     private val calendarPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        calendarPermRevision.intValue++
+        if (results[Manifest.permission.READ_CALENDAR] == true || results[Manifest.permission.WRITE_CALENDAR] == true) {
             DynamicIslandApp.instance.coordinator.refreshCalendarToday(force = true)
         }
     }
@@ -155,9 +159,12 @@ class MainActivity : ComponentActivity() {
                     onConsumeQuickAppsRequest = { openQuickAppsTrigger.value = false },
                     openAddCalendarRequest = openAddCalendarTrigger.value,
                     editCalendarEventId = editCalendarEventId.longValue,
+                    editSystemCalendarEventId = editSystemCalendarEventId.longValue,
+                    calendarPermRevision = calendarPermRevision.intValue,
                     onDismissAddCalendarRequest = {
                         openAddCalendarTrigger.value = false
                         editCalendarEventId.longValue = 0L
+                        editSystemCalendarEventId.longValue = 0L
                         if (returnToCallerAfterCalendarAdd) {
                             returnToCallerAfterCalendarAdd = false
                             moveTaskToBack(true)
@@ -179,7 +186,12 @@ class MainActivity : ComponentActivity() {
                         bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
                     },
                     onRequestCalendarPermission = {
-                        calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
+                        calendarPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.READ_CALENDAR,
+                                Manifest.permission.WRITE_CALENDAR
+                            )
+                        )
                     },
                     onRequestLocationPermission = {
                         locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -223,9 +235,11 @@ class MainActivity : ComponentActivity() {
         if (intent?.getBooleanExtra("open_add_calendar_event", false) == true) {
             returnToCallerAfterCalendarAdd = !isActivityForeground
             editCalendarEventId.longValue = intent.getLongExtra("edit_calendar_event_id", 0L)
+            editSystemCalendarEventId.longValue = intent.getLongExtra("edit_system_calendar_event_id", 0L)
             openAddCalendarTrigger.value = true
             intent.removeExtra("open_add_calendar_event")
             intent.removeExtra("edit_calendar_event_id")
+            intent.removeExtra("edit_system_calendar_event_id")
         }
         if (intent?.getBooleanExtra("open_alarm_manager", false) == true) {
             returnToCallerAfterAlarmManager = !isActivityForeground
@@ -234,7 +248,12 @@ class MainActivity : ComponentActivity() {
         }
         if (intent?.getBooleanExtra("request_calendar_permission", false) == true) {
             intent.removeExtra("request_calendar_permission")
-            calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
+            calendarPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.READ_CALENDAR,
+                    Manifest.permission.WRITE_CALENDAR
+                )
+            )
         }
     }
 }

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -28,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Close
@@ -74,6 +76,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.model.IslandAlarm
 import com.oppo.dynamicisland.providers.alarm.IslandAlarmScheduler
+import com.oppo.dynamicisland.providers.alarm.SystemAlarmBridge
 import com.oppo.dynamicisland.ui.theme.OppoBg
 import com.oppo.dynamicisland.ui.theme.OppoDanger
 import com.oppo.dynamicisland.ui.theme.OppoOnPrimary
@@ -97,6 +100,9 @@ private const val MASK_EVERYDAY = 0b1111111
 @Composable
 fun AlarmManagerDialog(
     alarms: List<IslandAlarm>,
+    defaultSaveToSystemClock: Boolean = true,
+    onChangeSaveToSystemClock: (Boolean) -> Unit = {},
+    onSystemAlarmChanged: () -> Unit = {},
     onSaveAlarm: (IslandAlarm) -> Unit,
     onToggleAlarm: (Long, Boolean) -> Unit,
     onDeleteAlarm: (Long) -> Unit,
@@ -107,7 +113,8 @@ fun AlarmManagerDialog(
     val context = LocalContext.current
     val accent = ZoneWeather
 
-    var isEditing by remember { mutableStateOf(alarms.isEmpty()) }
+    var isEditing by remember { mutableStateOf(alarms.isEmpty() || defaultSaveToSystemClock) }
+    var saveToSystemClock by remember(defaultSaveToSystemClock) { mutableStateOf(defaultSaveToSystemClock) }
     var editingId by remember { mutableLongStateOf(0L) }
     var label by remember { mutableStateOf("") }
     var hour by remember { mutableIntStateOf(6) }
@@ -247,6 +254,23 @@ fun AlarmManagerDialog(
                     }
                 }
 
+                // 1-Tap shortcut to Native System Clock app (Single Source of Truth for OPPO/Google Clock alarms)
+                OutlinedButton(
+                    onClick = {
+                        if (!SystemAlarmBridge.openSystemClockAlarms(context)) {
+                            Toast.makeText(context, s.toastSystemAlarmFail, Toast.LENGTH_SHORT).show()
+                        } else {
+                            onDismiss()
+                        }
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = accent, modifier = Modifier.size(15.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(s.alarmOpenNativeClockBtn, color = OppoTextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+
                 if (isEditing) {
                     Column(
                         modifier = Modifier
@@ -257,6 +281,54 @@ fun AlarmManagerDialog(
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        // Dual-Engine Target Switch (only when creating a new alarm)
+                        if (editingId == 0L) {
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(11.dp))
+                                        .background(OppoSurface)
+                                        .border(0.7.dp, OppoSurfaceVariant, RoundedCornerShape(11.dp))
+                                        .padding(3.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    listOf(
+                                        true to s.alarmTargetSystem,
+                                        false to s.alarmTargetIsland
+                                    ).forEach { (isSystem, titleText) ->
+                                        val selected = saveToSystemClock == isSystem
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(if (selected) accent else Color.Transparent)
+                                                .clickable {
+                                                    saveToSystemClock = isSystem
+                                                    onChangeSaveToSystemClock(isSystem)
+                                                }
+                                                .padding(vertical = 6.dp, horizontal = 6.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = titleText,
+                                                color = if (selected) OppoOnPrimary else OppoTextSecondary,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                }
+                                Text(
+                                    text = if (saveToSystemClock) s.alarmTargetSystemHint else s.alarmTargetIslandHint,
+                                    color = OppoTextSecondary,
+                                    fontSize = 10.sp,
+                                    lineHeight = 13.5.sp
+                                )
+                            }
+                        }
                         // Big clickable 24h Time Picker + 4 quick morning presets
                         Row(
                             modifier = Modifier
@@ -498,21 +570,42 @@ fun AlarmManagerDialog(
                             }
                             Button(
                                 onClick = {
-                                    val finalId = if (editingId != 0L) editingId else System.currentTimeMillis()
-                                    onSaveAlarm(
-                                        IslandAlarm(
-                                            id = finalId,
-                                            label = label.trim(),
+                                    if (editingId == 0L && saveToSystemClock) {
+                                        val ok = SystemAlarmBridge.createSystemAlarm(
+                                            context = context,
                                             hour = hour,
                                             minute = minute,
+                                            label = label.trim(),
                                             repeatDaysMask = repeatDaysMask,
-                                            ringtoneUri = ringtoneUri,
-                                            ringtoneTitle = ringtoneTitle,
                                             vibrate = vibrate,
-                                            enabled = true
+                                            ringtoneUri = ringtoneUri,
+                                            skipUi = true
                                         )
-                                    )
-                                    isEditing = false
+                                        if (ok) {
+                                            val timeStr = IslandAlarmScheduler.formatAlarmClock(hour, minute)
+                                            onSystemAlarmChanged()
+                                            Toast.makeText(context, s.toastSystemAlarmSent(timeStr), Toast.LENGTH_SHORT).show()
+                                            onDismiss()
+                                        } else {
+                                            Toast.makeText(context, s.toastSystemAlarmFail, Toast.LENGTH_SHORT).show()
+                                        }
+                                    } else {
+                                        val finalId = if (editingId != 0L) editingId else System.currentTimeMillis()
+                                        onSaveAlarm(
+                                            IslandAlarm(
+                                                id = finalId,
+                                                label = label.trim(),
+                                                hour = hour,
+                                                minute = minute,
+                                                repeatDaysMask = repeatDaysMask,
+                                                ringtoneUri = ringtoneUri,
+                                                ringtoneTitle = ringtoneTitle,
+                                                vibrate = vibrate,
+                                                enabled = true
+                                            )
+                                        )
+                                        isEditing = false
+                                    }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = OppoOnPrimary),
                                 shape = RoundedCornerShape(12.dp)

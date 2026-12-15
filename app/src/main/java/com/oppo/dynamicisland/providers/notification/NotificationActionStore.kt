@@ -26,7 +26,9 @@ object NotificationActionStore {
         val markReadAction: Notification.Action?,
         val answerAction: Notification.Action?,
         val declineAction: Notification.Action?,
-        val muteAction: Notification.Action? = null
+        val muteAction: Notification.Action? = null,
+        val alarmDismissAction: Notification.Action? = null,
+        val alarmSnoozeAction: Notification.Action? = null
     )
 
     private val entries = ConcurrentHashMap<String, StoredNotificationActions>()
@@ -139,6 +141,16 @@ object NotificationActionStore {
 
     fun triggerMuteCall(key: String): Boolean {
         val action = entries[key]?.muteAction ?: return false
+        return sendAllowingBal(action.actionIntent)
+    }
+
+    fun triggerAlarmDismiss(key: String): Boolean {
+        val action = entries[key]?.alarmDismissAction ?: return false
+        return sendAllowingBal(action.actionIntent)
+    }
+
+    fun triggerAlarmSnooze(key: String): Boolean {
+        val action = entries[key]?.alarmSnoozeAction ?: return false
         return sendAllowingBal(action.actionIntent)
     }
 }
