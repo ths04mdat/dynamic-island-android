@@ -108,13 +108,7 @@ class IslandStateCoordinator(
     private var snoozedMediaSignature: String? = null
     private var minimizedSingleToBubbleId: String? = null
 
-    private data class DeferredTransient(
-        val item: IslandItem,
-        val durationMs: Long,
-        val queuedAtMs: Long
-    )
-
-    private val deferredTransients = ArrayDeque<DeferredTransient>()
+    private val deferredTransients = IslandStateEngine.DeferredTransientBuffer(maxSize = 5, ttlMs = 90_000L)
     private var deferredDrainJob: Job? = null
 
     private var transientJob: Job? = null
@@ -327,16 +321,14 @@ class IslandStateCoordinator(
         restart: Boolean
     ) {
         val sec = currentPrefs.expandedAutoCollapseSec
-        val pausedByLyrics = isLyricsEnabled && primary is MediaIslandItem
-        val pausedByRingingCall = primary is CallIslandItem && !primary.isOngoing && primary.hasAnswerAction
-        val pausedByRingingAlarm = primary is AlarmRingingIslandItem
-        val eligible = mode == IslandDisplayMode.EXPANDED &&
-            sec > 0 &&
-            !isPinnedExpanded &&
-            !isReplyInputFocused &&
-            !pausedByLyrics &&
-            !pausedByRingingCall &&
-            !pausedByRingingAlarm
+        val eligible = IslandStateEngine.isAutoCollapseEligible(
+            mode = mode,
+            primary = primary,
+            autoCollapseSec = sec,
+            isPinnedExpanded = isPinnedExpanded,
+            isReplyInputFocused = isReplyInputFocused,
+            isLyricsEnabled = isLyricsEnabled
+        )
 
         if (!eligible) {
             autoCollapseJob?.cancel()
@@ -352,16 +344,14 @@ class IslandStateCoordinator(
         autoCollapseJob = scope.launch {
             delay(sec * 1000L)
             val latest = _uiState.value
-            val stillLyrics = isLyricsEnabled && latest.primaryItem is MediaIslandItem
-            val stillRinging = (latest.primaryItem is CallIslandItem &&
-                !latest.primaryItem.isOngoing &&
-                latest.primaryItem.hasAnswerAction) ||
-                latest.primaryItem is AlarmRingingIslandItem
-            if (latest.displayMode == IslandDisplayMode.EXPANDED &&
-                !isPinnedExpanded &&
-                !isReplyInputFocused &&
-                !stillLyrics &&
-                !stillRinging
+            if (IslandStateEngine.isAutoCollapseEligible(
+                    mode = latest.displayMode,
+                    primary = latest.primaryItem,
+                    autoCollapseSec = currentPrefs.expandedAutoCollapseSec,
+                    isPinnedExpanded = isPinnedExpanded,
+                    isReplyInputFocused = isReplyInputFocused,
+                    isLyricsEnabled = isLyricsEnabled
+                )
             ) {
                 collapse(force = true)
             }
@@ -1479,11 +1469,7 @@ class IslandStateCoordinator(
         if (panelCurrentlyOpen && !forceImmediate) {
             // Do not interrupt user while using an Expanded Panel! Defer fresh alerts until collapse.
             if (item !is UnlockIslandItem) {
-                deferredTransients.removeAll { it.item.id == item.id }
-                deferredTransients.addLast(DeferredTransient(item, durationMs, SystemClock.elapsedRealtime()))
-                while (deferredTransients.size > 5) {
-                    deferredTransients.removeFirst()
-                }
+                deferredTransients.enqueue(item, durationMs, SystemClock.elapsedRealtime())
             }
             return
         }
@@ -1525,16 +1511,7 @@ class IslandStateCoordinator(
             if (isExpanded || isQuickActionsOpen || isReplyInputFocused || isScreenOff || activeTransientItem != null) {
                 return@launch
             }
-            val now = SystemClock.elapsedRealtime()
-            // Discard stale alerts older than 90s; show the freshest queued alert next
-            var candidate: DeferredTransient? = null
-            while (deferredTransients.isNotEmpty()) {
-                val next = deferredTransients.removeFirst()
-                if ((now - next.queuedAtMs) <= 90_000L) {
-                    candidate = next
-                    break
-                }
-            }
+            val candidate = deferredTransients.dequeueNextFresh(SystemClock.elapsedRealtime())
             if (candidate != null) {
                 presentTransientImmediately(candidate.item, candidate.durationMs)
             }
@@ -2719,108 +2696,49 @@ class IslandStateCoordinator(
     }
 
     private fun recomputeState(resetAutoCollapse: Boolean = false) {
-        if (!currentPrefs.masterEnabled || isBankingPaused) {
+        val resolution = IslandStateEngine.resolve(
+            IslandStateEngine.EngineInput(
+                prefs = currentPrefs,
+                isBankingPaused = isBankingPaused,
+                isLandscape = isLandscape,
+                foregroundPackage = foregroundPackage,
+                activeItems = activeItems.values,
+                activeTransientItem = activeTransientItem,
+                snoozedMediaSignature = snoozedMediaSignature,
+                preferredPrimaryId = preferredPrimaryId,
+                minimizedSingleToBubbleId = minimizedSingleToBubbleId,
+                isExpanded = isExpanded,
+                isQuickActionsOpen = isQuickActionsOpen,
+                quickActionsPage = quickActionsPage,
+                isTorchOn = isTorchOn,
+                isCameraInUse = isCameraInUse,
+                isMicInUse = isMicInUse
+            )
+        )
+
+        if (resolution.hiddenEarlyExit) {
             networkSpeedMonitor.configure(active = false)
             configureLazyBatteryRefresh(active = false)
             autoCollapseJob?.cancel()
             autoCollapseJob = null
-            _uiState.value = buildState(IslandDisplayMode.HIDDEN, null, null, false, false)
+            _uiState.value = buildState(
+                IslandDisplayMode.HIDDEN,
+                null,
+                null,
+                resolution.hasAnyMedia,
+                resolution.hasAnyCall
+            )
             return
         }
 
-        val sortedPersistent = activeItems.values
-            .filterNot { item ->
-                item is MediaIslandItem &&
-                    snoozedMediaSignature == "${item.sourcePackage}|${item.title}"
-            }
-            .sortedBy { it.priority.rank }
+        if (resolution.shouldClearMinimizedBubble) minimizedSingleToBubbleId = null
+        if (resolution.shouldClearPreferredPrimary) preferredPrimaryId = null
 
-        val hasAnyMedia = activeItems.values.any { it is MediaIslandItem }
-        val hasAnyCall = activeItems.values.any { it is CallIslandItem }
-        val transient = activeTransientItem
-        val ringingCall = sortedPersistent
-            .filterIsInstance<CallIslandItem>()
-            .firstOrNull { !it.isOngoing && it.hasAnswerAction }
-
-        if (((isLandscape && currentPrefs.hideInLandscape) || isHiddenByForegroundBlacklist()) && ringingCall == null) {
-            networkSpeedMonitor.configure(active = false)
-            configureLazyBatteryRefresh(active = false)
-            autoCollapseJob?.cancel()
-            autoCollapseJob = null
-            _uiState.value = buildState(IslandDisplayMode.HIDDEN, null, null, hasAnyMedia, hasAnyCall)
-            return
-        }
-
-        val primary: IslandItem?
-        val secondary: IslandItem?
-        val mode: IslandDisplayMode
-
-        val hasPrivacyDotActive = currentPrefs.privacyIndicatorsEnabled && (isCameraInUse || isMicInUse)
-
-        when {
-            ringingCall != null -> {
-                primary = ringingCall
-                secondary = null
-                mode = if (isExpanded) IslandDisplayMode.EXPANDED else IslandDisplayMode.TRANSIENT_ALERT
-            }
-            isQuickActionsOpen -> {
-                primary = QuickActionsIslandItem(
-                    isTorchOn = isTorchOn,
-                    pageIndex = quickActionsPage
-                )
-                secondary = null
-                mode = IslandDisplayMode.EXPANDED
-            }
-            transient != null && !isExpanded -> {
-                primary = transient
-                secondary = null
-                mode = IslandDisplayMode.TRANSIENT_ALERT
-            }
-            transient != null && isExpanded -> {
-                primary = transient
-                secondary = null
-                mode = IslandDisplayMode.EXPANDED
-            }
-            sortedPersistent.isNotEmpty() -> {
-                if (sortedPersistent.size == 1 &&
-                    currentPrefs.splitIslandEnabled &&
-                    minimizedSingleToBubbleId == sortedPersistent[0].id &&
-                    !isExpanded
-                ) {
-                    primary = null
-                    secondary = sortedPersistent[0]
-                    mode = IslandDisplayMode.SPLIT_DUAL
-                } else {
-                    if (sortedPersistent.size > 1) {
-                        minimizedSingleToBubbleId = null
-                    }
-                    val ordered = if (preferredPrimaryId != null && sortedPersistent.any { it.id == preferredPrimaryId }) {
-                        val chosen = sortedPersistent.first { it.id == preferredPrimaryId }
-                        listOf(chosen) + sortedPersistent.filter { it.id != chosen.id }
-                    } else {
-                        preferredPrimaryId = null
-                        sortedPersistent
-                    }
-                    primary = ordered[0]
-                    secondary = if (currentPrefs.splitIslandEnabled) ordered.getOrNull(1) else null
-                    mode = when {
-                        isExpanded -> IslandDisplayMode.EXPANDED
-                        secondary != null -> IslandDisplayMode.SPLIT_DUAL
-                        else -> IslandDisplayMode.COMPACT_SINGLE
-                    }
-                }
-            }
-            currentPrefs.alwaysOnPill || hasPrivacyDotActive -> {
-                primary = null
-                secondary = null
-                mode = IslandDisplayMode.ALWAYS_ON_PILL
-            }
-            else -> {
-                primary = null
-                secondary = null
-                mode = IslandDisplayMode.HIDDEN
-            }
-        }
+        val primary = resolution.primary
+        val secondary = resolution.secondary
+        val mode = resolution.mode
+        val hasAnyMedia = resolution.hasAnyMedia
+        val hasAnyCall = resolution.hasAnyCall
 
         // Safety guard: if we are no longer showing Expanded Media, shut off lyrics & queue immediately!
         if (mode != IslandDisplayMode.EXPANDED || primary !is MediaIslandItem) {

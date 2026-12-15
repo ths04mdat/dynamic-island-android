@@ -2,6 +2,13 @@
 
 All notable changes to **Dynamic Island for Android** are documented in this file.
 
+## [4.7.0] — 2026-12-15 (Gate 5 — Modular Core Architecture, Clean i18n Split & Expanded Test Suite)
+### Architecture & Quality
+- **Zero-Bloat Manual DI Container (`AppContainer`)**: Centralized core service & repository ownership in `core/di/AppContainer.kt` while keeping `DynamicIslandApp` cleanly backward-compatible.
+- **Pure JVM-Testable State Machine Core (`IslandStateEngine`)**: Extracted P0–P4 priority arbitration (including P0 Ringing Alarm override over landscape games/blacklists), Split Island dual-item pairing/swap/minimize, bounded TTL `DeferredTransientBuffer`, and Auto-Collapse eligibility out of `IslandStateCoordinator` into a deterministic pure-Kotlin module.
+- **Modular i18n Split**: Split monolithic `AppStrings.kt` (1,804 LOC) into 4 cohesive files (`IslandStrings.kt`, `EnStrings.kt`, `ViStrings.kt`, `DeStrings.kt`) while preserving 0-dependency reactive hot-switching.
+- **Expanded Automated Test Suite (`42` Unit Tests)**: Added `kotlinx-coroutines-test` (`testImplementation` only, 0 bytes added to Release APK) and `Gate5StateEngineTest.kt` covering P0 preemption, Banking Pause, Split Island, Deferred Transient TTL/eviction, Auto-Collapse, Alarm next-trigger scheduling, and EN/VI/DE string completeness.
+
 ## [4.6.5] — 2026-12-15 (Gate 4 — 120Hz Compose Stability, Baseline Profile & ColorOS 16 Resilience)
 ### Performance & Resilience
 - **120Hz Compose Stability Annotations**: Annotated all models in `IslandModels.kt` with `@Immutable` / `@Stable` so Jetpack Compose Strong Skipping eliminates redundant recompositions across `DynamicIslandOverlay`, `MediaOverlay`, and `ExpandedQuickPanel`, plus opt-in `composeCompiler` stability metrics (`-PenableComposeReports=true`).

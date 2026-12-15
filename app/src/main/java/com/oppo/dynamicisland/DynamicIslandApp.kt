@@ -2,26 +2,28 @@ package com.oppo.dynamicisland
 
 import android.app.Application
 import com.oppo.dynamicisland.core.coordinator.IslandStateCoordinator
+import com.oppo.dynamicisland.core.di.AppContainer
 import com.oppo.dynamicisland.core.settings.PreferencesRepository
 import com.oppo.dynamicisland.core.settings.SafeSettingsManager
 
 class DynamicIslandApp : Application() {
 
-    lateinit var preferencesRepository: PreferencesRepository
+    lateinit var container: AppContainer
         private set
 
-    lateinit var safeSettingsManager: SafeSettingsManager
-        private set
+    val preferencesRepository: PreferencesRepository
+        get() = container.preferencesRepository
 
-    lateinit var coordinator: IslandStateCoordinator
-        private set
+    val safeSettingsManager: SafeSettingsManager
+        get() = container.safeSettingsManager
+
+    val coordinator: IslandStateCoordinator
+        get() = container.coordinator
 
     override fun onCreate() {
         super.onCreate()
         instance = this
-        preferencesRepository = PreferencesRepository(this)
-        safeSettingsManager = SafeSettingsManager(this, preferencesRepository)
-        coordinator = IslandStateCoordinator(this, preferencesRepository, safeSettingsManager)
+        container = AppContainer(this)
     }
 
     companion object {

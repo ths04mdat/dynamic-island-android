@@ -46,8 +46,8 @@ android {
         applicationId = "io.personal.dynamicisland"
         minSdk = 31
         targetSdk = 35
-        versionCode = 48
-        versionName = "4.6.5"
+        versionCode = 49
+        versionName = "4.7.0"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -146,4 +146,5 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }
