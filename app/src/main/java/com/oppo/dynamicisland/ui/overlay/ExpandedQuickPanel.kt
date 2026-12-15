@@ -88,6 +88,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
@@ -224,10 +225,20 @@ internal fun ExpandedQuickActionsContent(
         ) {
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(Color.White.copy(alpha = 0.09f))
-                    .border(0.7.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(11.dp))
-                    .padding(2.dp),
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.06f))
+                        )
+                    )
+                    .border(
+                        width = 0.75.dp,
+                        brush = Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.08f))
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    .padding(2.5.dp),
                 horizontalArrangement = Arrangement.spacedBy(1.5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -1479,9 +1490,19 @@ private fun QuickAppsDockPage(
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
-                                .clip(RoundedCornerShape(11.dp))
-                                .background(Color.White.copy(alpha = 0.10f))
-                                .border(0.7.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(11.dp)),
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.07f))
+                                    )
+                                )
+                                .border(
+                                    width = 0.75.dp,
+                                    brush = Brush.verticalGradient(
+                                        listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.10f))
+                                    ),
+                                    shape = RoundedCornerShape(12.dp)
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             if (app.icon != null) {

@@ -175,6 +175,15 @@ internal fun AmbientPanelBackdrop(
                 radius = size.width * 0.78f
             )
         )
+        // Subtle optical Liquid Glass internal sheen near upper horizon (0% extra battery static draw)
+        drawRect(
+            brush = Brush.verticalGradient(
+                0.0f to Color.White.copy(alpha = if (blendTopCutout) 0.0f else 0.07f),
+                0.22f to Color.White.copy(alpha = 0.045f),
+                0.55f to Color.Transparent,
+                1.0f to primaryGlow.copy(alpha = (0.10f * scale).coerceIn(0.02f, 0.18f))
+            )
+        )
         if (blendTopCutout) {
             drawRect(
                 brush = Brush.verticalGradient(
@@ -384,10 +393,24 @@ internal fun FrostedCircleIconButton(
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(if (highlighted) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = fillAlpha))
+            .background(
+                Brush.verticalGradient(
+                    colors = if (highlighted) {
+                        listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.15f))
+                    } else {
+                        listOf(Color.White.copy(alpha = fillAlpha + 0.05f), Color.White.copy(alpha = (fillAlpha - 0.03f).coerceAtLeast(0.04f)))
+                    }
+                )
+            )
             .border(
                 width = 0.85.dp,
-                color = if (highlighted) accent.copy(alpha = 0.58f) else Color.White.copy(alpha = borderAlpha),
+                brush = Brush.verticalGradient(
+                    colors = if (highlighted) {
+                        listOf(accent.copy(alpha = 0.72f), accent.copy(alpha = 0.24f))
+                    } else {
+                        listOf(Color.White.copy(alpha = (borderAlpha + 0.10f).coerceAtMost(0.45f)), Color.White.copy(alpha = 0.10f))
+                    }
+                ),
                 shape = CircleShape
             )
             .clickable(onClick = onClick),
@@ -642,10 +665,23 @@ internal fun SoftMediaUtilityIcon(
         modifier = Modifier
             .size(26.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(bg)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        bg.copy(alpha = (bg.alpha + 0.06f).coerceAtMost(0.40f)),
+                        bg
+                    )
+                )
+            )
             .border(
                 width = 0.75.dp,
-                color = if (active) accent.copy(alpha = 0.56f) else Color.White.copy(alpha = 0.16f),
+                brush = Brush.verticalGradient(
+                    colors = if (active) {
+                        listOf(accent.copy(alpha = 0.68f), accent.copy(alpha = 0.22f))
+                    } else {
+                        listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.08f))
+                    }
+                ),
                 shape = RoundedCornerShape(10.dp)
             )
             .clickable(onClick = onClick),
@@ -708,11 +744,22 @@ internal fun SlimDraggableBar(
             )
             if (clamped > 0.005f) {
                 drawLine(
-                    color = activeColor,
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(activeColor.copy(alpha = 0.76f), activeColor),
+                        startX = thumbR,
+                        endX = thumbX.coerceAtLeast(thumbR + 1f)
+                    ),
                     start = Offset(thumbR, cy),
                     end = Offset(thumbX, cy),
                     strokeWidth = trackH,
                     cap = StrokeCap.Round
+                )
+            }
+            if (enabled) {
+                drawCircle(
+                    color = activeColor.copy(alpha = 0.30f),
+                    radius = thumbR * 1.48f,
+                    center = Offset(thumbX, cy)
                 )
             }
             drawCircle(
@@ -791,13 +838,27 @@ internal fun NotificationPillAction(
 ) {
     Row(
         modifier = modifier
-            .height(34.dp)
-            .clip(RoundedCornerShape(17.dp))
-            .background(if (highlighted) accent.copy(alpha = 0.26f) else Color.White.copy(alpha = 0.11f))
+            .height(35.dp)
+            .clip(RoundedCornerShape(17.5.dp))
+            .background(
+                Brush.verticalGradient(
+                    colors = if (highlighted) {
+                        listOf(accent.copy(alpha = 0.34f), accent.copy(alpha = 0.19f))
+                    } else {
+                        listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.08f))
+                    }
+                )
+            )
             .border(
-                width = 0.8.dp,
-                color = if (highlighted) accent.copy(alpha = 0.52f) else Color.White.copy(alpha = 0.20f),
-                shape = RoundedCornerShape(17.dp)
+                width = 0.85.dp,
+                brush = Brush.verticalGradient(
+                    colors = if (highlighted) {
+                        listOf(accent.copy(alpha = 0.68f), accent.copy(alpha = 0.24f))
+                    } else {
+                        listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.10f))
+                    }
+                ),
+                shape = RoundedCornerShape(17.5.dp)
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 11.dp),
@@ -832,10 +893,24 @@ internal fun FrostedQuickTile(
             modifier = Modifier
                 .size(circleSize)
                 .clip(CircleShape)
-                .background(if (highlighted) highlightAccent.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.10f))
+                .background(
+                    Brush.verticalGradient(
+                        colors = if (highlighted) {
+                            listOf(highlightAccent.copy(alpha = 0.34f), highlightAccent.copy(alpha = 0.18f))
+                        } else {
+                            listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.07f))
+                        }
+                    )
+                )
                 .border(
                     width = 0.9.dp,
-                    color = if (highlighted) highlightAccent.copy(alpha = 0.68f) else Color.White.copy(alpha = 0.24f),
+                    brush = Brush.verticalGradient(
+                        colors = if (highlighted) {
+                            listOf(highlightAccent.copy(alpha = 0.78f), highlightAccent.copy(alpha = 0.28f))
+                        } else {
+                            listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.10f))
+                        }
+                    ),
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center

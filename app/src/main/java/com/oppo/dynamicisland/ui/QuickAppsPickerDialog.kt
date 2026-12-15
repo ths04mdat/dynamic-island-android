@@ -7,6 +7,8 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,13 +24,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -50,12 +48,16 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
-import com.oppo.dynamicisland.ui.theme.OppoEmerald
+import com.oppo.dynamicisland.ui.theme.LiquidGlassDialogSurface
+import com.oppo.dynamicisland.ui.theme.LiquidGlassIconBadge
+import com.oppo.dynamicisland.ui.theme.LiquidGlassSearchField
+import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoOnPrimary
-import com.oppo.dynamicisland.ui.theme.OppoSurface
 import com.oppo.dynamicisland.ui.theme.OppoSurfaceVariant
 import com.oppo.dynamicisland.ui.theme.OppoTextPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextSecondary
+import com.oppo.dynamicisland.ui.theme.ZoneTime
+import com.oppo.dynamicisland.ui.theme.liquidGlassTileFill
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -73,6 +75,7 @@ fun QuickAppsPickerDialog(
 ) {
     val s = LocalIslandStrings.current
     val context = LocalContext.current
+    val palette = LocalIslandZoneColors.current
     var query by remember { mutableStateOf("") }
     var apps by remember { mutableStateOf<List<QuickAppOption>>(emptyList()) }
 
@@ -115,12 +118,11 @@ fun QuickAppsPickerDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        LiquidGlassDialogSurface(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
                 .height(580.dp),
-            shape = RoundedCornerShape(22.dp),
-            color = OppoSurface
+            zoneAccent = ZoneTime
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -128,33 +130,43 @@ fun QuickAppsPickerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = s.quickAppsDialogTitle(selectedPackages.size),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = OppoTextPrimary
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        LiquidGlassIconBadge(
+                            icon = Icons.Rounded.Apps,
+                            tint = ZoneTime,
+                            size = 36.dp,
+                            iconSize = 19.dp
                         )
-                        Text(
-                            text = s.quickAppsDialogDesc,
-                            fontSize = 11.sp,
-                            color = OppoTextSecondary
-                        )
+                        Column {
+                            Text(
+                                text = s.quickAppsDialogTitle(selectedPackages.size),
+                                fontSize = 15.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = OppoTextPrimary
+                            )
+                            Text(
+                                text = s.quickAppsDialogDesc,
+                                fontSize = 11.sp,
+                                color = OppoTextSecondary
+                            )
+                        }
                     }
                     TextButton(onClick = onDismiss) {
-                        Text(s.done, color = OppoEmerald, fontWeight = FontWeight.Bold)
+                        Text(s.done, color = ZoneTime, fontWeight = FontWeight.Bold)
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                OutlinedTextField(
+                LiquidGlassSearchField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text(s.quickAppsSearchHint, fontSize = 12.sp) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    placeholder = s.quickAppsSearchHint,
+                    accent = ZoneTime,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -167,14 +179,17 @@ fun QuickAppsPickerDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(enabled = canSelectMore) { onTogglePackage(app.packageName) }
                                 .padding(vertical = 6.dp, horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(RoundedCornerShape(9.dp))
-                                    .background(OppoSurfaceVariant),
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(liquidGlassTileFill(palette, ZoneTime, selected = isSelected))
+                                    .border(0.75.dp, if (isSelected) ZoneTime.copy(alpha = 0.45f) else OppoSurfaceVariant.copy(alpha = 0.6f), RoundedCornerShape(10.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (app.icon != null) {
@@ -184,7 +199,7 @@ fun QuickAppsPickerDialog(
                                         modifier = Modifier.size(30.dp)
                                     )
                                 } else {
-                                    Icon(Icons.Rounded.Apps, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Apps, contentDescription = null, tint = ZoneTime, modifier = Modifier.size(18.dp))
                                 }
                             }
                             Spacer(modifier = Modifier.width(10.dp))
@@ -193,7 +208,7 @@ fun QuickAppsPickerDialog(
                                     text = app.label,
                                     color = if (canSelectMore) OppoTextPrimary else OppoTextSecondary,
                                     fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -209,10 +224,10 @@ fun QuickAppsPickerDialog(
                                 checked = isSelected,
                                 enabled = canSelectMore,
                                 onCheckedChange = { onTogglePackage(app.packageName) },
-                                colors = CheckboxDefaults.colors(checkedColor = OppoEmerald, checkmarkColor = OppoOnPrimary)
+                                colors = CheckboxDefaults.colors(checkedColor = ZoneTime, checkmarkColor = OppoOnPrimary)
                             )
                         }
-                        HorizontalDivider(color = OppoSurfaceVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(color = OppoSurfaceVariant.copy(alpha = 0.40f))
                     }
                 }
             }

@@ -1,6 +1,9 @@
 package com.oppo.dynamicisland.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
@@ -24,7 +28,6 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CameraFront
 import androidx.compose.material.icons.rounded.Contactless
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Layers
@@ -36,11 +39,9 @@ import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,9 +52,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,9 +71,10 @@ import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.model.IslandCalibration
 import com.oppo.dynamicisland.core.model.IslandPreferences
 import com.oppo.dynamicisland.core.model.ScreenCalibrationProfile
-import com.oppo.dynamicisland.ui.theme.OppoEmerald
-import com.oppo.dynamicisland.ui.theme.OppoSurface
-import com.oppo.dynamicisland.ui.theme.OppoSurfaceVariant
+import com.oppo.dynamicisland.ui.theme.LiquidGlassActionButton
+import com.oppo.dynamicisland.ui.theme.LiquidGlassCard
+import com.oppo.dynamicisland.ui.theme.LiquidGlassIconBadge
+import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoTextPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextSecondary
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
@@ -75,15 +84,17 @@ import com.oppo.dynamicisland.ui.theme.ZoneDanger
 import com.oppo.dynamicisland.ui.theme.ZoneEnergy
 import com.oppo.dynamicisland.ui.theme.ZoneStyle
 import com.oppo.dynamicisland.ui.theme.ZoneSystem
+import com.oppo.dynamicisland.ui.theme.liquidGlassTileFill
+import kotlin.math.exp
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
- * Reorganized Style & Motion tab (v3.3.0):
+ * Liquid Glass Geometry & 120Hz Fluid Motion Studio:
  * - Top Segmented Bar: [Home Screen] | [Lock Screen] | [Motion]
- * - Both Home & Lock independently configure all 6 Island categories:
- *   1. Idle Pill  2. Media & Live  3. Notif Alerts  4. System Events (Charge/Wallet/Unlock/BT/Ringer)
- *   5. Expanded Panel  6. Split Bubble
- * - Each category places its own live Test button right in the card heading!
+ * - Both Home & Lock independently calibrate all 6 Island categories with Semantic Zone coding:
+ *   1. Idle Pill (Z1)  2. Media & Live (Z2)  3. Notif Alerts (Z5)
+ *   4. System Events (Z6)  5. Expanded Panel (Z7)  6. Split Bubble (Z7)
  */
 @Composable
 fun AppearanceTab(
@@ -117,14 +128,15 @@ fun AppearanceTab(
     }
 
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = FloatingDockBottomClearance),
+        verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         // Top Segmented Selector: Home Screen | Lock Screen | Motion
         item {
             SegmentedPillBar(
                 options = listOf(s.homeScreen, s.lockScreen, s.subTabMotion),
                 selectedIndex = subTab,
+                activeColor = ZoneStyle,
                 onSelect = { subTab = it }
             )
         }
@@ -140,48 +152,78 @@ fun AppearanceTab(
                 }
             }
 
-            // Cutout status + Lock Screen helper banner
+            // Cutout Hardware Blueprint + Lock Screen Helper Glass Card
             item {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = OppoSurface),
-                    shape = RoundedCornerShape(16.dp)
+                LiquidGlassCard(
+                    zoneAccent = if (isLock) ZoneStyle else ZoneSystem,
+                    cornerRadius = 20.dp,
+                    elevated = true,
+                    contentPadding = PaddingValues(14.dp)
                 ) {
-                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) {
-                        Text(
-                            text = if (cal.cutoutDetected) {
-                                s.cutoutDetectedLabel(cal.cutoutWidthPx, cal.cutoutHeightPx)
-                            } else {
-                                s.cutoutDefaultLabel
-                            },
-                            fontSize = 11.5.sp,
-                            color = OppoEmerald,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        if (isLock) {
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = s.lockscreenCalDesc,
-                                fontSize = 11.sp,
-                                color = OppoTextSecondary,
-                                lineHeight = 14.5.sp
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        // Hardware Punch-Hole Cutout Indicator Emblem
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFF000000))
+                                .border(0.9.dp, ZoneSystem.copy(alpha = 0.55f), RoundedCornerShape(12.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(14.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Brush.radialGradient(
+                                            listOf(Color(0xFF3A4E7A), Color(0xFF070A12))
+                                        )
+                                    )
+                                    .border(0.8.dp, Color.White.copy(alpha = 0.24f), CircleShape)
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            OutlinedButton(
-                                onClick = { onUpdateCalibration { it.copy(lock = it.home) } },
-                                modifier = Modifier.fillMaxWidth().height(36.dp),
-                                shape = RoundedCornerShape(11.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp)
-                            ) {
-                                Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(s.copyAllFromHome, color = OppoEmerald, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = if (cal.cutoutDetected) {
+                                    s.cutoutDetectedLabel(cal.cutoutWidthPx, cal.cutoutHeightPx)
+                                } else {
+                                    s.cutoutDefaultLabel
+                                },
+                                fontSize = 12.sp,
+                                color = ZoneSystem,
+                                fontWeight = FontWeight.Bold,
+                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                            )
+                            if (isLock) {
+                                Text(
+                                    text = s.lockscreenCalDesc,
+                                    fontSize = 11.sp,
+                                    color = OppoTextSecondary,
+                                    lineHeight = 14.5.sp
+                                )
                             }
+                        }
+                    }
+
+                    if (isLock) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        LiquidGlassActionButton(
+                            label = s.copyAllFromHome,
+                            icon = Icons.Rounded.ContentCopy,
+                            accent = ZoneStyle,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            onUpdateCalibration { it.copy(lock = it.home) }
                         }
                     }
                 }
             }
 
-            // 1. IDLE PILL (Cutout)
+            // 1. IDLE PILL (Zone 1 System)
             item {
                 IslandStyleAccordionCard(
                     icon = Icons.Rounded.CameraFront,
@@ -195,29 +237,30 @@ fun AppearanceTab(
                 ) {
                     SettingSwitchRow(
                         icon = Icons.Rounded.Visibility,
+                        iconTint = ZoneSystem,
                         title = s.showPillWhileCalibrating,
                         checked = prefs.alwaysOnPill,
                         onCheckedChange = onToggleAlwaysOn
                     )
-                    CompactSliderRow(s.offsetX, "${profile.idleOffsetXDp.roundToInt()} dp", profile.idleOffsetXDp.coerceIn(offsetXRange), offsetXRange) { v ->
+                    CompactSliderRow(s.offsetX, "${profile.idleOffsetXDp.roundToInt()} dp", profile.idleOffsetXDp.coerceIn(offsetXRange), offsetXRange, ZoneSystem) { v ->
                         updateProfile { it.copy(idleOffsetXDp = v) }
                     }
-                    CompactSliderRow(s.offsetY, "${profile.idleOffsetYDp.roundToInt()} dp", profile.idleOffsetYDp, 0f..56f) { v ->
+                    CompactSliderRow(s.offsetY, "${profile.idleOffsetYDp.roundToInt()} dp", profile.idleOffsetYDp, 0f..56f, ZoneSystem) { v ->
                         updateProfile { it.copy(idleOffsetYDp = v) }
                     }
-                    CompactSliderRow(s.baseWidth, "${profile.idleWidthDp.roundToInt()} dp", profile.idleWidthDp, 40f..240f) { v ->
+                    CompactSliderRow(s.baseWidth, "${profile.idleWidthDp.roundToInt()} dp", profile.idleWidthDp, 40f..240f, ZoneSystem) { v ->
                         updateProfile { it.copy(idleWidthDp = v) }
                     }
-                    CompactSliderRow(s.baseHeight, "${profile.idleHeightDp.roundToInt()} dp", profile.idleHeightDp, 20f..56f) { v ->
+                    CompactSliderRow(s.baseHeight, "${profile.idleHeightDp.roundToInt()} dp", profile.idleHeightDp, 20f..56f, ZoneSystem) { v ->
                         updateProfile { it.copy(idleHeightDp = v) }
                     }
-                    CompactSliderRow(s.baseCornerRadius, "${profile.idleCornerRadiusDp.roundToInt()} dp", profile.idleCornerRadiusDp, 8f..32f) { v ->
+                    CompactSliderRow(s.baseCornerRadius, "${profile.idleCornerRadiusDp.roundToInt()} dp", profile.idleCornerRadiusDp, 8f..32f, ZoneSystem) { v ->
                         updateProfile { it.copy(idleCornerRadiusDp = v) }
                     }
                 }
             }
 
-            // 2. MEDIA & LIVE ACTIVITIES (Compact)
+            // 2. MEDIA & LIVE ACTIVITIES (Zone 2 Audio)
             item {
                 IslandStyleAccordionCard(
                     icon = Icons.Rounded.MusicNote,
@@ -229,25 +272,25 @@ fun AppearanceTab(
                     testLabel = s.btnTestMedia,
                     onTestClick = onTestMedia
                 ) {
-                    CompactSliderRow(s.offsetX, "${profile.compactOffsetXDp.roundToInt()} dp", profile.compactOffsetXDp.coerceIn(offsetXRange), offsetXRange) { v ->
+                    CompactSliderRow(s.offsetX, "${profile.compactOffsetXDp.roundToInt()} dp", profile.compactOffsetXDp.coerceIn(offsetXRange), offsetXRange, ZoneAudio) { v ->
                         updateProfile { it.copy(compactOffsetXDp = v) }
                     }
-                    CompactSliderRow(s.offsetY, "${profile.compactOffsetYDp.roundToInt()} dp", profile.compactOffsetYDp, 0f..56f) { v ->
+                    CompactSliderRow(s.offsetY, "${profile.compactOffsetYDp.roundToInt()} dp", profile.compactOffsetYDp, 0f..56f, ZoneAudio) { v ->
                         updateProfile { it.copy(compactOffsetYDp = v) }
                     }
-                    CompactSliderRow(s.compactWidth, "${profile.compactWidthDp.roundToInt()} dp", profile.compactWidthDp, 84f..356f) { v ->
+                    CompactSliderRow(s.compactWidth, "${profile.compactWidthDp.roundToInt()} dp", profile.compactWidthDp, 84f..356f, ZoneAudio) { v ->
                         updateProfile { it.copy(compactWidthDp = v) }
                     }
-                    CompactSliderRow(s.compactHeight, "${profile.compactHeightDp.roundToInt()} dp", profile.compactHeightDp, 24f..64f) { v ->
+                    CompactSliderRow(s.compactHeight, "${profile.compactHeightDp.roundToInt()} dp", profile.compactHeightDp, 24f..64f, ZoneAudio) { v ->
                         updateProfile { it.copy(compactHeightDp = v) }
                     }
-                    SyncPositionWithIdleButton(s.copyFromIdle) {
+                    SyncPositionWithIdleButton(s.copyFromIdle, ZoneAudio) {
                         updateProfile { it.copy(compactOffsetXDp = it.idleOffsetXDp, compactOffsetYDp = it.idleOffsetYDp) }
                     }
                 }
             }
 
-            // 3. NOTIFICATION ALERTS
+            // 3. NOTIFICATION ALERTS (Zone 5 Comms)
             item {
                 IslandStyleAccordionCard(
                     icon = Icons.Rounded.MarkChatUnread,
@@ -259,25 +302,25 @@ fun AppearanceTab(
                     testLabel = s.btnTestNotif,
                     onTestClick = onTestNotif
                 ) {
-                    CompactSliderRow(s.offsetX, "${profile.notifOffsetXDp.roundToInt()} dp", profile.notifOffsetXDp.coerceIn(offsetXRange), offsetXRange) { v ->
+                    CompactSliderRow(s.offsetX, "${profile.notifOffsetXDp.roundToInt()} dp", profile.notifOffsetXDp.coerceIn(offsetXRange), offsetXRange, ZoneComms) { v ->
                         updateProfile { it.copy(notifOffsetXDp = v) }
                     }
-                    CompactSliderRow(s.offsetY, "${profile.notifOffsetYDp.roundToInt()} dp", profile.notifOffsetYDp, 0f..56f) { v ->
+                    CompactSliderRow(s.offsetY, "${profile.notifOffsetYDp.roundToInt()} dp", profile.notifOffsetYDp, 0f..56f, ZoneComms) { v ->
                         updateProfile { it.copy(notifOffsetYDp = v) }
                     }
-                    CompactSliderRow(s.transientWidth, "${profile.notifWidthDp.roundToInt()} dp", profile.notifWidthDp, 100f..356f) { v ->
+                    CompactSliderRow(s.transientWidth, "${profile.notifWidthDp.roundToInt()} dp", profile.notifWidthDp, 100f..356f, ZoneComms) { v ->
                         updateProfile { it.copy(notifWidthDp = v) }
                     }
-                    CompactSliderRow(s.transientHeight, "${profile.notifHeightDp.roundToInt()} dp", profile.notifHeightDp, 26f..96f) { v ->
+                    CompactSliderRow(s.transientHeight, "${profile.notifHeightDp.roundToInt()} dp", profile.notifHeightDp, 26f..96f, ZoneComms) { v ->
                         updateProfile { it.copy(notifHeightDp = v) }
                     }
-                    SyncPositionWithIdleButton(s.copyFromIdle) {
+                    SyncPositionWithIdleButton(s.copyFromIdle, ZoneComms) {
                         updateProfile { it.copy(notifOffsetXDp = it.idleOffsetXDp, notifOffsetYDp = it.idleOffsetYDp) }
                     }
                 }
             }
 
-            // 4. SYSTEM STATUS / CONFIG ISLANDS (Charge • Wallet Pay • Unlock • Earbuds • Ringer)
+            // 4. SYSTEM STATUS / CONFIG ISLANDS (Zone 6 Energy)
             item {
                 IslandStyleAccordionCard(
                     icon = Icons.Rounded.Bolt,
@@ -296,7 +339,6 @@ fun AppearanceTab(
                         lineHeight = 14.5.sp
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    // Quick Test Pills for every System Config island right inside the section!
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -307,25 +349,25 @@ fun AppearanceTab(
                         MiniTestChip(Modifier.weight(1f), Icons.Rounded.NotificationsOff, s.demoSilent, ZoneDanger, onTestSilent)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
-                    CompactSliderRow(s.offsetX, "${profile.systemOffsetXDp.roundToInt()} dp", profile.systemOffsetXDp.coerceIn(offsetXRange), offsetXRange) { v ->
+                    CompactSliderRow(s.offsetX, "${profile.systemOffsetXDp.roundToInt()} dp", profile.systemOffsetXDp.coerceIn(offsetXRange), offsetXRange, ZoneEnergy) { v ->
                         updateProfile { it.copy(systemOffsetXDp = v) }
                     }
-                    CompactSliderRow(s.offsetY, "${profile.systemOffsetYDp.roundToInt()} dp", profile.systemOffsetYDp, 0f..56f) { v ->
+                    CompactSliderRow(s.offsetY, "${profile.systemOffsetYDp.roundToInt()} dp", profile.systemOffsetYDp, 0f..56f, ZoneEnergy) { v ->
                         updateProfile { it.copy(systemOffsetYDp = v) }
                     }
-                    CompactSliderRow(s.systemConfigWidth, "${profile.systemWidthDp.roundToInt()} dp", profile.systemWidthDp, 104f..340f) { v ->
+                    CompactSliderRow(s.systemConfigWidth, "${profile.systemWidthDp.roundToInt()} dp", profile.systemWidthDp, 104f..340f, ZoneEnergy) { v ->
                         updateProfile { it.copy(systemWidthDp = v) }
                     }
-                    CompactSliderRow(s.systemConfigHeight, "${profile.systemHeightDp.roundToInt()} dp", profile.systemHeightDp, 26f..68f) { v ->
+                    CompactSliderRow(s.systemConfigHeight, "${profile.systemHeightDp.roundToInt()} dp", profile.systemHeightDp, 26f..68f, ZoneEnergy) { v ->
                         updateProfile { it.copy(systemHeightDp = v) }
                     }
-                    SyncPositionWithIdleButton(s.copyFromIdle) {
+                    SyncPositionWithIdleButton(s.copyFromIdle, ZoneEnergy) {
                         updateProfile { it.copy(systemOffsetXDp = it.idleOffsetXDp, systemOffsetYDp = it.idleOffsetYDp) }
                     }
                 }
             }
 
-            // 5. EXPANDED PANEL
+            // 5. EXPANDED PANEL (Zone 7 Style)
             item {
                 IslandStyleAccordionCard(
                     icon = Icons.Rounded.OpenInFull,
@@ -337,28 +379,28 @@ fun AppearanceTab(
                     testLabel = if (isExpanded) s.btnCollapse else s.btnTestExpand,
                     onTestClick = onToggleSizingPreview
                 ) {
-                    CompactSliderRow(s.offsetX, "${profile.expandedOffsetXDp.roundToInt()} dp", profile.expandedOffsetXDp.coerceIn(offsetXRange), offsetXRange) { v ->
+                    CompactSliderRow(s.offsetX, "${profile.expandedOffsetXDp.roundToInt()} dp", profile.expandedOffsetXDp.coerceIn(offsetXRange), offsetXRange, ZoneStyle) { v ->
                         updateProfile { it.copy(expandedOffsetXDp = v) }
                     }
-                    CompactSliderRow(s.offsetY, "${profile.expandedOffsetYDp.roundToInt()} dp", profile.expandedOffsetYDp, 0f..72f) { v ->
+                    CompactSliderRow(s.offsetY, "${profile.expandedOffsetYDp.roundToInt()} dp", profile.expandedOffsetYDp, 0f..72f, ZoneStyle) { v ->
                         updateProfile { it.copy(expandedOffsetYDp = v) }
                     }
-                    CompactSliderRow(s.expandedWidth, "${profile.expandedWidthDp.roundToInt()} dp", profile.expandedWidthDp, 140f..356f) { v ->
+                    CompactSliderRow(s.expandedWidth, "${profile.expandedWidthDp.roundToInt()} dp", profile.expandedWidthDp, 140f..356f, ZoneStyle) { v ->
                         updateProfile { it.copy(expandedWidthDp = v) }
                     }
-                    CompactSliderRow(s.expandedHeight, "${profile.expandedHeightDp.roundToInt()} dp", profile.expandedHeightDp, 76f..320f) { v ->
+                    CompactSliderRow(s.expandedHeight, "${profile.expandedHeightDp.roundToInt()} dp", profile.expandedHeightDp, 76f..320f, ZoneStyle) { v ->
                         updateProfile { it.copy(expandedHeightDp = v) }
                     }
-                    CompactSliderRow(s.expandedCornerRadius, "${profile.expandedCornerRadiusDp.roundToInt()} dp", profile.expandedCornerRadiusDp, 8f..48f) { v ->
+                    CompactSliderRow(s.expandedCornerRadius, "${profile.expandedCornerRadiusDp.roundToInt()} dp", profile.expandedCornerRadiusDp, 8f..48f, ZoneStyle) { v ->
                         updateProfile { it.copy(expandedCornerRadiusDp = v) }
                     }
-                    SyncPositionWithIdleButton(s.copyFromIdle) {
+                    SyncPositionWithIdleButton(s.copyFromIdle, ZoneStyle) {
                         updateProfile { it.copy(expandedOffsetXDp = it.idleOffsetXDp, expandedOffsetYDp = it.idleOffsetYDp) }
                     }
                 }
             }
 
-            // 6. SPLIT BUBBLE
+            // 6. SPLIT BUBBLE (Zone 7 Style)
             item {
                 IslandStyleAccordionCard(
                     icon = Icons.Rounded.Layers,
@@ -370,20 +412,21 @@ fun AppearanceTab(
                     testLabel = s.btnTestSplit,
                     onTestClick = onTestSplit
                 ) {
-                    Text(s.splitBubblePosition, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = OppoTextPrimary)
+                    Text(s.splitBubblePosition, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
                     Spacer(modifier = Modifier.height(6.dp))
                     SegmentedPillBar(
                         options = listOf(s.bubbleLeft, s.bubbleRight),
                         selectedIndex = if (profile.splitBubbleOnLeft) 0 else 1,
+                        activeColor = ZoneStyle,
                         onSelect = { idx ->
                             updateProfile { it.copy(splitBubbleOnLeft = idx == 0) }
                         }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    CompactSliderRow(s.bubbleSize, "${profile.splitBubbleSizeDp.roundToInt()} dp", profile.splitBubbleSizeDp, 22f..56f) { v ->
+                    CompactSliderRow(s.bubbleSize, "${profile.splitBubbleSizeDp.roundToInt()} dp", profile.splitBubbleSizeDp, 22f..56f, ZoneStyle) { v ->
                         updateProfile { it.copy(splitBubbleSizeDp = v) }
                     }
-                    CompactSliderRow(s.bubbleGap, "${profile.splitBubbleGapDp.roundToInt()} dp", profile.splitBubbleGapDp, 0f..28f) { v ->
+                    CompactSliderRow(s.bubbleGap, "${profile.splitBubbleGapDp.roundToInt()} dp", profile.splitBubbleGapDp, 0f..28f, ZoneStyle) { v ->
                         updateProfile { it.copy(splitBubbleGapDp = v) }
                     }
                 }
@@ -409,6 +452,7 @@ fun AppearanceTab(
                             modifier = Modifier.weight(1f),
                             title = s.presetFluidSilk,
                             subtitle = "0.96 • 460",
+                            curveMode = 0,
                             selected = cal.springDamping >= 0.94f && cal.springStiffness <= 520f
                         ) {
                             onUpdateCalibration { it.copy(springDamping = 0.96f, springStiffness = 460f) }
@@ -417,6 +461,7 @@ fun AppearanceTab(
                             modifier = Modifier.weight(1f),
                             title = s.presetSnappy,
                             subtitle = "0.98 • 660",
+                            curveMode = 1,
                             selected = cal.springDamping >= 0.95f && cal.springStiffness > 560f
                         ) {
                             onUpdateCalibration { it.copy(springDamping = 0.98f, springStiffness = 660f) }
@@ -425,6 +470,7 @@ fun AppearanceTab(
                             modifier = Modifier.weight(1f),
                             title = s.presetGentleElastic,
                             subtitle = "0.86 • 440",
+                            curveMode = 2,
                             selected = cal.springDamping < 0.92f
                         ) {
                             onUpdateCalibration { it.copy(springDamping = 0.86f, springStiffness = 440f) }
@@ -435,19 +481,21 @@ fun AppearanceTab(
                         label = s.springDampingLabel,
                         valueText = "%.2f".format(cal.springDamping),
                         value = cal.springDamping,
-                        range = 0.72f..1.00f
+                        range = 0.72f..1.00f,
+                        accent = ZoneStyle
                     ) { v -> onUpdateCalibration { it.copy(springDamping = v) } }
 
                     CompactSliderRow(
                         label = s.springStiffnessLabel,
                         valueText = "${cal.springStiffness.roundToInt()}",
                         value = cal.springStiffness,
-                        range = 280f..900f
+                        range = 280f..900f,
+                        accent = ZoneStyle
                     ) { v -> onUpdateCalibration { it.copy(springStiffness = v) } }
                 }
             }
 
-            // Music Studio Visuals: Ambient Glow Intensity + Marquee Speed + 2-Line Lyrics
+            // Music Studio Visuals (Zone 2 Audio)
             item {
                 IslandStyleAccordionCard(
                     icon = Icons.Rounded.MusicNote,
@@ -464,6 +512,7 @@ fun AppearanceTab(
                         valueText = "${(prefs.ambientGlowIntensity * 100f).roundToInt()}%",
                         value = prefs.ambientGlowIntensity,
                         range = 0.25f..1.50f,
+                        accent = ZoneAudio,
                         onChange = onSetAmbientGlowIntensity
                     )
                     CompactSliderRow(
@@ -471,6 +520,7 @@ fun AppearanceTab(
                         valueText = "${prefs.marqueeSpeedDp.roundToInt()} dp/s",
                         value = prefs.marqueeSpeedDp,
                         range = 18f..60f,
+                        accent = ZoneAudio,
                         onChange = onSetMarqueeSpeed
                     )
                     SettingSwitchRow(
@@ -487,23 +537,20 @@ fun AppearanceTab(
 
         // Global Reset Button
         item {
-            OutlinedButton(
-                onClick = {
-                    onUpdateCalibration { current ->
-                        IslandCalibration(
-                            cutoutDetected = current.cutoutDetected,
-                            cutoutWidthPx = current.cutoutWidthPx,
-                            cutoutHeightPx = current.cutoutHeightPx,
-                            cutoutTopPx = current.cutoutTopPx
-                        )
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp)
+            LiquidGlassActionButton(
+                label = s.resetAllCalibration,
+                icon = Icons.Rounded.Restore,
+                accent = ZoneSystem,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Rounded.Restore, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(s.resetAllCalibration, color = OppoTextPrimary, fontSize = 12.sp)
+                onUpdateCalibration { current ->
+                    IslandCalibration(
+                        cutoutDetected = current.cutoutDetected,
+                        cutoutWidthPx = current.cutoutWidthPx,
+                        cutoutHeightPx = current.cutoutHeightPx,
+                        cutoutTopPx = current.cutoutTopPx
+                    )
+                }
             }
         }
     }
@@ -521,100 +568,106 @@ private fun IslandStyleAccordionCard(
     onTestClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = OppoSurface),
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth()
+    val palette = LocalIslandZoneColors.current
+    val chevronRot by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(220),
+        label = "accordionChevron"
+    )
+
+    LiquidGlassCard(
+        zoneAccent = iconTint,
+        cornerRadius = 22.dp,
+        focused = expanded,
+        contentPadding = PaddingValues(0.dp)
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            // Card Heading: Icon + Title/Summary + Dedicated Island Test Button + Expand Chevron
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onToggleExpand)
+                .padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            LiquidGlassIconBadge(
+                icon = icon,
+                tint = iconTint,
+                size = 34.dp,
+                iconSize = 18.dp,
+                cornerRadius = 11.dp
+            )
+            Spacer(modifier = Modifier.width(11.dp))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = title,
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = OppoTextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = summary,
+                    fontSize = 10.5.sp,
+                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    color = OppoTextSecondary,
+                    maxLines = 1
+                )
+            }
+            Spacer(modifier = Modifier.width(6.dp))
+            // Zone-coded Inline Live Test Pill
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onToggleExpand)
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(iconTint.copy(alpha = if (palette.isDark) 0.18f else 0.13f))
+                    .border(0.8.dp, iconTint.copy(alpha = if (palette.isDark) 0.45f else 0.34f), RoundedCornerShape(11.dp))
+                    .clickable(role = Role.Button, onClick = onTestClick)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(iconTint.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(17.dp))
-                }
-                Spacer(modifier = Modifier.width(10.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = OppoTextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = summary,
-                        fontSize = 10.5.sp,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
-                        color = OppoTextSecondary,
-                        maxLines = 1
-                    )
-                }
-                Spacer(modifier = Modifier.width(6.dp))
-                // Inline Test Pill right inside each Island section's heading!
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(OppoEmerald.copy(alpha = 0.16f))
-                        .border(0.75.dp, OppoEmerald.copy(alpha = 0.36f), RoundedCornerShape(10.dp))
-                        .clickable(onClick = onTestClick)
-                        .padding(horizontal = 9.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(13.dp))
-                    Spacer(modifier = Modifier.width(2.dp))
-                    Text(
-                        text = testLabel,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = OppoEmerald,
-                        maxLines = 1
-                    )
-                }
-                Spacer(modifier = Modifier.width(4.dp))
-                Icon(
-                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                    contentDescription = null,
-                    tint = OppoTextSecondary,
-                    modifier = Modifier.size(19.dp)
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = iconTint, modifier = Modifier.size(13.5.dp))
+                Spacer(modifier = Modifier.width(2.dp))
+                Text(
+                    text = testLabel,
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = iconTint,
+                    maxLines = 1
                 )
             }
+            Spacer(modifier = Modifier.width(6.dp))
+            Icon(
+                imageVector = Icons.Rounded.ExpandMore,
+                contentDescription = null,
+                tint = if (expanded) iconTint else OppoTextSecondary,
+                modifier = Modifier.size(20.dp).rotate(chevronRot)
+            )
+        }
 
-            AnimatedVisibility(visible = expanded) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
-                    content = content
-                )
-            }
+        AnimatedVisibility(visible = expanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+                content = content
+            )
         }
     }
 }
 
 @Composable
-private fun SyncPositionWithIdleButton(label: String, onClick: () -> Unit) {
+private fun SyncPositionWithIdleButton(
+    label: String,
+    accent: Color,
+    onClick: () -> Unit
+) {
     Spacer(modifier = Modifier.height(6.dp))
-    OutlinedButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(34.dp),
-        shape = RoundedCornerShape(11.dp),
-        contentPadding = PaddingValues(horizontal = 10.dp)
-    ) {
-        Text(label, color = OppoEmerald, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-    }
+    LiquidGlassActionButton(
+        label = label,
+        icon = Icons.Rounded.Sync,
+        accent = accent,
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick
+    )
 }
 
 @Composable
@@ -625,43 +678,111 @@ private fun MiniTestChip(
     tint: Color,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val shape = RoundedCornerShape(12.dp)
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(11.dp))
-            .background(OppoSurfaceVariant)
-            .clickable(onClick = onClick)
-            .padding(vertical = 7.dp, horizontal = 4.dp),
+            .clip(shape)
+            .background(liquidGlassTileFill(palette, tint, selected = false))
+            .border(0.75.dp, tint.copy(alpha = if (palette.isDark) 0.32f else 0.24f), shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
         Spacer(modifier = Modifier.height(3.dp))
-        Text(label, fontSize = 9.5.sp, color = OppoTextPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = label,
+            fontSize = 9.5.sp,
+            color = OppoTextPrimary,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
+/**
+ * Spring Physics Preset Card with miniature Canvas step-response curve visualizing:
+ * 0 = Fluid Silk (critically damped glide), 1 = Snappy (steep high-stiffness lock), 2 = Gentle Elastic (soft wave).
+ */
 @Composable
 private fun SpringPresetCard(
     modifier: Modifier = Modifier,
     title: String,
     subtitle: String,
+    curveMode: Int,
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val shape = RoundedCornerShape(15.dp)
+    val accent = ZoneStyle
+    val curveColor = if (selected) accent else OppoTextSecondary
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(13.dp))
-            .background(if (selected) OppoEmerald.copy(alpha = 0.16f) else OppoSurfaceVariant)
+            .clip(shape)
+            .background(liquidGlassTileFill(palette, accent, selected = selected))
             .border(
-                width = if (selected) 1.dp else 0.dp,
-                color = if (selected) OppoEmerald.copy(alpha = 0.55f) else Color.Transparent,
-                shape = RoundedCornerShape(13.dp)
+                width = if (selected) 1.2.dp else 0.75.dp,
+                color = if (selected) accent.copy(alpha = 0.72f) else accent.copy(alpha = 0.22f),
+                shape = shape
             )
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = 10.dp, horizontal = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Text(title, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = OppoTextPrimary, maxLines = 1)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(subtitle, fontSize = 9.5.sp, style = TextStyle(fontFeatureSettings = TABULAR_NUMS), color = OppoEmerald)
+        // Mini Canvas Spring Curve Preview
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(22.dp)
+                .padding(horizontal = 4.dp)
+        ) {
+            val w = size.width
+            val h = size.height
+            val targetY = h * 0.26f
+            // Baseline dashed-feel reference
+            drawLine(
+                color = accent.copy(alpha = 0.22f),
+                start = Offset(0f, targetY),
+                end = Offset(w, targetY),
+                strokeWidth = 1.dp.toPx()
+            )
+            val path = Path()
+            val steps = 28
+            for (i in 0..steps) {
+                val t = i.toFloat() / steps.toFloat()
+                val response = when (curveMode) {
+                    0 -> 1f - exp(-5.2f * t) // Fluid Silk: silky zero-overshoot glide
+                    1 -> 1f - exp(-9.5f * t) // Snappy: immediate steep lock
+                    else -> 1f - exp(-4.0f * t) * (1f - 0.34f * sin(12.5f * t)) // Gentle Elastic: subtle organic ripple
+                }
+                val x = w * t
+                val y = h * 0.90f - (h * 0.64f) * response
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            drawPath(
+                path = path,
+                color = curveColor,
+                style = Stroke(width = 1.9.dp.toPx(), cap = StrokeCap.Round)
+            )
+        }
+        Text(
+            text = title,
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.Bold,
+            color = OppoTextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = subtitle,
+            fontSize = 9.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            color = if (selected) accent else OppoTextSecondary
+        )
     }
 }

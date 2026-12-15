@@ -382,10 +382,25 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                 width = if ((state.primaryItem is ChargingIslandItem && prefs.superVoocEffectEnabled) ||
                                     state.primaryItem is CallIslandItem ||
                                     state.primaryItem is AlarmRingingIslandItem ||
-                                    state.primaryItem is WalletPaymentIslandItem
+                                    state.primaryItem is WalletPaymentIslandItem ||
+                                    isExpandedNow
                                 ) 1.15.dp else 0.9.dp,
                                 brush = Brush.linearGradient(
-                                    colors = listOf(borderColor, borderColor.copy(alpha = 0.24f), borderColor)
+                                    colors = if (isExpandedNow) {
+                                        listOf(
+                                            Color.White.copy(alpha = 0.28f),
+                                            borderColor.copy(alpha = 0.72f),
+                                            Color.White.copy(alpha = 0.08f),
+                                            borderColor.copy(alpha = 0.42f)
+                                        )
+                                    } else {
+                                        listOf(
+                                            borderColor,
+                                            Color.White.copy(alpha = 0.16f),
+                                            borderColor.copy(alpha = 0.34f),
+                                            borderColor
+                                        )
+                                    }
                                 ),
                                 shape = shape
                             )

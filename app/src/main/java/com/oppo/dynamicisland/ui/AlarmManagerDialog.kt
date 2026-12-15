@@ -44,10 +44,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -77,6 +75,9 @@ import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.model.IslandAlarm
 import com.oppo.dynamicisland.providers.alarm.IslandAlarmScheduler
 import com.oppo.dynamicisland.providers.alarm.SystemAlarmBridge
+import com.oppo.dynamicisland.ui.theme.LiquidGlassActionButton
+import com.oppo.dynamicisland.ui.theme.LiquidGlassDialogSurface
+import com.oppo.dynamicisland.ui.theme.LiquidGlassIconBadge
 import com.oppo.dynamicisland.ui.theme.OppoBg
 import com.oppo.dynamicisland.ui.theme.OppoDanger
 import com.oppo.dynamicisland.ui.theme.OppoOnPrimary
@@ -176,12 +177,11 @@ fun AlarmManagerDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        LiquidGlassDialogSurface(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
                 .heightIn(max = 660.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = OppoSurface
+            zoneAccent = accent
         ) {
             Column(
                 modifier = Modifier
@@ -196,15 +196,12 @@ fun AlarmManagerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(accent.copy(alpha = 0.18f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Rounded.Alarm, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
-                        }
+                        LiquidGlassIconBadge(
+                            icon = Icons.Rounded.Alarm,
+                            tint = accent,
+                            size = 36.dp,
+                            iconSize = 19.dp
+                        )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
@@ -220,7 +217,7 @@ fun AlarmManagerDialog(
                             )
                         }
                     }
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
                         Icon(Icons.Rounded.Close, contentDescription = s.close, tint = OppoTextSecondary, modifier = Modifier.size(18.dp))
                     }
                 }
@@ -230,45 +227,37 @@ fun AlarmManagerDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Button(
-                        onClick = { startNewAlarmForm() },
-                        colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = OppoOnPrimary),
-                        shape = RoundedCornerShape(12.dp),
+                    LiquidGlassActionButton(
+                        label = s.alarmAddBtn,
+                        icon = Icons.Rounded.Add,
+                        accent = accent,
+                        filled = true,
+                        modifier = Modifier.weight(1f),
+                        onClick = { startNewAlarmForm() }
+                    )
+                    LiquidGlassActionButton(
+                        label = s.alarmTestRingBtn,
+                        icon = Icons.Rounded.NotificationsActive,
+                        accent = accent,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(s.alarmAddBtn, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            onTestRinging()
-                            onDismiss()
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = accent, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(5.dp))
-                        Text(s.alarmTestRingBtn, color = OppoTextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        onTestRinging()
+                        onDismiss()
                     }
                 }
 
                 // 1-Tap shortcut to Native System Clock app (Single Source of Truth for OPPO/Google Clock alarms)
-                OutlinedButton(
-                    onClick = {
-                        if (!SystemAlarmBridge.openSystemClockAlarms(context)) {
-                            Toast.makeText(context, s.toastSystemAlarmFail, Toast.LENGTH_SHORT).show()
-                        } else {
-                            onDismiss()
-                        }
-                    },
-                    shape = RoundedCornerShape(12.dp),
+                LiquidGlassActionButton(
+                    label = s.alarmOpenNativeClockBtn,
+                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    accent = accent,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = accent, modifier = Modifier.size(15.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(s.alarmOpenNativeClockBtn, color = OppoTextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    if (!SystemAlarmBridge.openSystemClockAlarms(context)) {
+                        Toast.makeText(context, s.toastSystemAlarmFail, Toast.LENGTH_SHORT).show()
+                    } else {
+                        onDismiss()
+                    }
                 }
 
                 if (isEditing) {

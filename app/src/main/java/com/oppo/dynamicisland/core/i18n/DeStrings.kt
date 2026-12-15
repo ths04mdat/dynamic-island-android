@@ -591,4 +591,39 @@ object DeStrings : IslandStrings {
     override val bankingAutoTokenLabel = "Lokaler Token"
     override val bankingAutoCopySetupBtn = "Broadcast-Konfiguration kopieren"
     override val toastBankingAutoCopied = "Banking-Auto-Pause-Broadcast kopiert"
+
+    override val zoneMapTitle = "9-Zonen-Farbsemantik"
+    override val zoneMapSubtitle = "Jede Farbzone codiert einen eigenen Funktionsbereich in App & Island"
+    override val zoneNames = listOf(
+        "Z1 System",
+        "Z2 Audio",
+        "Z3 Helligkeit",
+        "Z4 Zeit & Fokus",
+        "Z5 Komms",
+        "Z6 Energie",
+        "Z7 Stil",
+        "Z8 Wetter",
+        "Z9 Warnung"
+    )
+    override val zoneRoles = listOf(
+        "Navigation, Hauptschalter, Entsperren, Netz",
+        "Lautstärke, BT-Kopfhörer, Downloads, Lyrics",
+        "Helligkeit, Taschenlampe, Sperrmaske, Querformat",
+        "Kalender, Pomodoro, Timer, Lern-Pin",
+        "Nachrichten, Schnellantwort, Schwebefenster",
+        "Banking-Safe, SuperVOOC, Anrufe, NFC, OTP",
+        "Geometrie 6×2, Split, Ghost, Glow, Physik",
+        "Hybrid-Wetter, Wecker P0, Standort",
+        "App-Regeln, Ablehnen, Stumm, Deinstallieren"
+    )
+    override val zoneMapMediaExemptNote = "Das Musik-Studio bleibt dynamisch an die Pastellfarben des Albumcovers angepasst."
+    override val telemetryHostLabel = "Modus"
+    override val telemetryThemeLabel = "Farbset"
+    override val telemetryPermsLabel = "Kern"
+    override val telemetryReady = "Bereit"
+    override val telemetryNeedsSetup: (Int) -> String = { n -> "$n fehlt" }
+    override val homeLivePreviewHint = "Tippe auf eine Kachel für eine Live-Vorschau an der Kamera"
+    override val permsProgressBadge: (Int, Int) -> String = { done, total -> "$done/$total aktiv" }
+    override val bankingEnvReady = "Banking-bereit"
+    override val bankingEnvAction = "Prüfen"
 }

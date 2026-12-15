@@ -44,7 +44,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -77,6 +76,8 @@ import com.oppo.dynamicisland.core.model.CustomEventRepeat
 import com.oppo.dynamicisland.providers.calendar.CalendarAgendaProvider
 import com.oppo.dynamicisland.providers.calendar.SystemCalendarEventInput
 import com.oppo.dynamicisland.providers.calendar.WritableCalendarInfo
+import com.oppo.dynamicisland.ui.theme.LiquidGlassDialogSurface
+import com.oppo.dynamicisland.ui.theme.LiquidGlassIconBadge
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoBg
 import com.oppo.dynamicisland.ui.theme.OppoDanger
@@ -213,12 +214,11 @@ fun QuickCalendarEventDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        LiquidGlassDialogSurface(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
                 .heightIn(max = 650.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = OppoSurface
+            zoneAccent = selectedSwatch
         ) {
             Column(
                 modifier = Modifier
@@ -232,24 +232,36 @@ fun QuickCalendarEventDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (editingId != 0L || editingSystemId > 0L) s.calendarEditDialogTitle else s.calendarAddDialogTitle,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = OppoTextPrimary
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        LiquidGlassIconBadge(
+                            icon = Icons.Rounded.CalendarMonth,
+                            tint = selectedSwatch,
+                            size = 36.dp,
+                            iconSize = 19.dp
                         )
-                        Text(
-                            text = if (willSyncToGoogle) {
-                                "${s.calendarSyncGoogleBadge} • ${s.calendarAddDialogSub}"
-                            } else {
-                                s.calendarAddDialogSub
-                            },
-                            fontSize = 11.sp,
-                            color = OppoTextSecondary
-                        )
+                        Column {
+                            Text(
+                                text = if (editingId != 0L || editingSystemId > 0L) s.calendarEditDialogTitle else s.calendarAddDialogTitle,
+                                fontSize = 15.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = OppoTextPrimary
+                            )
+                            Text(
+                                text = if (willSyncToGoogle) {
+                                    "${s.calendarSyncGoogleBadge} • ${s.calendarAddDialogSub}"
+                                } else {
+                                    s.calendarAddDialogSub
+                                },
+                                fontSize = 11.sp,
+                                color = OppoTextSecondary
+                            )
+                        }
                     }
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
                         Icon(Icons.Rounded.Close, contentDescription = s.close, tint = OppoTextSecondary, modifier = Modifier.size(18.dp))
                     }
                 }

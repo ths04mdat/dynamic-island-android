@@ -587,5 +587,40 @@ object EnUsStrings : IslandStrings {
     override val bankingAutoTokenLabel = "Local Token"
     override val bankingAutoCopySetupBtn = "Copy Broadcast Intent Setup"
     override val toastBankingAutoCopied = "Copied Banking Auto-Pause broadcast setup"
+
+    override val zoneMapTitle = "9-Zone Semantic Color System"
+    override val zoneMapSubtitle = "Each color zone encodes a distinct functional domain across the app & Island"
+    override val zoneNames = listOf(
+        "Z1 System",
+        "Z2 Audio",
+        "Z3 Bright",
+        "Z4 Time",
+        "Z5 Comms",
+        "Z6 Energy",
+        "Z7 Style",
+        "Z8 Weather",
+        "Z9 Danger"
+    )
+    override val zoneRoles = listOf(
+        "Core nav, switches, unlock, net speed",
+        "Volume, BT earbuds, downloads, lyrics",
+        "Brightness, torch, lock mask, landscape",
+        "Calendar, Pomodoro, timer, study pin",
+        "Messages, quick reply, floating window",
+        "Banking-Safe, SuperVOOC, calls, NFC, OTP",
+        "Geometry 6×2, Split, Ghost, glow, motion",
+        "Hybrid weather, alarms, location",
+        "App rules, decline call, mute, uninstall"
+    )
+    override val zoneMapMediaExemptNote = "Music Studio remains exempt and dynamically extracts pastel colors from album artwork."
+    override val telemetryHostLabel = "Engine"
+    override val telemetryThemeLabel = "Palette"
+    override val telemetryPermsLabel = "Core"
+    override val telemetryReady = "Ready"
+    override val telemetryNeedsSetup: (Int) -> String = { n -> "$n missing" }
+    override val homeLivePreviewHint = "Tap any tile to preview live around your camera cutout"
+    override val permsProgressBadge: (Int, Int) -> String = { done, total -> "$done/$total granted" }
+    override val bankingEnvReady = "Banking Ready"
+    override val bankingEnvAction = "Action Needed"
 }
 

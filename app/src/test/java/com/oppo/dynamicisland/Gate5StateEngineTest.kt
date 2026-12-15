@@ -292,6 +292,13 @@ class Gate5StateEngineTest {
             assertTrue(s.bankingAutoTitle.isNotBlank())
             assertTrue(s.btnCopyDiagLog.isNotBlank())
             assertEquals(7, s.alarmWeekdayShorts.size)
+            assertTrue(s.zoneMapTitle.isNotBlank())
+            assertTrue(s.zoneMapMediaExemptNote.isNotBlank())
+            assertEquals(9, s.zoneNames.size)
+            assertEquals(9, s.zoneRoles.size)
+            assertTrue(s.zoneNames.all { it.isNotBlank() })
+            assertTrue(s.zoneRoles.all { it.isNotBlank() })
+            assertTrue(s.bankingEnvReady.isNotBlank())
         }
     }
 
