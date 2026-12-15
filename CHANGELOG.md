@@ -2,6 +2,8 @@
 
 All notable changes to **Dynamic Island for Android** are documented in this file.
 
+> **Ghi chú kỹ thuật chi tiết & cẩm nang vá lỗi (`v4.5.0 → v4.7.1`)**: Xem [docs/RELEASE_NOTES_v4.5_to_v4.7.1.md](docs/RELEASE_NOTES_v4.5_to_v4.7.1.md) để tra cứu nhanh từng tính năng, tệp mã nguồn, hàm cốt lõi, khóa DataStore, quyền Android và bản đồ triệu chứng → điểm vá.
+
 ## [4.7.1] — 2026-12-15 (Hotfix — SafeSettingsManager Heads-Up Snapshot Trap)
 ### Fixed
 - **Heads-Up `0 -> 0` Loop Trap (`SafeSettingsManager`)**: Prevented `saveHeadsUpSnapshot()` from recording `0` as the original factory value (which occurred after reinstalling while `heads_up_notifications_enabled` was still `0`) and ensured `restoreOriginalSettings()` always restores `1` when no valid non-zero snapshot exists.
