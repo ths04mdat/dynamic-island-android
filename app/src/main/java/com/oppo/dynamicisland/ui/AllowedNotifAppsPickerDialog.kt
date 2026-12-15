@@ -2,6 +2,7 @@ package com.oppo.dynamicisland.ui
 
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,13 +15,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,20 +38,21 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
+import com.oppo.dynamicisland.ui.theme.LiquidGlassDialogSurface
+import com.oppo.dynamicisland.ui.theme.LiquidGlassIconBadge
+import com.oppo.dynamicisland.ui.theme.LiquidGlassSearchField
+import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoBg
-import com.oppo.dynamicisland.ui.theme.OppoEmerald
 import com.oppo.dynamicisland.ui.theme.OppoOnPrimary
-import com.oppo.dynamicisland.ui.theme.OppoSurface
 import com.oppo.dynamicisland.ui.theme.OppoSurfaceVariant
 import com.oppo.dynamicisland.ui.theme.OppoTextPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextSecondary
+import com.oppo.dynamicisland.ui.theme.ZoneComms
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Allowlist App Picker Dialog (v4.1.0):
- * Lets the user choose which apps are permitted to display notification popups on Dynamic Island
- * (matching the clean UX of FloatingAppsPickerDialog, with curated important-app defaults).
+ * Allowlist App Picker Dialog (Zone 5 Comms — Sapphire Liquid Glass).
  */
 @Composable
 fun AllowedNotifAppsPickerDialog(
@@ -63,6 +63,7 @@ fun AllowedNotifAppsPickerDialog(
 ) {
     val s = LocalIslandStrings.current
     val context = LocalContext.current
+    val palette = LocalIslandZoneColors.current
     var query by remember { mutableStateOf("") }
     var apps by remember { mutableStateOf<List<InstalledAppEntry>>(emptyList()) }
 
@@ -99,12 +100,11 @@ fun AllowedNotifAppsPickerDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        LiquidGlassDialogSurface(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
                 .height(580.dp),
-            shape = RoundedCornerShape(22.dp),
-            color = OppoSurface
+            zoneAccent = ZoneComms
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -112,36 +112,46 @@ fun AllowedNotifAppsPickerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = s.allowedNotifDialogTitle,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = OppoTextPrimary
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        LiquidGlassIconBadge(
+                            icon = Icons.Rounded.NotificationsActive,
+                            tint = ZoneComms,
+                            size = 36.dp,
+                            iconSize = 19.dp
                         )
-                        Text(
-                            text = s.allowedNotifDialogDesc,
-                            fontSize = 11.sp,
-                            color = OppoTextSecondary
-                        )
+                        Column {
+                            Text(
+                                text = s.allowedNotifDialogTitle,
+                                fontSize = 15.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = OppoTextPrimary
+                            )
+                            Text(
+                                text = s.allowedNotifDialogDesc,
+                                fontSize = 11.sp,
+                                color = OppoTextSecondary
+                            )
+                        }
                     }
                     TextButton(onClick = onResetDefault) {
                         Text(s.defaultBtn, color = OppoTextSecondary, fontSize = 12.sp)
                     }
                     TextButton(onClick = onDismiss) {
-                        Text(s.done, color = OppoEmerald, fontWeight = FontWeight.Bold)
+                        Text(s.done, color = ZoneComms, fontWeight = FontWeight.Bold)
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                OutlinedTextField(
+                LiquidGlassSearchField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text(s.searchAppsHint, fontSize = 12.5.sp) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    placeholder = s.searchAppsHint,
+                    accent = ZoneComms,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -150,8 +160,10 @@ fun AllowedNotifAppsPickerDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(OppoBg, RoundedCornerShape(10.dp))
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(OppoBg.copy(alpha = if (palette.isDark) 0.55f else 0.72f))
+                        .border(0.75.dp, ZoneComms.copy(alpha = 0.25f), RoundedCornerShape(11.dp))
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -165,7 +177,7 @@ fun AllowedNotifAppsPickerDialog(
                         text = s.colAllowNotif,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = OppoEmerald
+                        color = ZoneComms
                     )
                 }
 
@@ -177,6 +189,7 @@ fun AllowedNotifAppsPickerDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
                                 .clickable { onTogglePackage(app.packageName) }
                                 .padding(vertical = 4.dp, horizontal = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -202,12 +215,12 @@ fun AllowedNotifAppsPickerDialog(
                                 checked = isSelected,
                                 onCheckedChange = { onTogglePackage(app.packageName) },
                                 colors = CheckboxDefaults.colors(
-                                    checkedColor = OppoEmerald,
+                                    checkedColor = ZoneComms,
                                     checkmarkColor = OppoOnPrimary
                                 )
                             )
                         }
-                        HorizontalDivider(color = OppoSurfaceVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(color = OppoSurfaceVariant.copy(alpha = 0.40f))
                     }
                 }
             }

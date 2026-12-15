@@ -1,4 +1,4 @@
-/* Dynamic Island v4.4.4 — Interactive Studio Workbench (100% Effects Matrix, Theme/Color/Font Lab & Gesture Telemetry) */
+/* Dynamic Island v5.0.0 — Liquid Glass Studio Workbench (v5.0.0 UI Tour, VN Live & OTP, 100% Effects Matrix, Theme/Color/Font Lab & Telemetry) */
 (function () {
   const DI = (window.DI = window.DI || {});
 
@@ -137,6 +137,32 @@
     const isSplit = d.displayMode === 'SPLIT_DUAL';
 
     return `
+      <!-- 0. v5.0.0 Liquid Glass UI Redesign Guided Tour -->
+      <div class="st-group">
+        <div class="st-group-title">${esc(s.stGroupV500)}</div>
+        <div class="fx-grid">
+          ${fxBtn('v5-tab', 'home', 'Tab 1: Mission Control', 'Cutout hero • 3-tile telemetry', pal.z1, DI.state.phoneScreenMode === 'app' && DI.state.appTab === 0, '0')}
+          ${fxBtn('v5-tab', 'widgets', 'Tab 2: 9-Zone Modules', 'Zone rims • OTP • VN Live', pal.z5, DI.state.phoneScreenMode === 'app' && DI.state.appTab === 1, '1')}
+          ${fxBtn('v5-tab', 'tune', 'Tab 3: Cutout & 6×2', 'Hardware schematic • 6 cards', pal.z7, DI.state.phoneScreenMode === 'app' && DI.state.appTab === 2 && DI.state.styleSubTab !== 2, '2')}
+          ${fxBtn('v5-motion', 'animation', 'Tab 3: Spring Curves', 'Live SVG physics graphs', pal.z7, DI.state.phoneScreenMode === 'app' && DI.state.appTab === 2 && DI.state.styleSubTab === 2)}
+          ${fxBtn('v5-zonemap', 'palette', 'Tab 4: 9-Zone Map', '9-dot packs • Banking Ready', pal.z6, DI.state.phoneScreenMode === 'app' && DI.state.appTab === 3 && DI.state.showZoneMap)}
+          ${fxBtn('v5-theme-toggle', pal.isDark ? 'light' : 'dark', pal.isDark ? 'Preview Light Glass' : 'Back to Dark Glass', 'WCAG AA contrast check', pal.z1, !pal.isDark)}
+        </div>
+      </div>
+
+      <!-- 0b. VN Live Activities & Smart OTP 1-Tap Copy -->
+      <div class="st-group">
+        <div class="st-group-title">${esc(s.stGroupVnOtp)}</div>
+        <div class="fx-grid">
+          ${fxBtn('vn-live', 'car', 'GrabCar • 51G-123.45', 'Live plate + ETA 4p', '#00B14F', r.activeItems.vn_live?.kind === 'grab', 'grab')}
+          ${fxBtn('vn-live', 'car', 'Xanh SM • 51K-889.20', 'VinFast VF e34 • ETA 3p', '#00BFA5', r.activeItems.vn_live?.kind === 'xanhsm', 'xanhsm')}
+          ${fxBtn('vn-live', 'delivery', 'ShopeeFood Delivery', 'Progress bar • ETA 7p', '#EE4D2D', r.activeItems.vn_live?.kind === 'shopeefood', 'shopeefood')}
+          ${fxBtn('vn-split', 'layers', 'Split: Grab + Vinyl', 'VN Live + Spotify bubble', pal.z7, isSplit && !!r.activeItems.vn_live)}
+          ${fxBtn('smart-otp', 'otp', 'Smart OTP Pill (1-Tap)', 'VietinBank • Copy 6 digits', pal.z6, !!r.transientItem?.otpCode && !r.isExpanded, '0')}
+          ${fxBtn('smart-otp', 'copy', 'Smart OTP Expanded', 'Sensitive clipboard copy', pal.z6, !!r.transientItem?.otpCode && r.isExpanded, '1')}
+        </div>
+      </div>
+
       <!-- 1. Idle Pill & Privacy -->
       <div class="st-group">
         <div class="st-group-title">${esc(s.stGroupIdle)}</div>
@@ -165,7 +191,7 @@
           ${fxBtn('split-pomo', 'layers', 'Split: Pomodoro + Vinyl', 'Spinning album bubble', pal.z7, isSplit && r.activeItems.timer?.isPomodoro)}
           ${fxBtn('split-timer', 'layers', 'Split: Timer + Vinyl', 'Metaball dual bridge', pal.z4, isSplit && !r.activeItems.timer?.isPomodoro)}
           ${fxBtn('flip-bubble', 'swap', 'Flip Bubble Side', p.calibration.home.splitBubbleOnLeft ? 'Currently Left' : 'Currently Right', pal.z7, p.calibration.home.splitBubbleOnLeft)}
-          ${fxBtn('media-close', 'close', 'Close Media Player', 'v4.4.4 stop & dismiss', pal.z9, false)}
+          ${fxBtn('media-close', 'close', 'Close Media Player', 'Stop & dismiss cleanly', pal.z9, false)}
         </div>
       </div>
 
@@ -373,7 +399,8 @@
             ['Snappy', '0.98 • 660', 0.98, 660, p.calibration.springDamping >= 0.95 && p.calibration.springStiffness > 560],
             ['Gentle Elastic', '0.86 • 440', 0.86, 440, p.calibration.springDamping < 0.92]
           ].map(([name, vals, dm, kf, on]) => `
-            <button type="button" class="c-spring-card flex1 ${on ? 'on' : ''}" data-stact="spring-preset" data-val="${dm},${kf}">
+            <button type="button" class="c-spring-card flex1 ${on ? 'on' : ''}" style="--sp-c:${pal.z7};" data-stact="spring-preset" data-val="${dm},${kf}">
+              ${DI.companion.springCurveSvg(dm, kf, on ? pal.z7 : pal.textSecondary)}
               <strong>${name}</strong><span class="tnum">${vals}</span>
             </button>
           `).join('')}
@@ -419,7 +446,7 @@
       const val = btn.dataset.val;
 
       // Make sure master is enabled & clear lingering P0 demo alarm so every Studio button previews instantly in 1 click
-      if (!['toggle-ghost', 'test-shot', 'pick-pack', 'pick-font', 'lab-preset', 'reset-custom-colors'].includes(act)) {
+      if (!['toggle-ghost', 'test-shot', 'pick-pack', 'pick-font', 'lab-preset', 'reset-custom-colors', 'v5-tab', 'v5-motion', 'v5-zonemap', 'v5-theme-toggle'].includes(act)) {
         p.masterEnabled = true;
         r.isBankingPaused = false;
         r.isLandscape = false;
@@ -430,6 +457,43 @@
       }
 
       switch (act) {
+        case 'v5-tab':
+          if (st.viewport === 'top') st.viewport = 'full';
+          if (val === '2') st.styleSubTab = 0;
+          st.collapse(false);
+          st.openCompanionApp(parseInt(val, 10));
+          break;
+        case 'v5-motion':
+          if (st.viewport === 'top') st.viewport = 'full';
+          st.styleSubTab = 2;
+          st.collapse(false);
+          st.openCompanionApp(2);
+          break;
+        case 'v5-zonemap':
+          if (st.viewport === 'top') st.viewport = 'full';
+          st.showZoneMap = true;
+          st.collapse(false);
+          st.openCompanionApp(3);
+          break;
+        case 'v5-theme-toggle':
+          p.appThemeMode = p.appThemeMode === 1 ? 0 : 1;
+          st.emit('all');
+          break;
+        case 'vn-live':
+          st.triggerVnLiveActivity(val, true);
+          break;
+        case 'vn-split':
+          st.runtime.minimizedSingleToBubbleId = null;
+          st.runtime.transientItem = null;
+          st.runtime.isQuickActionsOpen = false;
+          st.runtime.isExpanded = false;
+          st.prefs.splitIslandEnabled = true;
+          st.ensureMedia(0, false);
+          st.triggerVnLiveActivity('grab', false);
+          break;
+        case 'smart-otp':
+          st.triggerSmartOtp(val === '1');
+          break;
         case 'idle-blank':
           r.activeItems = {}; r.transientItem = null; r.isExpanded = false; r.isQuickActionsOpen = false;
           p.alwaysOnPill = true; p.showNetworkSpeedOnIdlePill = false; st.emit('all'); break;

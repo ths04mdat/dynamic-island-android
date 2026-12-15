@@ -1,4 +1,4 @@
-/* Dynamic Island v4.4.4 — Faithful State Coordinator, Timers, Media, Calendar, Alarms & Backup Engine */
+/* Dynamic Island v5.0.0 — Faithful State Coordinator, Timers, Media, VN Live, Smart OTP, Calendar, Alarms & Backup Engine */
 (function () {
   const DI = (window.DI = window.DI || {});
 
@@ -247,7 +247,7 @@
   const store = {
     // Preview Environment State
     viewport: 'full', // 'full' | 'top'
-    phoneScreenMode: 'wallpaper', // 'wallpaper' (fullScreen.jpg) | 'cleanWall' (wallpaper.jpg) | 'app' | 'bank' | 'game'
+    phoneScreenMode: 'app', // 'app' (default v5.0.0 Liquid Glass UI!) | 'wallpaper' (fullScreen.jpg) | 'cleanWall' (wallpaper.jpg) | 'bank' | 'game'
     appTab: 0, // 0=Home, 1=Features, 2=Style, 3=System
     styleSubTab: 0, // 0=Home, 1=Lock, 2=Motion
     styleOpenCards: new Set([0]),
@@ -257,6 +257,7 @@
     dialogMeta: {},
     customColorOverrides: null, // null or { z1..z9 }
     showAdbCommands: false,
+    showZoneMap: false,
     onboardingStep: 0,
     lastGestureLabel: 'Ready — Tap, Long-Press, or Swipe Island',
     toastMsg: '',
@@ -314,6 +315,11 @@
       floatingWindowPackages: new Set(DEFAULT_FLOATING_APPS),
       callsEnabled: true,
       liveActivitiesEnabled: true,
+      vnLiveActivitiesEnabled: true,
+      smartOtpCopyEnabled: true,
+      bankingAutomationEnabled: true,
+      bankingAutomationToken: 'DI8X4K2Q',
+      alarmSaveToSystemClock: true,
       splitIslandEnabled: true,
       suppressNativeHeadsUp: false,
       hiddenInAppPackages: new Set(['com.tencent.ig']),
@@ -750,7 +756,7 @@
       }
 
       // Single compact -> minimize to detached bubble if Split enabled!
-      if (d.primary && this.prefs.splitIslandEnabled && ['media', 'timer', 'call', 'nav', 'download'].includes(d.primary.type)) {
+      if (d.primary && this.prefs.splitIslandEnabled && ['media', 'timer', 'call', 'nav', 'download', 'vn_live'].includes(d.primary.type)) {
         r.minimizedSingleToBubbleId = d.primary.id;
         r.isExpanded = false;
         this.showToast('Minimized to Split Bubble (swipe or tap bubble to restore)');
@@ -1058,6 +1064,70 @@
         this.runtime.transientExpireAt = 0;
         this.emit('all');
       }
+    },
+
+    triggerSmartOtp(expandNow) {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const item = {
+        id: 'notif_otp_' + Date.now(),
+        type: 'notification',
+        priority: 1,
+        sourcePackage: 'com.google.android.apps.messaging',
+        appName: 'SMS • VietinBank',
+        senderTitle: 'VietinBank OTP',
+        messageText: this.prefs.appLanguage === 'vi'
+          ? `Mã OTP xác thực giao dịch là ${code}. Hiệu lực trong 2 phút, không chia sẻ.`
+          : `Your transaction OTP code is ${code}. Valid for 2 minutes. Do not share.`,
+        otpCode: code,
+        isSensitive: false,
+        forceMaskAlways: false,
+        canDirectReply: false
+      };
+      this.prefs.smartOtpCopyEnabled = true;
+      this.postTransient(item, 10000);
+      if (expandNow && this.runtime.transientItem) {
+        this.runtime.isExpanded = true;
+        this.runtime.transientExpireAt = 0;
+        this.emit('all');
+      }
+    },
+
+    triggerVnLiveActivity(kind, expandNow) {
+      const presets = {
+        grab: {
+          id: 'live_vn_grab', kind: 'grab', sourcePackage: 'com.grabtaxi.passenger',
+          appName: 'GrabCar 4 chỗ', iconName: 'car', brandColor: '#00B14F',
+          plate: '51G-123.45', driver: 'Nguyễn Văn Minh • Toyota Vios',
+          status: this.prefs.appLanguage === 'vi' ? 'Tài xế đang tới điểm đón' : 'Driver is arriving at pickup',
+          etaText: this.prefs.appLanguage === 'vi' ? '4 phút' : '4 min',
+          progress: 68
+        },
+        xanhsm: {
+          id: 'live_vn_xanhsm', kind: 'xanhsm', sourcePackage: 'com.gsm.customer',
+          appName: 'Xanh SM Taxi', iconName: 'car', brandColor: '#00BFA5',
+          plate: '51K-889.20', driver: 'Trần Hoàng Phúc • VinFast VF e34',
+          status: this.prefs.appLanguage === 'vi' ? 'Đang trên đường tới ĐH Bách Khoa' : 'En route to destination',
+          etaText: this.prefs.appLanguage === 'vi' ? '3 phút' : '3 min',
+          progress: 82
+        },
+        shopeefood: {
+          id: 'live_vn_shopeefood', kind: 'shopeefood', sourcePackage: 'com.foody.vn',
+          appName: 'ShopeeFood', iconName: 'delivery', brandColor: '#EE4D2D',
+          plate: 'Đang giao', driver: 'Phúc Long Coffee & Tea • Tài xế 800m',
+          status: this.prefs.appLanguage === 'vi' ? 'Shipper đang giao tới cổng chính' : 'Courier approaching drop-off',
+          etaText: this.prefs.appLanguage === 'vi' ? '7 phút' : '7 min',
+          progress: 74
+        }
+      };
+      const pick = presets[kind] || presets.grab;
+      this.prefs.vnLiveActivitiesEnabled = true;
+      this.runtime.transientItem = null;
+      this.runtime.isQuickActionsOpen = false;
+      this.runtime.activeItems.vn_live = { ...pick, type: 'vn_live', priority: 2 };
+      this.runtime.preferredPrimaryId = pick.id;
+      this.runtime.isExpanded = !!expandNow;
+      this.notifyInteraction();
+      this.emit('all');
     },
 
     // --- Live Activities (P2): Pomodoro, Timer, Stopwatch, Recorder, Maps, Download/Upload ---
@@ -1479,8 +1549,8 @@
     // --- JSON Export / Import (Real SAF-compatible Backup!) ---
     exportSettingsJson() {
       const payload = {
-        schemaVersion: 2,
-        appVersion: '4.4.4',
+        schemaVersion: 3,
+        appVersion: '5.0.0',
         exportedAt: new Date().toISOString(),
         preferences: {
           ...this.prefs,
@@ -1495,10 +1565,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `DynamicIsland-v4.4.4-backup.json`;
+      a.download = `DynamicIsland-v5.0.0-backup.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      this.showToast('Exported DynamicIsland-v4.4.4-backup.json');
+      this.showToast('Exported DynamicIsland-v5.0.0-backup.json');
     },
 
     importSettingsJson(text) {

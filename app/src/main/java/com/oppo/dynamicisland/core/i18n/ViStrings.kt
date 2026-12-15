@@ -587,5 +587,40 @@ object ViStrings : IslandStrings {
     override val bankingAutoTokenLabel = "Mã bảo vệ cục bộ"
     override val bankingAutoCopySetupBtn = "Sao chép cấu hình Broadcast"
     override val toastBankingAutoCopied = "Đã sao chép hướng dẫn Broadcast Banking Auto-Pause"
+
+    override val zoneMapTitle = "Hệ thống 9 Vùng Màu Ngữ Nghĩa"
+    override val zoneMapSubtitle = "Mỗi nhóm màu gắn với một miền tính năng riêng xuyên suốt App & Dynamic Island"
+    override val zoneNames = listOf(
+        "Z1 Hệ thống",
+        "Z2 Âm thanh",
+        "Z3 Ánh sáng",
+        "Z4 Học & Giờ",
+        "Z5 Giao tiếp",
+        "Z6 Năng lượng",
+        "Z7 Thẩm mỹ",
+        "Z8 Thời tiết",
+        "Z9 Cảnh báo"
+    )
+    override val zoneRoles = listOf(
+        "Điều hướng, công tắc chính, mở khóa, mạng",
+        "Âm lượng, tai nghe BT, tải file, lời nhạc",
+        "Độ sáng, đèn pin, che màn khóa, xoay ngang",
+        "Lịch thi, Pomodoro, hẹn giờ, ghi chú học",
+        "Tin nhắn, trả lời nhanh, cửa sổ nổi PiP",
+        "An toàn Bank, SuperVOOC, gọi, NFC, OTP",
+        "Hình học 6×2, Split, Ghost, ánh nền, lò xo",
+        "Thời tiết lai, báo thức P0, vị trí",
+        "Quy tắc app, từ chối gọi, im lặng, gỡ cài"
+    )
+    override val zoneMapMediaExemptNote = "Riêng Music Studio luôn trích màu pastel động trực tiếp theo ảnh bìa album đang phát."
+    override val telemetryHostLabel = "Động cơ"
+    override val telemetryThemeLabel = "Bộ màu"
+    override val telemetryPermsLabel = "Cốt lõi"
+    override val telemetryReady = "Sẵn sàng"
+    override val telemetryNeedsSetup: (Int) -> String = { n -> "Thiếu $n" }
+    override val homeLivePreviewHint = "Chạm ô bất kỳ để xem thử trực tiếp quanh lỗ camera"
+    override val permsProgressBadge: (Int, Int) -> String = { done, total -> "$done/$total đã cấp" }
+    override val bankingEnvReady = "Chuẩn Bank"
+    override val bankingEnvAction = "Cần tắt bớt"
 }
 

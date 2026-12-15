@@ -13,6 +13,7 @@ HSPLcom/oppo/dynamicisland/core/settings/PreferencesRepository;->**(**)**
 HSPLcom/oppo/dynamicisland/core/model/IslandUiState;->**(**)**
 HSPLcom/oppo/dynamicisland/core/model/IslandPreferences;->**(**)**
 HSPLcom/oppo/dynamicisland/ui/theme/ColorPacksKt;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/theme/LiquidGlassKt;->**(**)**
 HSPLcom/oppo/dynamicisland/ui/overlay/DynamicIslandOverlayKt;->**(**)**
 HSPLcom/oppo/dynamicisland/ui/overlay/OverlayComponentsKt;->**(**)**
 HSPLcom/oppo/dynamicisland/ui/overlay/MediaOverlayKt;->**(**)**

@@ -1,4 +1,4 @@
-/* Dynamic Island v4.4.4 — Full 4-Tab Companion App, All 9 Dialogs, Lockscreen, Bank App & ColorOS QS Shade */
+/* Dynamic Island v5.0.0 — Liquid Glass 4-Tab Companion App, 9 Semantic Dialogs, Lockscreen, Bank App & ColorOS QS Shade */
 (function () {
   const DI = (window.DI = window.DI || {});
 
@@ -11,7 +11,7 @@
 
   // Ephemeral form drafts for interactive dialogs (preserved across live ticks)
   const drafts = {
-    cal: { id: 0, title: '', location: '', dateIso: DI.util.toIsoDate(new Date()), startMin: 450, durMin: 90, repeat: 'NONE', colorZone: 0 },
+    cal: { id: 0, title: '', location: '', dateIso: DI.util.toIsoDate(new Date()), startMin: 450, durMin: 90, repeat: 'NONE', colorZone: 0, reminderMin: 15, syncGoogle: true },
     alarm: { editing: false, id: 0, label: '', hour: 6, minute: 30, repeatMask: 0, ringtone: 'ColorOS Morning Breeze', vibrate: true },
     qcSlots: [],
     searchQuery: '',
@@ -24,6 +24,47 @@
     return DI.themes.resolveAppPalette(st.prefs.appColorPack, st.prefs.appThemeMode, st.customColorOverrides);
   }
 
+  function packShortName(key, s) {
+    const map = {
+      CATPPUCCIN: s.colorPackCatppuccin,
+      PASTEL_OCEAN: s.colorPackPastelOcean,
+      ROSE_PINE: s.colorPackRosePine,
+      NORD_ARCTIC: s.colorPackNord,
+      MATCHA_SAGE: s.colorPackMatcha,
+      GRAPHITE_PRO: s.colorPackGraphite
+    };
+    return map[key] || 'Catppuccin';
+  }
+
+  // --- Miniature SVG Step-Response Spring Curve (exact damped oscillator physics matching AppearanceTab.kt!) ---
+  function springCurveSvg(damping, stiffness, color) {
+    const zeta = Math.max(0.55, Math.min(1.0, damping));
+    const wn = Math.sqrt(Math.max(120, stiffness)) * 0.42;
+    const pts = [];
+    const W = 72, H = 26, padX = 3, topY = 5, botY = 23, targetY = 9;
+    const steps = 28;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const t = u * 1.15;
+      let yNorm;
+      if (zeta < 0.999) {
+        const wd = wn * Math.sqrt(1 - zeta * zeta);
+        const env = Math.exp(-zeta * wn * t);
+        yNorm = 1 - env * (Math.cos(wd * t) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t));
+      } else {
+        const env = Math.exp(-wn * t);
+        yNorm = 1 - env * (1 + wn * t);
+      }
+      const x = (padX + u * (W - padX * 2)).toFixed(1);
+      const y = Math.max(2, Math.min(H - 2, botY - yNorm * (botY - targetY))).toFixed(1);
+      pts.push(`${x},${y}`);
+    }
+    return `<svg class="c-spring-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+      <line x1="${padX}" y1="${targetY}" x2="${W - padX}" y2="${targetY}" stroke="${DI.themes.hexAlpha(color, 0.25)}" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+      <polyline fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/>
+    </svg>`;
+  }
+
   // --- 1. Home Wallpaper Lower Dock + Lockscreen + Banking/Game Sim + ColorOS QS Shade ---
   function renderPhoneEnvironment() {
     const st = DI.state;
@@ -32,7 +73,6 @@
     const s = DI.i18n.t(p.appLanguage);
     const pal = appPalette();
 
-    // Wallpaper mode (fullScreen.jpg vs clean wallpaper.jpg) & Interactive Hotspots over real OPPO icons!
     const wallLayer = document.getElementById('wallpaper-layer');
     if (wallLayer) {
       wallLayer.setAttribute('data-wall', st.phoneScreenMode === 'cleanWall' ? 'clean' : 'full');
@@ -61,13 +101,11 @@
       `).join('');
     }
 
-    // Companion App visibility
     const appLayer = document.getElementById('companion-app-layer');
     if (appLayer) {
       appLayer.classList.toggle('hidden', st.phoneScreenMode !== 'app' || r.isLocked || st.viewport === 'top');
     }
 
-    // Lockscreen overlay
     const lockLayer = document.getElementById('lockscreen-layer');
     if (lockLayer) {
       lockLayer.classList.toggle('hidden', !r.isLocked);
@@ -94,7 +132,6 @@
       }
     }
 
-    // Simulated Banking App or Landscape Game Layer
     const simLayer = document.getElementById('sim-app-layer');
     if (simLayer) {
       const showSim = (st.phoneScreenMode === 'bank' || st.phoneScreenMode === 'game') && !r.isLocked && st.viewport === 'full';
@@ -111,7 +148,7 @@
               <button type="button" class="sim-close-btn" data-env="go-wallpaper">${DI.icons.icon('close', 16, '#FFF')}</button>
             </div>
             <div class="sim-bank-card ${safe ? 'safe' : 'warn'}">
-              ${DI.icons.icon(safe ? 'shield' : 'warn', 26, safe ? '#A6E3A1' : '#F9E2AF')}
+              ${DI.icons.icon(safe ? 'verified' : 'warn', 26, safe ? '#A6E3A1' : '#F9E2AF')}
               <div>
                 <div style="font-weight:800;font-size:13.5px;">${safe ? 'Banking-Safe Verified ✓' : 'Accessibility Detected!'}</div>
                 <div style="font-size:11px;opacity:0.85;margin-top:3px;">
@@ -133,7 +170,8 @@
                 <span>${r.isBankingPaused ? s.resumeFromBankingBtn : s.pauseForBankingBtn}</span>
               </button>
               ${!safe ? `<button type="button" class="sim-act-btn warn" data-env="disable-acc-now">${DI.icons.icon('shield', 16, '#F9E2AF')}<span>Disable Accessibility (disableSelf)</span></button>` : ''}
-              <button type="button" class="sim-act-btn" data-env="bank-test-otp">${DI.icons.icon('lock', 16, '#89B4FA')}<span>Simulate Masked Bank OTP Notif</span></button>
+              <button type="button" class="sim-act-btn" data-env="bank-test-otp">${DI.icons.icon('lock', 16, '#89B4FA')}<span>Simulate Masked Bank OTP (App-Lock)</span></button>
+              <button type="button" class="sim-act-btn" data-env="bank-test-smart-otp">${DI.icons.icon('otp', 16, '#A6E3A1')}<span>Simulate SMS OTP 1-Tap Copy</span></button>
             </div>
           </div>
         `;
@@ -156,7 +194,6 @@
       }
     }
 
-    // ColorOS Quick Settings Pull-Down Shade
     const qsLayer = document.getElementById('qs-shade-layer');
     if (qsLayer) {
       qsLayer.classList.toggle('hidden', !st.qsShadeOpen);
@@ -189,27 +226,35 @@
       }
     }
 
-    // Brightness dimmer
     const dim = document.getElementById('brightness-dimmer');
     if (dim) dim.style.opacity = ((1 - r.brightnessFrac) * 0.58).toFixed(3);
 
     if (!envBound) bindEnvEvents();
   }
 
-  // --- 2. Full 4-Tab Companion App (`MainScreen.kt`) ---
+  // --- 2. Full 4-Tab Liquid Glass Companion App (`MainScreen.kt` v5.0.0) ---
   function renderCompanionApp() {
     const shell = document.getElementById('companion-app-shell');
     if (!shell) return;
     const st = DI.state;
     const p = st.prefs;
+    const r = st.runtime;
     const s = DI.i18n.t(p.appLanguage);
     const pal = appPalette();
 
-    // Preserve scroll position inside body
     const prevScroll = shell.querySelector('.comp-scroll')?.scrollTop || 0;
     const activeInputId = document.activeElement?.closest('#companion-app-shell')?.id || null;
 
     const tabTitles = [s.topBarHome, s.topBarFeatures, s.topBarAppearance, s.topBarSystem];
+    const tabZones = [pal.z1, pal.z5, pal.z7, pal.z6];
+    const activeTabCol = tabZones[st.appTab] || pal.z1;
+
+    shell.setAttribute('data-tab', String(st.appTab));
+    shell.style.setProperty('--tab-accent', activeTabCol);
+    shell.style.setProperty('--tab-glow', DI.themes.hexAlpha(activeTabCol, pal.isDark ? 0.16 : 0.10));
+
+    const liveDotCol = !p.masterEnabled ? pal.textSecondary : (r.isBankingPaused ? pal.z3 : pal.z6);
+
     let bodyHtml = '';
     if (st.appTab === 0) bodyHtml = renderHomeTab(s, pal);
     else if (st.appTab === 1) bodyHtml = renderFeaturesTab(s, pal);
@@ -218,14 +263,20 @@
 
     shell.innerHTML = `
       <div class="comp-topbar">
-        <div class="minw0 flex1">
-          <div class="comp-title">${esc(tabTitles[st.appTab])}</div>
-          <div class="comp-sub">OPPO A6 Pro 5G • 120Hz • v4.4.4</div>
+        <div class="comp-brand-left minw0 flex1">
+          <div class="comp-mini-island" title="Live Island Status">
+            <span class="c-status-dot sm ${p.masterEnabled && !r.isBankingPaused ? 'on' : ''}" style="--dot-c:${liveDotCol};"></span>
+            <span class="comp-mini-lens"></span>
+          </div>
+          <div class="minw0 flex1">
+            <div class="comp-title">${esc(tabTitles[st.appTab])}</div>
+            <div class="comp-sub">OPPO A6 Pro 5G • 120Hz • v5.0.0</div>
+          </div>
         </div>
         <div class="comp-top-actions">
           <div class="comp-seg-mini">
             ${[[0, 'dark'], [1, 'light'], [2, 'brightAuto']].map(([m, ic]) =>
-              `<button type="button" class="${p.appThemeMode === m ? 'on' : ''}" data-cact="set-theme" data-val="${m}">${DI.icons.icon(ic, 12, p.appThemeMode === m ? pal.onPrimary : pal.textSecondary)}</button>`
+              `<button type="button" class="${p.appThemeMode === m ? 'on' : ''}" data-cact="set-theme" data-val="${m}">${DI.icons.icon(ic, 11.5, p.appThemeMode === m ? pal.onPrimary : pal.textSecondary)}</button>`
             ).join('')}
           </div>
           <div class="comp-seg-mini">
@@ -238,15 +289,15 @@
 
       <div class="comp-scroll">${bodyHtml}</div>
 
-      <nav class="comp-navbar">
+      <nav class="comp-navbar" aria-label="Companion Navigation">
         ${[
-          [0, 'home', s.tabHome],
-          [1, 'widgets', s.tabFeatures],
-          [2, 'tune', s.tabAppearance],
-          [3, 'phone', s.tabSystem]
-        ].map(([idx, ic, lbl]) => `
-          <button type="button" class="comp-nav-item ${st.appTab === idx ? 'on' : ''}" data-cact="nav-tab" data-val="${idx}">
-            <span class="comp-nav-pill">${DI.icons.icon(ic, 18, st.appTab === idx ? pal.z1 : pal.textSecondary)}</span>
+          [0, 'home', s.tabHome, pal.z1],
+          [1, 'widgets', s.tabFeatures, pal.z5],
+          [2, 'tune', s.tabAppearance, pal.z7],
+          [3, 'phone', s.tabSystem, pal.z6]
+        ].map(([idx, ic, lbl, zCol]) => `
+          <button type="button" class="comp-nav-item ${st.appTab === idx ? 'on' : ''}" style="--nav-c:${zCol};" data-cact="nav-tab" data-val="${idx}">
+            <span class="comp-nav-pill">${DI.icons.icon(ic, 17, st.appTab === idx ? zCol : pal.textSecondary)}</span>
             <span>${esc(lbl)}</span>
           </button>
         `).join('')}
@@ -259,7 +310,7 @@
     if (!companionBound) bindCompanionEvents();
   }
 
-  // --- Companion Tab 0: HomeTab ---
+  // --- Companion Tab 0: HomeTab (Mission Control Deck + Cutout Silhouette + 3-Tile Telemetry + 9-Zone Bento) ---
   function renderHomeTab(s, pal) {
     const st = DI.state;
     const p = st.prefs;
@@ -268,57 +319,85 @@
     const missing = [!st.perms.overlay, !st.perms.notification].filter(Boolean).length;
     const bankWarn = isBankPref && (st.perms.accessibility || st.perms.devModeEnabled || st.perms.usbDebuggingEnabled);
     const badgeTxt = r.isBankingPaused ? s.modeBadgePaused : (isBankPref ? s.modeBadgeBankingSafe : s.modeBadgeFullMode);
-    const badgeCol = r.isBankingPaused ? pal.z3 : (isBankPref && !st.perms.accessibility ? pal.z6 : pal.z1);
+    const heroCol = !p.masterEnabled ? pal.z1 : (r.isBankingPaused ? pal.z3 : (isBankPref && !st.perms.accessibility ? pal.z6 : pal.z1));
     const cdStr = r.bankingResumeRemainingSec > 0
       ? `${String(Math.floor(r.bankingResumeRemainingSec / 60)).padStart(2, '0')}:${String(r.bankingResumeRemainingSec % 60).padStart(2, '0')}` : '';
 
     return `
-      <div class="c-card hero">
+      <div class="c-card hero" style="--card-c:${heroCol};">
         <div class="c-row between">
           <div class="flex1 minw0">
             <div class="c-row gap8">
-              <span class="c-status-dot ${p.masterEnabled && !r.isBankingPaused ? 'on' : ''}"></span>
+              <span class="c-status-dot ${p.masterEnabled && !r.isBankingPaused ? 'on' : ''}" style="--dot-c:${heroCol};"></span>
               <span class="c-hero-title">${esc(r.isBankingPaused ? s.islandPausedBanking : (p.masterEnabled ? s.islandActive : s.islandDisabled))}</span>
             </div>
             <div class="c-row gap6" style="margin-top:5px;">
-              <span class="c-tag" style="background:${DI.themes.hexAlpha(badgeCol, 0.16)};color:${badgeCol};">${esc(badgeTxt)}</span>
-              <span class="c-muted tnum">v4.4.4</span>
+              <span class="c-zone-badge" style="--zb-c:${heroCol};">${esc(badgeTxt)}</span>
+              <span class="c-muted tnum">v5.0.0 • Liquid Glass</span>
             </div>
           </div>
-          ${switchHtml(p.masterEnabled, 'toggle-master')}
+          ${switchHtml(p.masterEnabled, 'toggle-master', '', heroCol)}
         </div>
 
-        ${p.masterEnabled ? `<button type="button" class="c-bank-bar ${r.isBankingPaused ? 'paused' : ''}" data-cact="bank-pause">
-          ${DI.icons.icon(r.isBankingPaused ? 'playCircle' : 'pauseCircle', 17, r.isBankingPaused ? pal.z6 : pal.z1)}
+        <!-- Centered Live AMOLED Cutout Silhouette Preview Strip -->
+        <div class="c-cutout-hero-wrap">
+          <div class="c-cutout-hero-pill" style="--pill-c:${heroCol};">
+            <div class="c-row gap6">
+              <span class="c-status-dot sm ${p.masterEnabled && !r.isBankingPaused ? 'on' : ''}" style="--dot-c:${heroCol};"></span>
+              <span class="c-chp-txt">${esc(badgeTxt)}</span>
+            </div>
+            <span class="c-chp-lens"></span>
+            <span class="c-chp-right tnum" style="color:${heroCol};">${esc(r.isBankingPaused && cdStr ? cdStr : '120Hz')}</span>
+          </div>
+        </div>
+
+        <!-- 3-Column Live Telemetry Strip (Engine Z6 | Palette Z7 | Core Z6/Z3) -->
+        <div class="c-telemetry-strip">
+          <button type="button" class="c-tel-tile" style="--tt-c:${isBankPref ? pal.z6 : pal.z1};" data-cact="nav-tab" data-val="3">
+            <span class="c-tel-lbl">${esc(s.telemetryHostLabel)}</span>
+            <strong class="c-tel-val">${esc(isBankPref ? 'Bank-Safe' : 'Full Mode')}</strong>
+          </button>
+          <button type="button" class="c-tel-tile" style="--tt-c:${pal.z7};" data-cact="nav-tab" data-val="3">
+            <span class="c-tel-lbl">${esc(s.telemetryThemeLabel)}</span>
+            <strong class="c-tel-val">${esc(packShortName(p.appColorPack, s))}</strong>
+          </button>
+          <button type="button" class="c-tel-tile" style="--tt-c:${missing === 0 ? pal.z6 : pal.z3};" data-cact="nav-tab" data-val="3">
+            <span class="c-tel-lbl">${esc(s.telemetryPermsLabel)}</span>
+            <strong class="c-tel-val tnum">${esc(missing === 0 ? s.telemetryReady : s.telemetryNeedsSetup(missing))}</strong>
+          </button>
+        </div>
+
+        ${p.masterEnabled ? `<button type="button" class="c-bank-bar ${r.isBankingPaused ? 'paused' : ''}" style="--bb-c:${r.isBankingPaused ? pal.z6 : pal.z1};" data-cact="bank-pause">
+          ${DI.icons.icon(r.isBankingPaused ? 'playCircle' : 'pauseCircle', 16, r.isBankingPaused ? pal.z6 : pal.z1)}
           <span class="tnum">${esc(r.isBankingPaused ? (cdStr ? s.resumeFromBankingCountdown(cdStr) : s.resumeFromBankingBtn) : s.pauseForBankingBtn)}</span>
         </button>` : ''}
 
-        ${missing > 0 ? `<button type="button" class="c-warn-bar" data-cact="nav-tab" data-val="3">${DI.icons.icon('warn', 16, pal.z3)}<span>${esc(s.missingPermsBanner(missing))}</span></button>` : ''}
-        ${missing === 0 && bankWarn ? `<button type="button" class="c-warn-bar" data-cact="nav-tab" data-val="3">${DI.icons.icon('shield', 16, pal.z3)}<span>${esc(s.bankingCheckBanner)}</span></button>` : ''}
+        ${missing > 0 ? `<button type="button" class="c-warn-bar" style="--wb-c:${pal.z3};" data-cact="nav-tab" data-val="3">${DI.icons.icon('warn', 15, pal.z3)}<span>${esc(s.missingPermsBanner(missing))}</span></button>` : ''}
+        ${missing === 0 && bankWarn ? `<button type="button" class="c-warn-bar" style="--wb-c:${pal.z3};" data-cact="nav-tab" data-val="3">${DI.icons.icon('shield', 15, pal.z3)}<span>${esc(s.bankingCheckBanner)}</span></button>` : ''}
       </div>
 
-      <div class="c-row between">
-        <div class="c-sec-lbl">${esc(s.studyFocusSection)}</div>
-        ${p.dailyFocusSessions > 0 ? `<span class="c-tag tnum" style="background:${DI.themes.hexAlpha(pal.z4, 0.16)};color:${pal.z4};">${esc(s.dailyFocusBadge(p.dailyFocusSessions, p.dailyFocusMinutes))}</span>` : ''}
-      </div>
-      <div class="c-card stack10">
+      ${secLabel(s.studyFocusSection, pal.z4, p.dailyFocusSessions > 0 ? s.dailyFocusBadge(p.dailyFocusSessions, p.dailyFocusMinutes) : '')}
+      <div class="c-card stack10" style="--card-c:${pal.z4};">
         <div class="c-row between">
-          <div class="c-row gap6">${DI.icons.icon('pomo', 16, pal.z4)}<strong style="font-size:12.5px;">${esc(s.pomodoroSectionLabel)}</strong></div>
+          <div class="c-row gap8">
+            ${iconBadge('pomo', pal.z4, 28)}
+            <strong style="font-size:12.5px;">${esc(s.pomodoroSectionLabel)}</strong>
+          </div>
           <button type="button" class="c-chip-toggle ${p.pomodoroFocusMuteEnabled ? 'on' : ''}" style="--ct-c:${pal.z7};" data-cact="toggle-pomo-mute">
-            ${DI.icons.icon('notifOff', 12, p.pomodoroFocusMuteEnabled ? pal.z7 : pal.textSecondary)}
+            ${DI.icons.icon('notifOff', 11.5, p.pomodoroFocusMuteEnabled ? pal.z7 : pal.textSecondary)}
             <span>${esc(s.pomodoroFocusMuteChip)}</span>
           </button>
         </div>
         <div class="c-row gap6">
-          <button type="button" class="c-pill-chip flex1" data-cact="start-pomo" data-val="25,5">${DI.icons.icon('pomo', 14, pal.z4)}<span class="tnum">25/5</span></button>
-          <button type="button" class="c-pill-chip flex1" data-cact="start-pomo" data-val="50,10">${DI.icons.icon('pomo', 14, pal.z4)}<span class="tnum">50/10</span></button>
-          <button type="button" class="c-pill-chip flex1" data-cact="start-pomo" data-val="${p.pomodoroFocusMin},${p.pomodoroBreakMin}">${DI.icons.icon('timer', 14, pal.z7)}<span class="tnum">${p.pomodoroFocusMin}/${p.pomodoroBreakMin}</span></button>
-          <button type="button" class="c-icon-sq" data-cact="open-dlg" data-val="customPomo" title="${esc(s.pomodoroCustomTitle)}">${DI.icons.icon('tune', 15, pal.z7)}</button>
+          <button type="button" class="c-pill-chip flex1" style="--pc-c:${pal.z4};" data-cact="start-pomo" data-val="25,5">${DI.icons.icon('pomo', 13.5, pal.z4)}<span class="tnum">25/5</span></button>
+          <button type="button" class="c-pill-chip flex1" style="--pc-c:${pal.z4};" data-cact="start-pomo" data-val="50,10">${DI.icons.icon('pomo', 13.5, pal.z4)}<span class="tnum">50/10</span></button>
+          <button type="button" class="c-pill-chip flex1" style="--pc-c:${pal.z7};" data-cact="start-pomo" data-val="${p.pomodoroFocusMin},${p.pomodoroBreakMin}">${DI.icons.icon('timer', 13.5, pal.z7)}<span class="tnum">${p.pomodoroFocusMin}/${p.pomodoroBreakMin}</span></button>
+          <button type="button" class="c-icon-sq" style="--sq-c:${pal.z7};" data-cact="open-dlg" data-val="customPomo" title="${esc(s.pomodoroCustomTitle)}">${DI.icons.icon('tune', 15, pal.z7)}</button>
         </div>
         <div class="c-div"></div>
         <div class="c-row between">
-          <div class="c-row gap6">${DI.icons.icon('pin', 15, pal.z4)}<strong style="font-size:12.5px;">${esc(s.studyPinCardTitle)}</strong></div>
-          ${p.quickStudyPinText ? `<button type="button" class="c-tag" style="background:${DI.themes.hexAlpha(pal.z9, 0.14)};color:${pal.z9};cursor:pointer;" data-cact="clear-pin">${esc(s.studyPinClear)}</button>` : ''}
+          <div class="c-row gap8">${iconBadge('pin', pal.z4, 26)}<strong style="font-size:12px;">${esc(s.studyPinCardTitle)}</strong></div>
+          ${p.quickStudyPinText ? `<button type="button" class="c-zone-badge click" style="--zb-c:${pal.z9};" data-cact="clear-pin">${esc(s.studyPinClear)}</button>` : ''}
         </div>
         <div class="c-row gap6">
           <input type="text" class="c-input flex1" id="home-pin-input" value="${esc(p.quickStudyPinText)}" placeholder="${esc(s.studyPinHint)}" maxlength="120" />
@@ -326,22 +405,23 @@
         </div>
       </div>
 
-      <div class="c-sec-lbl">${esc(s.quickLiveActivities)}</div>
-      <div class="c-card stack8">
+      ${secLabel(s.quickLiveActivities, pal.z4)}
+      <div class="c-card stack8" style="--card-c:${pal.z4};">
         <div class="c-row gap6">
-          <button type="button" class="c-pill-chip flex1" data-cact="quick-timer" data-val="1">${DI.icons.icon('hourglass', 14, pal.z4)}<span>${esc(s.timer1m)}</span></button>
-          <button type="button" class="c-pill-chip flex1" data-cact="quick-timer" data-val="5">${DI.icons.icon('hourglass', 14, pal.z4)}<span>${esc(s.timer5m)}</span></button>
-          <button type="button" class="c-pill-chip flex1" data-cact="quick-timer" data-val="15">${DI.icons.icon('hourglass', 14, pal.z4)}<span>${esc(s.timer15m)}</span></button>
+          <button type="button" class="c-pill-chip flex1" style="--pc-c:${pal.z4};" data-cact="quick-timer" data-val="1">${DI.icons.icon('hourglass', 13.5, pal.z4)}<span>${esc(s.timer1m)}</span></button>
+          <button type="button" class="c-pill-chip flex1" style="--pc-c:${pal.z4};" data-cact="quick-timer" data-val="5">${DI.icons.icon('hourglass', 13.5, pal.z4)}<span>${esc(s.timer5m)}</span></button>
+          <button type="button" class="c-pill-chip flex1" style="--pc-c:${pal.z4};" data-cact="quick-timer" data-val="15">${DI.icons.icon('hourglass', 13.5, pal.z4)}<span>${esc(s.timer15m)}</span></button>
         </div>
         <div class="c-row gap6">
-          <button type="button" class="c-pill-chip flex1" data-cact="quick-sw">${DI.icons.icon('timer', 14, pal.z4)}<span>${esc(s.stopwatch)}</span></button>
-          <button type="button" class="c-pill-chip flex1" data-cact="open-qp">${DI.icons.icon('widgets', 14, pal.z1)}<span>${esc(s.quickPanel)}</span></button>
-          <button type="button" class="c-pill-chip" style="padding:0 10px;" data-cact="stop-timer">${DI.icons.icon('close', 14, pal.z9)}<span>${esc(s.stopTimer)}</span></button>
+          <button type="button" class="c-pill-chip flex1" style="--pc-c:${pal.z4};" data-cact="quick-sw">${DI.icons.icon('timer', 13.5, pal.z4)}<span>${esc(s.stopwatch)}</span></button>
+          <button type="button" class="c-pill-chip flex1" style="--pc-c:${pal.z1};" data-cact="open-qp">${DI.icons.icon('widgets', 13.5, pal.z1)}<span>${esc(s.quickPanel)}</span></button>
+          <button type="button" class="c-pill-chip" style="--pc-c:${pal.z9};padding:0 10px;" data-cact="stop-timer">${DI.icons.icon('close', 13.5, pal.z9)}<span>${esc(s.stopTimer)}</span></button>
         </div>
       </div>
 
-      <div class="c-sec-lbl">${esc(s.testStudio)}</div>
-      <div class="c-card">
+      ${secLabel(s.testStudio, pal.z1, '4×3')}
+      <div class="c-card stack8" style="--card-c:${pal.z1};">
+        <div class="c-desc">${esc(s.homeLivePreviewHint)}</div>
         <div class="c-test-grid">
           ${[
             ['layers', s.demoSplit, pal.z7, 'demo-split'],
@@ -357,8 +437,8 @@
             ['lockOpen', s.demoUnlock, pal.z1, 'demo-unlock'],
             ['notifOff', s.demoSilent, pal.z9, 'demo-silent']
           ].map(([ic, lbl, col, act]) => `
-            <button type="button" class="c-test-tile" data-cact="${act}">
-              ${DI.icons.icon(ic, 19, col)}
+            <button type="button" class="c-test-tile" style="--tile-c:${col};" data-cact="${act}">
+              <span class="c-tile-ico">${DI.icons.icon(ic, 16, col)}</span>
               <span>${esc(lbl)}</span>
             </button>
           `).join('')}
@@ -367,21 +447,22 @@
     `;
   }
 
-  // --- Companion Tab 1: ModulesTab (Features — 100% of every toggle, picker, slider!) ---
+  // --- Companion Tab 1: ModulesTab (Zone-Coded Liquid Glass Feature Deck + v4.6 VN Live & Smart OTP) ---
   function renderFeaturesTab(s, pal) {
     const st = DI.state;
     const p = st.prefs;
     const r = st.runtime;
+    const powerLabels = [s.powerEco, s.powerBalanced, s.powerSmooth];
     const powerDescs = [s.powerEcoDesc, s.powerBalancedDesc, s.powerSmoothDesc];
     const activeAlarmCount = p.customAlarms.filter(a => a.enabled).length;
 
     return `
-      <div class="c-sec-lbl">${esc(s.secBatteryPerf)}</div>
-      <div class="c-card stack8">
-        ${segBar([s.powerEco, s.powerBalanced, s.powerSmooth], p.powerMode, 'set-power')}
+      ${secLabel(s.secBatteryPerf, pal.z6, powerLabels[p.powerMode])}
+      <div class="c-card stack8" style="--card-c:${pal.z6};">
+        ${segBar(powerLabels, p.powerMode, 'set-power', pal.z6)}
         <div class="c-desc">${esc(powerDescs[p.powerMode])}</div>
         <div class="c-div"></div>
-        <div class="c-row gap6">${DI.icons.icon('batteryCharging', 15, pal.z6)}<strong style="font-size:12px;">${esc(s.chargeLimitAlertTitle)}</strong></div>
+        <div class="c-row gap8">${iconBadge('batteryCharging', pal.z6, 26)}<strong style="font-size:12px;">${esc(s.chargeLimitAlertTitle)}</strong></div>
         <div class="c-row gap4">
           ${[0, 80, 85, 90, 95, 100].map(pct => `
             <button type="button" class="c-mini-seg tnum ${p.chargeLimitAlertPct === pct ? 'on' : ''}" style="--ms-c:${pal.z6};" data-cact="set-charge-limit" data-val="${pct}">${pct === 0 ? esc(s.autoCollapseOff) : pct + '%'}</button>
@@ -392,9 +473,11 @@
         ${actionRow('clean', pal.z2, s.lyricsCacheTitle, s.lyricsCacheDesc(r.lyricsCacheCount, r.lyricsCacheKb), s.studyPinClear, 'clear-lyrics-cache')}
       </div>
 
-      <div class="c-sec-lbl">${esc(s.secNotifCalls)}</div>
-      <div class="c-card stack4">
+      ${secLabel(s.secNotifCalls, pal.z5, 'Z5')}
+      <div class="c-card stack4" style="--card-c:${pal.z5};">
         ${switchRow('chat', pal.z5, s.notifReplyTitle, s.notifReplyDesc, p.notificationsEnabled, 'pref-bool', 'notificationsEnabled')}
+        <div class="c-div"></div>
+        ${switchRow('otp', pal.z6, s.smartOtpTitle, s.smartOtpDesc, p.smartOtpCopyEnabled, 'pref-bool', 'smartOtpCopyEnabled')}
         <div class="c-div"></div>
         ${switchRow('filter', pal.z5, s.notifAllowlistTitle, p.notificationAllowlistOnly ? s.notifAllowlistOnDesc : s.notifAllowlistOffDesc, p.notificationAllowlistOnly, 'pref-bool', 'notificationAllowlistOnly')}
         <div class="c-div"></div>
@@ -411,9 +494,11 @@
         ${actionRow('block', pal.z9, s.appRulesTitle, s.appRulesDesc, `${p.hiddenInAppPackages.size}•${p.mutedNotificationPackages.size}•${p.sensitiveNotificationPackages.size}`, 'open-dlg', 'appRules')}
       </div>
 
-      <div class="c-sec-lbl">${esc(s.secLiveMulti)}</div>
-      <div class="c-card stack4">
+      ${secLabel(s.secLiveMulti, pal.z4, 'Z4')}
+      <div class="c-card stack4" style="--card-c:${pal.z4};">
         ${switchRow('timer', pal.z4, s.liveActivitiesTitle, s.liveActivitiesDesc, p.liveActivitiesEnabled, 'pref-bool', 'liveActivitiesEnabled')}
+        <div class="c-div"></div>
+        ${switchRow('car', pal.z6, s.vnLiveActivitiesTitle, s.vnLiveActivitiesDesc, p.vnLiveActivitiesEnabled, 'pref-bool', 'vnLiveActivitiesEnabled')}
         <div class="c-div"></div>
         ${switchRow('layers', pal.z7, s.splitIslandTitle, s.splitIslandDesc, p.splitIslandEnabled, 'pref-bool', 'splitIslandEnabled')}
         <div class="c-div"></div>
@@ -430,8 +515,8 @@
         ${actionRow('location', pal.z8, s.weatherLocationTitle, p.weatherUseDeviceLocation ? s.weatherLocationAutoDesc(p.weatherCityName) : s.weatherLocationCityDesc(p.weatherCityName), `${r.weather.tempC}°C`, 'open-dlg', 'weatherCity')}
       </div>
 
-      <div class="c-sec-lbl">${esc(s.secVisualEffects)}</div>
-      <div class="c-card stack4">
+      ${secLabel(s.secVisualEffects, pal.z7, 'Z7')}
+      <div class="c-card stack4" style="--card-c:${pal.z7};">
         ${switchRow('shield', pal.z6, s.privacyDotsTitle, s.privacyDotsDesc, p.privacyIndicatorsEnabled, 'pref-bool', 'privacyIndicatorsEnabled')}
         <div class="c-div"></div>
         ${switchRow('visibilityOff', pal.z7, s.ghostModeTitle, s.ghostModeDesc, p.ghostModeEnabled, 'pref-bool', 'ghostModeEnabled')}
@@ -449,22 +534,22 @@
         ${switchRow('visibility', pal.z7, s.alwaysOnPillTitle, s.alwaysOnPillDesc, p.alwaysOnPill, 'pref-bool', 'alwaysOnPill')}
         <div class="c-div"></div>
         ${switchRow('speed', pal.z1, s.netSpeedIdleTitle, s.netSpeedIdleDesc, p.showNetworkSpeedOnIdlePill, 'pref-bool', 'showNetworkSpeedOnIdlePill')}
-        ${(p.alwaysOnPill && p.showNetworkSpeedOnIdlePill) ? `<div style="padding-top:4px;">${segBar([s.idleModeNet, s.idleModeWeather, s.idleModeClock], p.idlePillInfoMode, 'set-idle-mode')}</div>` : ''}
+        ${(p.alwaysOnPill && p.showNetworkSpeedOnIdlePill) ? `<div style="padding-top:4px;">${segBar([s.idleModeNet, s.idleModeWeather, s.idleModeClock], p.idlePillInfoMode, 'set-idle-mode', pal.z1)}</div>` : ''}
       </div>
 
-      <div class="c-sec-lbl">${esc(s.secGesturesContext)}</div>
-      <div class="c-card stack6">
+      ${secLabel(s.secGesturesContext, pal.z7)}
+      <div class="c-card stack6" style="--card-c:${pal.z7};">
         ${switchRow('touch', pal.z7, s.iosGestureTitle, p.iosGestureMode ? s.iosGestureOnDesc : s.iosGestureOffDesc, p.iosGestureMode, 'pref-bool', 'iosGestureMode')}
         <div class="c-div"></div>
         ${switchRow('rotate', pal.z3, s.hideLandscapeTitle, s.hideLandscapeDesc, p.hideInLandscape, 'pref-bool', 'hideInLandscape')}
         <div class="c-div"></div>
-        ${sliderRow(s.autoCollapseTitle, p.expandedAutoCollapseSec === 0 ? s.autoCollapseOff : p.expandedAutoCollapseSec + 's', p.expandedAutoCollapseSec, 0, 60, 1, 'auto-collapse')}
+        ${sliderRow(s.autoCollapseTitle, p.expandedAutoCollapseSec === 0 ? s.autoCollapseOff : p.expandedAutoCollapseSec + 's', p.expandedAutoCollapseSec, 0, 60, 1, 'auto-collapse', pal.z7)}
         <div class="c-desc">${esc(s.autoCollapseDesc)}</div>
       </div>
     `;
   }
 
-  // --- Companion Tab 2: AppearanceTab (Style & Motion — Home / Lock / Motion + 6 Geometry Cards!) ---
+  // --- Companion Tab 2: AppearanceTab (Cutout Schematic + 6 Zone Accordions + Live SVG Spring Curves!) ---
   function renderAppearanceTab(s, pal) {
     const st = DI.state;
     const p = st.prefs;
@@ -474,38 +559,45 @@
     const prof = isLock ? cal.lock : cal.home;
     const profKey = isLock ? 'lock' : 'home';
 
-    let content = segBar([s.homeScreen, s.lockScreen, s.subTabMotion], sub, 'set-style-sub');
+    let content = segBar([s.homeScreen, s.lockScreen, s.subTabMotion], sub, 'set-style-sub', pal.z7);
 
     if (sub === 0 || sub === 1) {
       content += `
-        <div class="c-card stack6">
-          <div style="font-size:11px;font-weight:700;color:${pal.z1};">${esc(s.cutoutDetectedLabel)}</div>
-          ${isLock ? `<div class="c-desc">${esc(s.lockscreenCalDesc)}</div>
-            <button type="button" class="c-outline-btn" data-cact="copy-home-to-lock">${DI.icons.icon('copy', 13, pal.z1)}<span>${esc(s.copyAllFromHome)}</span></button>` : ''}
+        <div class="c-card stack8" style="--card-c:${pal.z1};">
+          <div class="c-row gap10">
+            <div class="c-cutout-schematic">
+              <span class="c-cs-pill"><i class="c-cs-lens"></i></span>
+            </div>
+            <div class="flex1 minw0">
+              <div style="font-size:11.5px;font-weight:700;color:${pal.z1};">${esc(s.cutoutDetectedLabel)}</div>
+              <div class="c-desc">${isLock ? esc(s.lockscreenCalDesc) : '6-type independent geometry • real-time cutout telemetry'}</div>
+            </div>
+          </div>
+          ${isLock ? `<button type="button" class="c-outline-btn" style="--ob-c:${pal.z7};" data-cact="copy-home-to-lock">${DI.icons.icon('copy', 13, pal.z7)}<span>${esc(s.copyAllFromHome)}</span></button>` : ''}
         </div>
 
         ${accordionCard(0, 'camera', pal.z1, s.secIdlePill, `${Math.round(prof.idleWidthDp)}×${Math.round(prof.idleHeightDp)} dp`, p.alwaysOnPill ? s.btnHideIdle : s.btnShowIdle, 'pref-bool', 'alwaysOnPill', `
-          ${sliderRow(s.offsetX, Math.round(prof.idleOffsetXDp) + ' dp', prof.idleOffsetXDp, -40, 40, 1, `cal:${profKey}:idleOffsetXDp`)}
-          ${sliderRow(s.offsetY, Math.round(prof.idleOffsetYDp) + ' dp', prof.idleOffsetYDp, 0, 56, 1, `cal:${profKey}:idleOffsetYDp`)}
-          ${sliderRow(s.baseWidth, Math.round(prof.idleWidthDp) + ' dp', prof.idleWidthDp, 40, 240, 2, `cal:${profKey}:idleWidthDp`)}
-          ${sliderRow(s.baseHeight, Math.round(prof.idleHeightDp) + ' dp', prof.idleHeightDp, 20, 56, 1, `cal:${profKey}:idleHeightDp`)}
-          ${sliderRow(s.baseCornerRadius, Math.round(prof.idleCornerRadiusDp) + ' dp', prof.idleCornerRadiusDp, 8, 32, 1, `cal:${profKey}:idleCornerRadiusDp`)}
+          ${sliderRow(s.offsetX, Math.round(prof.idleOffsetXDp) + ' dp', prof.idleOffsetXDp, -40, 40, 1, `cal:${profKey}:idleOffsetXDp`, pal.z1)}
+          ${sliderRow(s.offsetY, Math.round(prof.idleOffsetYDp) + ' dp', prof.idleOffsetYDp, 0, 56, 1, `cal:${profKey}:idleOffsetYDp`, pal.z1)}
+          ${sliderRow(s.baseWidth, Math.round(prof.idleWidthDp) + ' dp', prof.idleWidthDp, 40, 240, 2, `cal:${profKey}:idleWidthDp`, pal.z1)}
+          ${sliderRow(s.baseHeight, Math.round(prof.idleHeightDp) + ' dp', prof.idleHeightDp, 20, 56, 1, `cal:${profKey}:idleHeightDp`, pal.z1)}
+          ${sliderRow(s.baseCornerRadius, Math.round(prof.idleCornerRadiusDp) + ' dp', prof.idleCornerRadiusDp, 8, 32, 1, `cal:${profKey}:idleCornerRadiusDp`, pal.z1)}
         `)}
 
         ${accordionCard(1, 'music', pal.z2, s.secCompactState, `${Math.round(prof.compactWidthDp)}×${Math.round(prof.compactHeightDp)} dp`, s.btnTestMedia, 'demo-media', '', `
-          ${sliderRow(s.offsetX, Math.round(prof.compactOffsetXDp) + ' dp', prof.compactOffsetXDp, -40, 40, 1, `cal:${profKey}:compactOffsetXDp`)}
-          ${sliderRow(s.offsetY, Math.round(prof.compactOffsetYDp) + ' dp', prof.compactOffsetYDp, 0, 56, 1, `cal:${profKey}:compactOffsetYDp`)}
-          ${sliderRow(s.compactWidth, Math.round(prof.compactWidthDp) + ' dp', prof.compactWidthDp, 84, 350, 2, `cal:${profKey}:compactWidthDp`)}
-          ${sliderRow(s.compactHeight, Math.round(prof.compactHeightDp) + ' dp', prof.compactHeightDp, 24, 64, 1, `cal:${profKey}:compactHeightDp`)}
-          <button type="button" class="c-outline-btn" data-cact="sync-idle-pos" data-val="${profKey}:compact">${esc(s.copyFromIdle)}</button>
+          ${sliderRow(s.offsetX, Math.round(prof.compactOffsetXDp) + ' dp', prof.compactOffsetXDp, -40, 40, 1, `cal:${profKey}:compactOffsetXDp`, pal.z2)}
+          ${sliderRow(s.offsetY, Math.round(prof.compactOffsetYDp) + ' dp', prof.compactOffsetYDp, 0, 56, 1, `cal:${profKey}:compactOffsetYDp`, pal.z2)}
+          ${sliderRow(s.compactWidth, Math.round(prof.compactWidthDp) + ' dp', prof.compactWidthDp, 84, 350, 2, `cal:${profKey}:compactWidthDp`, pal.z2)}
+          ${sliderRow(s.compactHeight, Math.round(prof.compactHeightDp) + ' dp', prof.compactHeightDp, 24, 64, 1, `cal:${profKey}:compactHeightDp`, pal.z2)}
+          <button type="button" class="c-outline-btn" style="--ob-c:${pal.z2};" data-cact="sync-idle-pos" data-val="${profKey}:compact">${esc(s.copyFromIdle)}</button>
         `)}
 
         ${accordionCard(2, 'chat', pal.z5, s.secTransientState, `${Math.round(prof.notifWidthDp)}×${Math.round(prof.notifHeightDp)} dp`, s.btnTestNotif, 'demo-msg', '', `
-          ${sliderRow(s.offsetX, Math.round(prof.notifOffsetXDp) + ' dp', prof.notifOffsetXDp, -40, 40, 1, `cal:${profKey}:notifOffsetXDp`)}
-          ${sliderRow(s.offsetY, Math.round(prof.notifOffsetYDp) + ' dp', prof.notifOffsetYDp, 0, 56, 1, `cal:${profKey}:notifOffsetYDp`)}
-          ${sliderRow(s.transientWidth, Math.round(prof.notifWidthDp) + ' dp', prof.notifWidthDp, 100, 350, 2, `cal:${profKey}:notifWidthDp`)}
-          ${sliderRow(s.transientHeight, Math.round(prof.notifHeightDp) + ' dp', prof.notifHeightDp, 26, 96, 1, `cal:${profKey}:notifHeightDp`)}
-          <button type="button" class="c-outline-btn" data-cact="sync-idle-pos" data-val="${profKey}:notif">${esc(s.copyFromIdle)}</button>
+          ${sliderRow(s.offsetX, Math.round(prof.notifOffsetXDp) + ' dp', prof.notifOffsetXDp, -40, 40, 1, `cal:${profKey}:notifOffsetXDp`, pal.z5)}
+          ${sliderRow(s.offsetY, Math.round(prof.notifOffsetYDp) + ' dp', prof.notifOffsetYDp, 0, 56, 1, `cal:${profKey}:notifOffsetYDp`, pal.z5)}
+          ${sliderRow(s.transientWidth, Math.round(prof.notifWidthDp) + ' dp', prof.notifWidthDp, 100, 350, 2, `cal:${profKey}:notifWidthDp`, pal.z5)}
+          ${sliderRow(s.transientHeight, Math.round(prof.notifHeightDp) + ' dp', prof.notifHeightDp, 26, 96, 1, `cal:${profKey}:notifHeightDp`, pal.z5)}
+          <button type="button" class="c-outline-btn" style="--ob-c:${pal.z5};" data-cact="sync-idle-pos" data-val="${profKey}:notif">${esc(s.copyFromIdle)}</button>
         `)}
 
         ${accordionCard(3, 'bolt', pal.z6, s.secSystemConfigState, `${Math.round(prof.systemWidthDp)}×${Math.round(prof.systemHeightDp)} dp`, s.btnTestMedia, 'demo-vooc', '', `
@@ -516,35 +608,35 @@
             <button type="button" class="c-mini-test" data-cact="demo-bt">${DI.icons.icon('headphones', 13, pal.z2)}<span>${esc(s.demoEarbuds)}</span></button>
             <button type="button" class="c-mini-test" data-cact="demo-silent">${DI.icons.icon('notifOff', 13, pal.z9)}<span>${esc(s.demoSilent)}</span></button>
           </div>
-          ${sliderRow(s.offsetX, Math.round(prof.systemOffsetXDp) + ' dp', prof.systemOffsetXDp, -40, 40, 1, `cal:${profKey}:systemOffsetXDp`)}
-          ${sliderRow(s.offsetY, Math.round(prof.systemOffsetYDp) + ' dp', prof.systemOffsetYDp, 0, 56, 1, `cal:${profKey}:systemOffsetYDp`)}
-          ${sliderRow(s.systemConfigWidth, Math.round(prof.systemWidthDp) + ' dp', prof.systemWidthDp, 104, 340, 2, `cal:${profKey}:systemWidthDp`)}
-          ${sliderRow(s.systemConfigHeight, Math.round(prof.systemHeightDp) + ' dp', prof.systemHeightDp, 26, 68, 1, `cal:${profKey}:systemHeightDp`)}
-          <button type="button" class="c-outline-btn" data-cact="sync-idle-pos" data-val="${profKey}:system">${esc(s.copyFromIdle)}</button>
+          ${sliderRow(s.offsetX, Math.round(prof.systemOffsetXDp) + ' dp', prof.systemOffsetXDp, -40, 40, 1, `cal:${profKey}:systemOffsetXDp`, pal.z6)}
+          ${sliderRow(s.offsetY, Math.round(prof.systemOffsetYDp) + ' dp', prof.systemOffsetYDp, 0, 56, 1, `cal:${profKey}:systemOffsetYDp`, pal.z6)}
+          ${sliderRow(s.systemConfigWidth, Math.round(prof.systemWidthDp) + ' dp', prof.systemWidthDp, 104, 340, 2, `cal:${profKey}:systemWidthDp`, pal.z6)}
+          ${sliderRow(s.systemConfigHeight, Math.round(prof.systemHeightDp) + ' dp', prof.systemHeightDp, 26, 68, 1, `cal:${profKey}:systemHeightDp`, pal.z6)}
+          <button type="button" class="c-outline-btn" style="--ob-c:${pal.z6};" data-cact="sync-idle-pos" data-val="${profKey}:system">${esc(s.copyFromIdle)}</button>
         `)}
 
         ${accordionCard(4, 'openFull', pal.z7, s.secExpandedState, `${Math.round(prof.expandedWidthDp)}×${Math.round(prof.expandedHeightDp)} dp`, st.runtime.isExpanded ? s.btnCollapse : s.btnTestExpand, 'toggle-expand-preview', '', `
-          ${sliderRow(s.offsetX, Math.round(prof.expandedOffsetXDp) + ' dp', prof.expandedOffsetXDp, -40, 40, 1, `cal:${profKey}:expandedOffsetXDp`)}
-          ${sliderRow(s.offsetY, Math.round(prof.expandedOffsetYDp) + ' dp', prof.expandedOffsetYDp, 0, 72, 1, `cal:${profKey}:expandedOffsetYDp`)}
-          ${sliderRow(s.expandedWidth, Math.round(prof.expandedWidthDp) + ' dp', prof.expandedWidthDp, 140, 348, 2, `cal:${profKey}:expandedWidthDp`)}
-          ${sliderRow(s.expandedHeight, Math.round(prof.expandedHeightDp) + ' dp', prof.expandedHeightDp, 76, 320, 2, `cal:${profKey}:expandedHeightDp`)}
-          ${sliderRow(s.expandedCornerRadius, Math.round(prof.expandedCornerRadiusDp) + ' dp', prof.expandedCornerRadiusDp, 8, 48, 1, `cal:${profKey}:expandedCornerRadiusDp`)}
-          <button type="button" class="c-outline-btn" data-cact="sync-idle-pos" data-val="${profKey}:expanded">${esc(s.copyFromIdle)}</button>
+          ${sliderRow(s.offsetX, Math.round(prof.expandedOffsetXDp) + ' dp', prof.expandedOffsetXDp, -40, 40, 1, `cal:${profKey}:expandedOffsetXDp`, pal.z7)}
+          ${sliderRow(s.offsetY, Math.round(prof.expandedOffsetYDp) + ' dp', prof.expandedOffsetYDp, 0, 72, 1, `cal:${profKey}:expandedOffsetYDp`, pal.z7)}
+          ${sliderRow(s.expandedWidth, Math.round(prof.expandedWidthDp) + ' dp', prof.expandedWidthDp, 140, 348, 2, `cal:${profKey}:expandedWidthDp`, pal.z7)}
+          ${sliderRow(s.expandedHeight, Math.round(prof.expandedHeightDp) + ' dp', prof.expandedHeightDp, 76, 320, 2, `cal:${profKey}:expandedHeightDp`, pal.z7)}
+          ${sliderRow(s.expandedCornerRadius, Math.round(prof.expandedCornerRadiusDp) + ' dp', prof.expandedCornerRadiusDp, 8, 48, 1, `cal:${profKey}:expandedCornerRadiusDp`, pal.z7)}
+          <button type="button" class="c-outline-btn" style="--ob-c:${pal.z7};" data-cact="sync-idle-pos" data-val="${profKey}:expanded">${esc(s.copyFromIdle)}</button>
         `)}
 
         ${accordionCard(5, 'layers', pal.z7, s.secSplitBubble, `${Math.round(prof.splitBubbleSizeDp)} dp • ${prof.splitBubbleOnLeft ? s.bubbleLeftShort : s.bubbleRightShort}`, s.btnTestSplit, 'demo-split', '', `
           <div style="font-size:11.5px;font-weight:600;margin-bottom:5px;">${esc(s.splitBubblePosition)}</div>
-          ${segBar([s.bubbleLeft, s.bubbleRight], prof.splitBubbleOnLeft ? 0 : 1, `set-bubble-side:${profKey}`)}
-          ${sliderRow(s.bubbleSize, Math.round(prof.splitBubbleSizeDp) + ' dp', prof.splitBubbleSizeDp, 22, 56, 1, `cal:${profKey}:splitBubbleSizeDp`)}
-          ${sliderRow(s.bubbleGap, Math.round(prof.splitBubbleGapDp) + ' dp', prof.splitBubbleGapDp, 0, 28, 1, `cal:${profKey}:splitBubbleGapDp`)}
+          ${segBar([s.bubbleLeft, s.bubbleRight], prof.splitBubbleOnLeft ? 0 : 1, `set-bubble-side:${profKey}`, pal.z7)}
+          ${sliderRow(s.bubbleSize, Math.round(prof.splitBubbleSizeDp) + ' dp', prof.splitBubbleSizeDp, 22, 56, 1, `cal:${profKey}:splitBubbleSizeDp`, pal.z7)}
+          ${sliderRow(s.bubbleGap, Math.round(prof.splitBubbleGapDp) + ' dp', prof.splitBubbleGapDp, 0, 28, 1, `cal:${profKey}:splitBubbleGapDp`, pal.z7)}
         `)}
       `;
     } else {
       content += `
-        <div class="c-card stack8">
+        <div class="c-card stack8" style="--card-c:${pal.z7};">
           <div class="c-row between">
-            <div class="c-row gap8">${DI.icons.icon('animation', 16, pal.z7)}<strong style="font-size:12.5px;">${esc(s.secSpringPresets)}</strong></div>
-            <button type="button" class="c-test-pill" data-cact="toggle-expand-preview">${DI.icons.icon('play', 11, pal.z1)}<span>${esc(st.runtime.isExpanded ? s.btnCollapse : s.btnTestExpand)}</span></button>
+            <div class="c-row gap8">${iconBadge('animation', pal.z7, 28)}<strong style="font-size:12.5px;">${esc(s.secSpringPresets)}</strong></div>
+            <button type="button" class="c-test-pill" style="--tp-c:${pal.z7};" data-cact="toggle-expand-preview">${DI.icons.icon('play', 11, pal.z7)}<span>${esc(st.runtime.isExpanded ? s.btnCollapse : s.btnTestExpand)}</span></button>
           </div>
           <div class="c-row gap6">
             ${[
@@ -552,33 +644,35 @@
               [s.presetSnappy, '0.98 • 660', 0.98, 660, cal.springDamping >= 0.95 && cal.springStiffness > 560],
               [s.presetGentleElastic, '0.86 • 440', 0.86, 440, cal.springDamping < 0.92]
             ].map(([lbl, subTxt, d, k, sel]) => `
-              <button type="button" class="c-spring-card flex1 ${sel ? 'on' : ''}" data-cact="set-spring" data-val="${d},${k}">
-                <strong>${esc(lbl)}</strong><span class="tnum">${subTxt}</span>
+              <button type="button" class="c-spring-card flex1 ${sel ? 'on' : ''}" style="--sp-c:${pal.z7};" data-cact="set-spring" data-val="${d},${k}">
+                ${springCurveSvg(d, k, sel ? pal.z7 : pal.textSecondary)}
+                <strong>${esc(lbl)}</strong>
+                <span class="tnum">${subTxt}</span>
               </button>
             `).join('')}
           </div>
-          ${sliderRow(s.springDampingLabel, cal.springDamping.toFixed(2), cal.springDamping, 0.72, 1.0, 0.01, 'spring-damp')}
-          ${sliderRow(s.springStiffnessLabel, Math.round(cal.springStiffness), cal.springStiffness, 280, 900, 10, 'spring-stiff')}
+          ${sliderRow(s.springDampingLabel, cal.springDamping.toFixed(2), cal.springDamping, 0.72, 1.0, 0.01, 'spring-damp', pal.z7)}
+          ${sliderRow(s.springStiffnessLabel, Math.round(cal.springStiffness), cal.springStiffness, 280, 900, 10, 'spring-stiff', pal.z7)}
         </div>
 
-        <div class="c-card stack8">
+        <div class="c-card stack8" style="--card-c:${pal.z2};">
           <div class="c-row between">
-            <div class="c-row gap8">${DI.icons.icon('music', 16, pal.z2)}<strong style="font-size:12.5px;">${esc(s.secMusicStudioVisuals)}</strong></div>
-            <button type="button" class="c-test-pill" data-cact="demo-media-exp">${DI.icons.icon('play', 11, pal.z1)}<span>${esc(s.btnTestMedia)}</span></button>
+            <div class="c-row gap8">${iconBadge('music', pal.z2, 28)}<strong style="font-size:12.5px;">${esc(s.secMusicStudioVisuals)}</strong></div>
+            <button type="button" class="c-test-pill" style="--tp-c:${pal.z2};" data-cact="demo-media-exp">${DI.icons.icon('play', 11, pal.z2)}<span>${esc(s.btnTestMedia)}</span></button>
           </div>
-          ${sliderRow(s.ambientGlowIntensityLabel, Math.round(p.ambientGlowIntensity * 100) + '%', p.ambientGlowIntensity, 0.25, 1.50, 0.05, 'glow-intensity')}
-          ${sliderRow(s.marqueeSpeedLabel, Math.round(p.marqueeSpeedDp) + ' dp/s', p.marqueeSpeedDp, 18, 60, 2, 'marquee-speed')}
+          ${sliderRow(s.ambientGlowIntensityLabel, Math.round(p.ambientGlowIntensity * 100) + '%', p.ambientGlowIntensity, 0.25, 1.50, 0.05, 'glow-intensity', pal.z2)}
+          ${sliderRow(s.marqueeSpeedLabel, Math.round(p.marqueeSpeedDp) + ' dp/s', p.marqueeSpeedDp, 18, 60, 2, 'marquee-speed', pal.z2)}
           <div class="c-div"></div>
           ${switchRow('lyrics', pal.z2, s.lyricsTwoLineTitle, s.lyricsTwoLineDesc, p.lyricsTwoLineMode, 'pref-bool', 'lyricsTwoLineMode')}
         </div>
       `;
     }
 
-    content += `<button type="button" class="c-outline-btn" data-cact="reset-cal">${DI.icons.icon('restore', 15, pal.z1)}<span>${esc(s.resetAllCalibration)}</span></button>`;
+    content += `<button type="button" class="c-outline-btn" style="--ob-c:${pal.z1};" data-cact="reset-cal">${DI.icons.icon('restore', 15, pal.z1)}<span>${esc(s.resetAllCalibration)}</span></button>`;
     return content;
   }
 
-  // --- Companion Tab 3: SystemTab ---
+  // --- Companion Tab 3: SystemTab (9-Dot Packs + In-App 9-Zone Map + Banking Readiness + Routines + X/8 Perms) ---
   function renderSystemTab(s, pal) {
     const st = DI.state;
     const p = st.prefs;
@@ -597,85 +691,140 @@
     const autoResOpts = [0, 3, 5, 10];
     const autoResIdx = Math.max(0, autoResOpts.indexOf(p.bankingAutoResumeMinutes));
 
+    const bankReady = isBank && !pm.accessibility && !pm.devModeEnabled && !pm.usbDebuggingEnabled;
+    const permsGrantedCount = [
+      pm.notification || pm.accessibility,
+      pm.notification,
+      pm.battery,
+      pm.bluetooth,
+      pm.writeSettings,
+      pm.calendar,
+      pm.location,
+      pm.usageAccess
+    ].filter(Boolean).length;
+
+    const zoneColors = [pal.z1, pal.z2, pal.z3, pal.z4, pal.z5, pal.z6, pal.z7, pal.z8, pal.z9];
+
     return `
-      <div class="c-sec-lbl">${esc(s.secLanguage)}</div>
-      <div class="c-card stack8">
-        ${segBar(['English', 'Tiếng Việt', 'Deutsch'], p.appLanguage === 'vi' ? 1 : (p.appLanguage === 'de-DE' ? 2 : 0), 'set-lang-idx')}
+      ${secLabel(s.secLanguage, pal.z1)}
+      <div class="c-card stack8" style="--card-c:${pal.z1};">
+        ${segBar(['English', 'Tiếng Việt', 'Deutsch'], p.appLanguage === 'vi' ? 1 : (p.appLanguage === 'de-DE' ? 2 : 0), 'set-lang-idx', pal.z1)}
         <div class="c-desc">${esc(s.languageDesc)}</div>
         <div class="c-div"></div>
-        ${segBar([s.themeDark, s.themeLight, s.themeSystem], p.appThemeMode, 'set-theme')}
+        ${segBar([s.themeDark, s.themeLight, s.themeSystem], p.appThemeMode, 'set-theme', pal.z1)}
         <div class="c-desc">${esc(s.themeModeDesc)}</div>
       </div>
 
-      <div class="c-sec-lbl">${esc(s.secColorPackFont)}</div>
-      <div class="c-card stack8">
+      ${secLabel(s.secColorPackFont, pal.z7, '9 Zones')}
+      <div class="c-card stack8" style="--card-c:${pal.z7};">
         <div class="c-pack-grid">
           ${packMeta.map(([key, title, sub]) => {
             const pr = DI.themes.resolveAppPalette(key, p.appThemeMode, null);
             const sel = p.appColorPack === key && !st.customColorOverrides;
-            return `<button type="button" class="c-pack-card ${sel ? 'on' : ''}" data-cact="set-pack" data-val="${key}">
-              <div class="c-row between"><strong>${esc(title)}</strong>${sel ? `<span class="c-pack-chk">${DI.icons.icon('check', 10, pal.onPrimary)}</span>` : ''}</div>
-              <div class="c-swatch-dots">${[pr.z1, pr.z4, pr.z6, pr.z7, pr.z8].map(c => `<i style="background:${c};"></i>`).join('')}</div>
+            const dots = [pr.z1, pr.z2, pr.z3, pr.z4, pr.z5, pr.z6, pr.z7, pr.z8, pr.z9];
+            return `<button type="button" class="c-pack-card ${sel ? 'on' : ''}" style="--pk-c:${pr.z1};" data-cact="set-pack" data-val="${key}">
+              <div class="c-row between"><strong>${esc(title)}</strong>${sel ? `<span class="c-pack-chk" style="background:${pr.z1};">${DI.icons.icon('check', 10, pr.onPrimary)}</span>` : ''}</div>
+              <div class="c-swatch-dots nine">${dots.map(c => `<i style="background:${c};"></i>`).join('')}</div>
               <span class="c-pack-sub">${esc(sub)}</span>
             </button>`;
           }).join('')}
         </div>
         <div class="c-desc">${esc(s.colorPackDesc)}</div>
+
         <div class="c-div"></div>
-        ${segBar([s.fontIbmPlex, s.fontBeVietnamPro, s.fontSystemDefault], fontIdx, 'set-font-idx')}
+        <!-- Collapsible In-App 9-Zone Semantic Color System Map (v5.0.0) -->
+        <button type="button" class="c-action-row" data-cact="toggle-zone-map">
+          ${iconBadge('palette', pal.z7, 28)}
+          <div class="flex1 minw0">
+            <div class="c-row-title">${esc(s.zoneMapTitle)}</div>
+            <div class="c-desc">${esc(s.zoneMapSubtitle)}</div>
+          </div>
+          ${DI.icons.icon(st.showZoneMap ? 'expandLess' : 'expandMore', 18, pal.z7)}
+        </button>
+        ${st.showZoneMap ? `
+          <div class="c-zone-map-box">
+            ${zoneColors.map((zc, idx) => `
+              <div class="c-zone-map-row" style="--zm-c:${zc};">
+                <span class="c-zm-swatch" style="background:${zc};"></span>
+                <div class="flex1 minw0">
+                  <div class="c-zm-name" style="color:${zc};">${esc(s.zoneNames[idx])}</div>
+                  <div class="c-zm-role">${esc(s.zoneRoles[idx])}</div>
+                </div>
+                <code class="c-zm-hex tnum">${zc.toUpperCase()}</code>
+              </div>
+            `).join('')}
+            <div class="c-zm-exempt">
+              ${DI.icons.icon('music', 13, pal.z2)}
+              <span>${esc(s.zoneMapMediaExemptNote)}</span>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="c-div"></div>
+        ${segBar([s.fontIbmPlex, s.fontBeVietnamPro, s.fontSystemDefault], fontIdx, 'set-font-idx', pal.z7)}
         <div class="c-desc">${esc(s.fontPresetDesc)}</div>
       </div>
 
-      <div class="c-sec-lbl">${esc(s.secBankingMode)}</div>
-      <div class="c-card stack6">
-        ${segBar([s.hostModeBankingSafe, s.hostModeFullAccess], p.overlayHostMode, 'set-host-mode')}
+      ${secLabel(s.secBankingMode, bankReady ? pal.z6 : pal.z3, bankReady ? s.bankingEnvReady : s.bankingEnvAction)}
+      <div class="c-card stack6" style="--card-c:${bankReady ? pal.z6 : pal.z3};">
+        ${segBar([s.hostModeBankingSafe, s.hostModeFullAccess], p.overlayHostMode, 'set-host-mode', pal.z6)}
         <div class="c-desc">${esc(isBank ? s.hostModeBankingSafeDesc : s.hostModeFullAccessDesc)}</div>
         <div class="c-div"></div>
-        ${checkRow('layers', s.permOverlayTitle, s.permOverlayDesc, pm.overlay, s.badgeDone, s.badgeOpen, 'toggle-perm', 'overlay', pal)}
+        ${checkRow('layers', s.permOverlayTitle, s.permOverlayDesc, pm.overlay, s.badgeDone, s.badgeOpen, 'toggle-perm', 'overlay', pal, pal.z6)}
         <div class="c-div"></div>
         ${isBank
-          ? checkRow('shield', s.bankingCheckAccTitle, !pm.accessibility ? s.bankingCheckAccSafe : s.bankingCheckAccWarn, !pm.accessibility, s.badgeSafe, s.badgeTurnOff, 'disable-acc', '', pal, pal.z6)
-          : checkRow('accessibility', s.permAccessibilityTitle, s.permAccessibilityDesc, pm.accessibility, s.badgeDone, s.badgeOpen, 'toggle-perm', 'accessibility', pal)}
+          ? checkRow('verified', s.bankingCheckAccTitle, !pm.accessibility ? s.bankingCheckAccSafe : s.bankingCheckAccWarn, !pm.accessibility, s.badgeSafe, s.badgeTurnOff, 'disable-acc', '', pal, pal.z6)
+          : checkRow('accessibility', s.permAccessibilityTitle, s.permAccessibilityDesc, pm.accessibility, s.badgeDone, s.badgeOpen, 'toggle-perm', 'accessibility', pal, pal.z1)}
         <div class="c-div"></div>
         ${checkRow('dev', s.bankingCheckDevTitle, (!pm.devModeEnabled && !pm.usbDebuggingEnabled) ? s.bankingCheckDevSafe : s.bankingCheckDevWarn, (!pm.devModeEnabled && !pm.usbDebuggingEnabled), s.badgeSafe, s.badgeTurnOff, 'toggle-dev-clean', '', pal, pal.z6)}
         <div class="c-div"></div>
-        <div class="c-row gap8" style="padding:4px 0;">
-          <span class="c-circle-ico">${DI.icons.icon('tune', 15, pal.z1)}</span>
-          <div class="flex1 minw0"><div class="c-row-title">${esc(s.qsTileTipTitle)}</div><div class="c-desc">${esc(s.qsTileTipDesc)}</div></div>
+        <div class="c-row gap8" style="padding:3px 0;">
+          ${iconBadge('timer', pal.z6, 26)}
+          <div class="flex1 minw0"><div class="c-row-title">${esc(s.bankingAutoResumeTitle)}</div><div class="c-desc">${esc(s.bankingAutoResumeDesc)}</div></div>
         </div>
+        ${segBar([s.bankingAutoResumeManual, '3m', '5m', '10m'], autoResIdx, 'set-bank-resume', pal.z6)}
         <div class="c-div"></div>
-        <div class="c-row gap6">${DI.icons.icon('timer', 15, pal.z6)}<strong style="font-size:12px;">${esc(s.bankingAutoResumeTitle)}</strong></div>
-        ${segBar([s.bankingAutoResumeManual, '3m', '5m', '10m'], autoResIdx, 'set-bank-resume')}
-        <div class="c-desc">${esc(s.bankingAutoResumeDesc)}</div>
+        ${switchRow('autoMode', pal.z6, s.bankingAutoTitle, s.bankingAutoDesc, p.bankingAutomationEnabled, 'pref-bool', 'bankingAutomationEnabled')}
+        ${p.bankingAutomationEnabled ? `
+          <div class="c-token-box" style="--tk-c:${pal.z6};">
+            <div class="c-row between">
+              <span class="c-desc">${esc(s.bankingAutoTokenLabel)}</span>
+              <code class="c-token-code tnum">${esc(p.bankingAutomationToken)}</code>
+            </div>
+            <button type="button" class="c-outline-btn" style="--ob-c:${pal.z6};margin-top:6px;" data-cact="copy-bank-auto">
+              ${DI.icons.icon('copy', 13, pal.z6)}<span>${esc(s.bankingAutoCopySetupBtn)}</span>
+            </button>
+          </div>
+        ` : ''}
       </div>
 
-      <div class="c-sec-lbl">${esc(s.secPermissions)}</div>
-      <div class="c-card stack4">
-        ${checkRow('shield', s.permRestrictedTitle, s.permRestrictedDesc, pm.notification || pm.accessibility, s.badgeDone, s.badgeOpen, 'toggle-perm', 'notification', pal)}
+      ${secLabel(s.secPermissions, pal.z1, s.permsProgressBadge(permsGrantedCount, 8))}
+      <div class="c-card stack4" style="--card-c:${pal.z1};">
+        ${checkRow('shield', s.permRestrictedTitle, s.permRestrictedDesc, pm.notification || pm.accessibility, s.badgeDone, s.badgeOpen, 'toggle-perm', 'notification', pal, pal.z6)}
         <div class="c-div"></div>
-        ${checkRow('notifActive', s.permNotifTitle, s.permNotifDesc, pm.notification, s.badgeDone, s.badgeOpen, 'toggle-perm', 'notification', pal)}
+        ${checkRow('notifActive', s.permNotifTitle, s.permNotifDesc, pm.notification, s.badgeDone, s.badgeOpen, 'toggle-perm', 'notification', pal, pal.z5)}
         <div class="c-div"></div>
-        ${checkRow('batteryCharging', s.permBatteryTitle, s.permBatteryDesc, pm.battery, s.badgeDone, s.badgeOpen, 'toggle-perm', 'battery', pal)}
+        ${checkRow('batteryCharging', s.permBatteryTitle, s.permBatteryDesc, pm.battery, s.badgeDone, s.badgeOpen, 'toggle-perm', 'battery', pal, pal.z6)}
         <div class="c-div"></div>
-        ${checkRow('bluetooth', s.permBluetoothTitle, s.permBluetoothDesc, pm.bluetooth, s.badgeDone, s.badgeOpen, 'toggle-perm', 'bluetooth', pal)}
+        ${checkRow('bluetooth', s.permBluetoothTitle, s.permBluetoothDesc, pm.bluetooth, s.badgeDone, s.badgeOpen, 'toggle-perm', 'bluetooth', pal, pal.z2)}
         <div class="c-div"></div>
-        ${checkRow('brightHigh', s.permBrightnessTitle, s.permBrightnessDesc, pm.writeSettings, s.badgeDone, s.badgeOpen, 'toggle-perm', 'writeSettings', pal)}
+        ${checkRow('brightHigh', s.permBrightnessTitle, s.permBrightnessDesc, pm.writeSettings, s.badgeDone, s.badgeOpen, 'toggle-perm', 'writeSettings', pal, pal.z3)}
         <div class="c-div"></div>
-        ${checkRow('calendar', s.permCalendarTitle, s.permCalendarDesc, pm.calendar, s.badgeDone, s.badgeOpen, 'toggle-perm', 'calendar', pal)}
+        ${checkRow('calendar', s.permCalendarTitle, s.permCalendarDesc, pm.calendar, s.badgeDone, s.badgeOpen, 'toggle-perm', 'calendar', pal, pal.z4)}
         <div class="c-div"></div>
-        ${checkRow('location', s.permLocationTitle, s.permLocationDesc, pm.location, s.badgeDone, s.badgeOpen, 'toggle-perm', 'location', pal)}
+        ${checkRow('location', s.permLocationTitle, s.permLocationDesc, pm.location, s.badgeDone, s.badgeOpen, 'toggle-perm', 'location', pal, pal.z8)}
         <div class="c-div"></div>
-        ${checkRow('contactless', s.permUsageNfcTitle, s.permUsageNfcDesc, pm.usageAccess, s.badgeDone, s.badgeOpen, 'toggle-perm', 'usageAccess', pal)}
+        ${checkRow('contactless', s.permUsageNfcTitle, s.permUsageNfcDesc, pm.usageAccess, s.badgeDone, s.badgeOpen, 'toggle-perm', 'usageAccess', pal, pal.z6)}
       </div>
 
-      <div class="c-sec-lbl">${esc(s.secColorOsAdb)}</div>
-      <div class="c-card stack4">
+      ${secLabel(s.secColorOsAdb, pal.z3)}
+      <div class="c-card stack4" style="--card-c:${pal.z3};">
         ${switchRow('notifOff', pal.z3, s.suppressHeadsUpTitle, pm.writeSecure ? s.headsUpStatusAdbGranted : s.headsUpStatusNeedAdb, p.suppressNativeHeadsUp, 'toggle-headsup', '')}
         <div class="c-div"></div>
         ${switchRow('fingerprint', pal.z1, s.fpSoundTitle, pm.fingerprintSoundDisabled ? s.fpSoundDisabledDesc : s.fpSoundEnabledDesc, pm.fingerprintSoundDisabled, 'toggle-perm', 'fingerprintSoundDisabled')}
         <div class="c-div"></div>
         <button type="button" class="c-action-row" data-cact="toggle-adb">
-          <span class="c-sq-ico">${DI.icons.icon('terminal', 15, pal.z1)}</span>
+          ${iconBadge('terminal', pal.z3, 28)}
           <span class="c-row-title flex1">${esc(s.adbCommandsRow)}</span>
           ${DI.icons.icon(st.showAdbCommands ? 'expandLess' : 'expandMore', 18, pal.textSecondary)}
         </button>
@@ -693,55 +842,75 @@
         ` : ''}
       </div>
 
-      <div class="c-sec-lbl">${esc(s.secSafetyUninstall)}</div>
-      <div class="c-card stack8">
+      ${secLabel(s.secSafetyUninstall, pal.z9)}
+      <div class="c-card stack8" style="--card-c:${pal.z9};">
         <div class="c-row gap8">
-          <button type="button" class="c-outline-btn flex1" data-cact="export-json">${DI.icons.icon('upload', 14, pal.z1)}<span>${esc(s.btnExportJson)}</span></button>
-          <button type="button" class="c-outline-btn flex1" data-cact="import-json">${DI.icons.icon('download', 14, pal.z6)}<span>${esc(s.btnImportJson)}</span></button>
+          <button type="button" class="c-outline-btn flex1" style="--ob-c:${pal.z1};" data-cact="export-json">${DI.icons.icon('upload', 14, pal.z1)}<span>${esc(s.btnExportJson)}</span></button>
+          <button type="button" class="c-outline-btn flex1" style="--ob-c:${pal.z6};" data-cact="import-json">${DI.icons.icon('download', 14, pal.z6)}<span>${esc(s.btnImportJson)}</span></button>
         </div>
-        <button type="button" class="c-outline-btn" data-cact="open-dlg" data-val="onboarding">${DI.icons.icon('sparkle', 14, pal.z1)}<span>${esc(s.btnReopenOnboarding)}</span></button>
-        <button type="button" class="c-outline-btn" data-cact="restore-sys">${DI.icons.icon('restore', 14, pal.z1)}<span>${esc(s.btnRestoreDefaults)}</span></button>
+        <button type="button" class="c-outline-btn" style="--ob-c:${pal.z2};" data-cact="copy-diag">${DI.icons.icon('bug', 14, pal.z2)}<span>${esc(s.btnCopyDiagLog)}</span></button>
+        <button type="button" class="c-outline-btn" style="--ob-c:${pal.z1};" data-cact="open-dlg" data-val="onboarding">${DI.icons.icon('sparkle', 14, pal.z1)}<span>${esc(s.btnReopenOnboarding)}</span></button>
+        <button type="button" class="c-outline-btn" style="--ob-c:${pal.z1};" data-cact="restore-sys">${DI.icons.icon('restore', 14, pal.z1)}<span>${esc(s.btnRestoreDefaults)}</span></button>
         <button type="button" class="c-danger-btn" data-cact="open-dlg" data-val="uninstall">${DI.icons.icon('trash', 15, pal.z9)}<span>${esc(s.btnSafeUninstall)}</span></button>
       </div>
     `;
   }
 
-  // --- Shared Companion UI Builders ---
-  function switchHtml(checked, act, val) {
-    return `<button type="button" class="c-switch ${checked ? 'on' : ''}" role="switch" aria-checked="${checked}" data-cact="${act}" ${val ? `data-val="${val}"` : ''}><i></i></button>`;
+  // --- Shared Liquid Glass Companion UI Builders (`LiquidGlass.kt` + `UiComponents.kt`) ---
+  function secLabel(text, col, trailingBadge) {
+    return `<div class="c-sec-hdr">
+      <div class="c-row gap6 minw0">
+        <span class="c-sec-pip" style="background:${col};box-shadow:0 0 8px ${DI.themes.hexAlpha(col, 0.7)};"></span>
+        <div class="c-sec-lbl">${esc(text)}</div>
+      </div>
+      ${trailingBadge ? `<span class="c-zone-badge tnum" style="--zb-c:${col};">${esc(trailingBadge)}</span>` : ''}
+    </div>`;
   }
 
-  function segBar(opts, selectedIdx, act) {
-    return `<div class="c-seg-bar">${opts.map((o, i) => `<button type="button" class="${i === selectedIdx ? 'on' : ''}" data-cact="${act}" data-val="${i}">${esc(o)}</button>`).join('')}</div>`;
+  function iconBadge(ic, tint, size) {
+    const sz = size || 30;
+    const icoSz = Math.round(sz * 0.54);
+    return `<span class="c-sq-ico glass" style="width:${sz}px;height:${sz}px;--ib-c:${tint};background:linear-gradient(145deg,${DI.themes.hexAlpha(tint, 0.24)},${DI.themes.hexAlpha(tint, 0.08)});border-color:${DI.themes.hexAlpha(tint, 0.34)};">${DI.icons.icon(ic, icoSz, tint)}</span>`;
+  }
+
+  function switchHtml(checked, act, val, accentCol) {
+    const style = accentCol ? `style="--sw-c:${accentCol};"` : '';
+    return `<button type="button" class="c-switch ${checked ? 'on' : ''}" ${style} role="switch" aria-checked="${checked}" data-cact="${act}" ${val ? `data-val="${val}"` : ''}><i></i></button>`;
+  }
+
+  function segBar(opts, selectedIdx, act, accentCol) {
+    const style = accentCol ? `style="--seg-c:${accentCol};"` : '';
+    return `<div class="c-seg-bar" ${style}>${opts.map((o, i) => `<button type="button" class="${i === selectedIdx ? 'on' : ''}" data-cact="${act}" data-val="${i}">${esc(o)}</button>`).join('')}</div>`;
   }
 
   function switchRow(ic, tint, title, sub, checked, act, val) {
     return `<div class="c-switch-row">
-      <span class="c-sq-ico" style="background:${DI.themes.hexAlpha(tint, 0.15)};">${DI.icons.icon(ic, 16, tint)}</span>
+      ${iconBadge(ic, tint, 30)}
       <div class="flex1 minw0"><div class="c-row-title">${esc(title)}</div><div class="c-desc">${esc(sub)}</div></div>
-      ${switchHtml(checked, act, val)}
+      ${switchHtml(checked, act, val, tint)}
     </div>`;
   }
 
   function actionRow(ic, tint, title, sub, badge, act, val) {
     return `<button type="button" class="c-action-row" data-cact="${act}" ${val ? `data-val="${val}"` : ''}>
-      <span class="c-sq-ico" style="background:${DI.themes.hexAlpha(tint, 0.15)};">${DI.icons.icon(ic, 16, tint)}</span>
+      ${iconBadge(ic, tint, 30)}
       <div class="flex1 minw0"><div class="c-row-title">${esc(title)}</div><div class="c-desc">${esc(sub)}</div></div>
-      <span class="c-badge-sm tnum">${esc(badge)}</span>
+      <span class="c-badge-sm tnum" style="--bd-c:${tint};">${esc(badge)}</span>
     </button>`;
   }
 
   function checkRow(ic, title, sub, done, doneLbl, openLbl, act, val, pal, customCol) {
     const col = customCol || pal.z1;
     return `<button type="button" class="c-action-row" data-cact="${act}" ${val ? `data-val="${val}"` : ''}>
-      <span class="c-circle-ico" style="background:${done ? DI.themes.hexAlpha(col, 0.18) : ''};">${DI.icons.icon(done ? 'check' : ic, 15, done ? col : pal.textSecondary)}</span>
+      <span class="c-circle-ico" style="${done ? `background:${DI.themes.hexAlpha(col, 0.20)};border-color:${DI.themes.hexAlpha(col, 0.42)};` : ''}">${DI.icons.icon(done ? 'check' : ic, 14.5, done ? col : pal.textSecondary)}</span>
       <div class="flex1 minw0"><div class="c-row-title">${esc(title)}</div><div class="c-desc">${esc(sub)}</div></div>
-      <span class="c-perm-pill ${done ? 'done' : ''}" style="${done ? `color:${col};` : ''}">${esc(done ? doneLbl : openLbl)}</span>
+      <span class="c-perm-pill ${done ? 'done' : ''}" style="${done ? `color:${col};border-color:${DI.themes.hexAlpha(col, 0.35)};background:${DI.themes.hexAlpha(col, 0.14)};` : ''}">${esc(done ? doneLbl : openLbl)}</span>
     </button>`;
   }
 
-  function sliderRow(label, valText, val, min, max, step, key) {
-    return `<div class="c-slider-block">
+  function sliderRow(label, valText, val, min, max, step, key, accentCol) {
+    const sty = accentCol ? `style="--sl-c:${accentCol};"` : '';
+    return `<div class="c-slider-block" ${sty}>
       <div class="c-row between"><span class="c-sl-lbl">${esc(label)}</span><span class="c-sl-val tnum">${esc(valText)}</span></div>
       <input type="range" class="c-range" min="${min}" max="${max}" step="${step}" value="${val}" data-crange="${key}" />
     </div>`;
@@ -750,20 +919,28 @@
   function accordionCard(id, ic, tint, title, summary, testLbl, testAct, testVal, bodyHtml) {
     const open = DI.state.styleOpenCards.has(id);
     const pal = appPalette();
-    return `<div class="c-card acc">
+    return `<div class="c-card acc ${open ? 'open' : ''}" style="--card-c:${tint};">
       <div class="c-acc-hdr">
         <button type="button" class="c-acc-toggle flex1 minw0" data-cact="toggle-acc" data-val="${id}">
-          <span class="c-sq-ico" style="background:${DI.themes.hexAlpha(tint, 0.16)};">${DI.icons.icon(ic, 16, tint)}</span>
+          ${iconBadge(ic, tint, 30)}
           <div class="minw0 flex1"><div class="c-row-title">${esc(title)}</div><div class="c-desc tnum">${esc(summary)}</div></div>
         </button>
-        <button type="button" class="c-test-pill" data-cact="${testAct}" ${testVal ? `data-val="${testVal}"` : ''}>${DI.icons.icon('play', 11, pal.z1)}<span>${esc(testLbl)}</span></button>
-        <button type="button" class="c-acc-chev" data-cact="toggle-acc" data-val="${id}">${DI.icons.icon(open ? 'expandLess' : 'expandMore', 18, pal.textSecondary)}</button>
+        <button type="button" class="c-test-pill" style="--tp-c:${tint};" data-cact="${testAct}" ${testVal ? `data-val="${testVal}"` : ''}>${DI.icons.icon('play', 11, tint)}<span>${esc(testLbl)}</span></button>
+        <button type="button" class="c-acc-chev ${open ? 'open' : ''}" data-cact="toggle-acc" data-val="${id}">${DI.icons.icon('expandMore', 18, open ? tint : pal.textSecondary)}</button>
       </div>
       ${open ? `<div class="c-acc-body">${bodyHtml}</div>` : ''}
     </div>`;
   }
 
-  // --- 3. ALL 9 INTERACTIVE DIALOGS + Custom Pomodoro + Safe Uninstall ---
+  function searchFieldHtml(value, placeholder, accentCol, pal) {
+    return `<div class="c-search-field" style="--sf-c:${accentCol};">
+      ${DI.icons.icon('search', 14, accentCol)}
+      <input type="text" class="c-search-inp" id="dlg-search" value="${esc(value)}" placeholder="${esc(placeholder)}" />
+      ${value ? `<button type="button" class="c-search-clr" data-dact="clear-search">${DI.icons.icon('close', 12.5, pal.textSecondary)}</button>` : ''}
+    </div>`;
+  }
+
+  // --- 3. ALL 9 INTERACTIVE LIQUID GLASS DIALOGS + Custom Pomodoro + Safe Uninstall ---
   function renderDialogs() {
     const bd = document.getElementById('phone-dialog-backdrop');
     if (!bd) return;
@@ -779,20 +956,35 @@
     const pal = appPalette();
     const ovlPal = DI.themes.resolveOverlayPalette(st.prefs.appColorPack, st.customColorOverrides);
 
+    const dlgZones = {
+      calendarAdd: pal.z4,
+      alarmManager: pal.z8,
+      onboarding: [pal.z1, pal.z6, pal.z7][st.onboardingStep] || pal.z1,
+      quickControls: pal.z4,
+      quickApps: pal.z1,
+      allowedNotifs: pal.z5,
+      floatingApps: pal.z5,
+      appRules: pal.z9,
+      weatherCity: pal.z8,
+      customPomo: pal.z4,
+      uninstall: pal.z9
+    };
+    const dlgCol = dlgZones[name] || pal.z1;
+
     let html = '';
     if (name === 'calendarAdd') html = renderCalendarDialog(s, pal, ovlPal);
     else if (name === 'alarmManager') html = renderAlarmDialog(s, pal);
     else if (name === 'onboarding') html = renderOnboardingDialog(s, pal);
     else if (name === 'quickControls') html = renderQuickControlsDialog(s, pal);
     else if (name === 'quickApps') html = renderQuickAppsDialog(s, pal);
-    else if (name === 'allowedNotifs') html = renderAppsToggleDialog(s.allowedNotifDialogTitle, s.allowedNotifDialogDesc, st.prefs.allowedNotificationPackages, 'allowed', s, pal);
-    else if (name === 'floatingApps') html = renderAppsToggleDialog(s.floatingDialogTitle, s.floatingDialogDesc, st.prefs.floatingWindowPackages, 'floating', s, pal);
+    else if (name === 'allowedNotifs') html = renderAppsToggleDialog(s.allowedNotifDialogTitle, s.allowedNotifDialogDesc, st.prefs.allowedNotificationPackages, 'allowed', 'notifActive', pal.z5, s, pal);
+    else if (name === 'floatingApps') html = renderAppsToggleDialog(s.floatingDialogTitle, s.floatingDialogDesc, st.prefs.floatingWindowPackages, 'floating', 'pip', pal.z5, s, pal);
     else if (name === 'appRules') html = renderAppRulesDialog(s, pal);
     else if (name === 'weatherCity') html = renderWeatherDialog(s, pal);
     else if (name === 'customPomo') html = renderCustomPomoDialog(s, pal);
     else if (name === 'uninstall') html = renderUninstallDialog(s, pal);
 
-    bd.innerHTML = `<div class="c-dialog-surface">${html}</div>`;
+    bd.innerHTML = `<div class="c-dialog-surface" style="--dlg-c:${dlgCol};">${html}</div>`;
     if (!dialogBound) bindDialogEvents();
   }
 
@@ -805,12 +997,26 @@
     const saved = DI.state.prefs.customCalendarEvents;
 
     return `
-      <div class="c-row between">
-        <div><div class="dlg-title">${esc(d.id ? s.calendarEditDialogTitle : s.calendarAddDialogTitle)}</div><div class="c-desc">${esc(s.calendarAddDialogSub)}</div></div>
-        <button type="button" class="dlg-x" data-dact="close">${DI.icons.icon('close', 17, pal.textSecondary)}</button>
+      <div class="c-row between gap6">
+        <div class="c-row gap8 flex1 minw0">
+          ${iconBadge('calendar', pal.z4, 30)}
+          <div class="minw0 flex1">
+            <div class="dlg-title">${esc(d.id ? s.calendarEditDialogTitle : s.calendarAddDialogTitle)}</div>
+            <div class="c-desc">${esc(s.calendarAddDialogSub)}</div>
+          </div>
+        </div>
+        <button type="button" class="dlg-x" data-dact="close">${DI.icons.icon('close', 16, pal.textSecondary)}</button>
+      </div>
+      <!-- Google Calendar 2-Way Sync Pill -->
+      <div class="c-row between" style="padding:2px 0;">
+        <span class="dlg-lbl">${esc(s.calendarSyncTargetLabel)}</span>
+        <button type="button" class="c-zone-badge click" style="--zb-c:${d.syncGoogle ? pal.z6 : pal.z4};" data-dact="cal-sync-toggle">
+          ${DI.icons.icon('cloudSync', 11, d.syncGoogle ? pal.z6 : pal.z4)}
+          <span>${esc(d.syncGoogle ? s.calendarSyncGoogleBadge : s.calendarSyncLocalBadge)}</span>
+        </button>
       </div>
       <!-- Live AMOLED 3-Item Card Preview -->
-      <div class="dlg-amoled-preview" style="border-color:${DI.themes.hexAlpha(sw, 0.50)};">
+      <div class="dlg-amoled-preview" style="border-color:${DI.themes.hexAlpha(sw, 0.55)};">
         <span class="ov-cal-bar" style="background:${sw};height:${d.location ? 26 : 18}px;"></span>
         <span class="tnum" style="color:${sw};font-size:10.5px;font-weight:700;min-width:68px;">${rangeTxt}</span>
         <div class="minw0 flex1">
@@ -842,6 +1048,13 @@
           `<button type="button" class="dlg-chip flex1 ${d.repeat === rp ? 'on' : ''}" style="--dc:${sw};" data-dact="cal-rep" data-val="${rp}">${esc(lbl)}</button>`
         ).join('')}
       </div>
+      <div class="c-row between"><span class="dlg-lbl">${esc(s.calendarReminderLabel)}</span>
+        <div class="c-row gap4">
+          ${[0, 15, 30, 60].map(rm =>
+            `<button type="button" class="dlg-chip tnum ${d.reminderMin === rm ? 'on' : ''}" style="--dc:${sw};padding:4px 8px;" data-dact="cal-rem" data-val="${rm}">${esc(rm === 0 ? s.calendarReminderOff : s.calendarReminderMins(rm))}</button>`
+          ).join('')}
+        </div>
+      </div>
       <div class="dlg-swatch-row">
         ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => {
           const c = DI.themes.eventColorSwatch(ovlPal, i);
@@ -869,22 +1082,27 @@
 
   function renderAlarmDialog(s, pal) {
     const a = drafts.alarm;
+    const p = DI.state.prefs;
     const acc = pal.z8;
-    const alarms = DI.state.prefs.customAlarms;
+    const alarms = p.customAlarms;
     const ringtones = ['ColorOS Morning Breeze', 'Gentle Chimes', 'Zen Bell', 'Digital Pulse'];
 
     return `
       <div class="c-row between">
         <div class="c-row gap8">
-          <span class="c-sq-ico" style="background:${DI.themes.hexAlpha(acc, 0.18)};">${DI.icons.icon('alarm', 17, acc)}</span>
+          ${iconBadge('alarm', acc, 30)}
           <div><div class="dlg-title">${esc(s.alarmManagerTitle)}</div><div class="c-desc">${esc(s.alarmManagerSub)}</div></div>
         </div>
-        <button type="button" class="dlg-x" data-dact="close">${DI.icons.icon('close', 17, pal.textSecondary)}</button>
+        <button type="button" class="dlg-x" data-dact="close">${DI.icons.icon('close', 16, pal.textSecondary)}</button>
       </div>
-      <div class="c-row gap8">
-        <button type="button" class="c-solid-btn flex1" style="background:${acc};color:${pal.onPrimary};" data-dact="alarm-new">${DI.icons.icon('add', 15, pal.onPrimary)}<span>${esc(s.alarmAddBtn)}</span></button>
-        <button type="button" class="c-outline-btn flex1" data-dact="alarm-test">${DI.icons.icon('notifActive', 14, acc)}<span>${esc(s.alarmTestRingBtn)}</span></button>
+      <!-- Dual-Engine Target Switcher (v4.5.0 System Clock vs Island Alarm) -->
+      ${segBar([s.alarmTargetSystem, s.alarmTargetIsland], p.alarmSaveToSystemClock ? 0 : 1, 'alarm-target', acc)}
+      <div class="c-desc">${esc(p.alarmSaveToSystemClock ? s.alarmTargetSystemHint : s.alarmTargetIslandHint)}</div>
+      <div class="c-row gap6">
+        <button type="button" class="c-solid-btn flex1" style="background:${acc};color:${pal.onPrimary};" data-dact="alarm-new">${DI.icons.icon('add', 14, pal.onPrimary)}<span>${esc(s.alarmAddBtn)}</span></button>
+        <button type="button" class="c-outline-btn flex1" style="--ob-c:${acc};" data-dact="alarm-test">${DI.icons.icon('notifActive', 13.5, acc)}<span>${esc(s.alarmTestRingBtn)}</span></button>
       </div>
+      ${p.alarmSaveToSystemClock ? `<button type="button" class="c-outline-btn" style="--ob-c:${pal.z1};" data-dact="alarm-open-sys">${DI.icons.icon('openNew', 13.5, pal.z1)}<span>${esc(s.alarmOpenNativeClockBtn)}</span></button>` : ''}
       ${a.editing ? `
         <div class="dlg-subcard" style="border-color:${DI.themes.hexAlpha(acc, 0.45)};">
           <div class="c-row gap8" style="justify-content:center;">
@@ -914,7 +1132,7 @@
           </button>
           <div class="c-row between" style="padding:2px 4px;">
             <div class="c-row gap6">${DI.icons.icon('vibration', 15, acc)}<span style="font-size:11.5px;font-weight:600;">${esc(s.alarmVibrateLabel)}</span></div>
-            <button type="button" class="c-switch ${a.vibrate ? 'on' : ''}" data-dact="alarm-vib"><i></i></button>
+            <button type="button" class="c-switch ${a.vibrate ? 'on' : ''}" style="--sw-c:${acc};" data-dact="alarm-vib"><i></i></button>
           </div>
           <div class="c-row between">
             <button type="button" class="c-text-btn" data-dact="alarm-cancel">${esc(s.cancel)}</button>
@@ -932,7 +1150,7 @@
               </div>
               <div class="c-desc">${al.repeatDaysMask === 0 ? esc(s.alarmRepeatOnce) : (al.repeatDaysMask === 0b1111111 ? esc(s.alarmRepeatEveryday) : (al.repeatDaysMask === 0b0011111 ? esc(s.alarmRepeatWeekdays) : 'Custom'))} • ${esc(al.ringtoneTitle || s.alarmRingtoneDefault)}</div>
             </div>
-            <button type="button" class="c-switch ${al.enabled ? 'on' : ''}" data-dact="alarm-toggle" data-id="${al.id}"><i></i></button>
+            <button type="button" class="c-switch ${al.enabled ? 'on' : ''}" style="--sw-c:${acc};" data-dact="alarm-toggle" data-id="${al.id}"><i></i></button>
             <button type="button" class="dlg-x" data-dact="alarm-del" data-id="${al.id}">${DI.icons.icon('close', 14, pal.textSecondary)}</button>
           </div>
         `).join('')}
@@ -944,20 +1162,23 @@
     const st = DI.state;
     const p = st.prefs;
     const step = st.onboardingStep;
+    const stepCols = [pal.z1, pal.z6, pal.z7];
+    const stepCol = stepCols[step] || pal.z1;
+
     let body = '';
     if (step === 0) {
       body = `
         <div class="dlg-sub-h">${esc(s.onboardingStep1Title)}</div>
-        ${segBar(['EN', 'VI', 'DE'], p.appLanguage === 'vi' ? 1 : (p.appLanguage === 'de-DE' ? 2 : 0), 'ob-lang')}
+        ${segBar(['EN', 'VI', 'DE'], p.appLanguage === 'vi' ? 1 : (p.appLanguage === 'de-DE' ? 2 : 0), 'ob-lang', pal.z1)}
         <div class="c-row gap4">
           ${DI.themes.PACK_ORDER.map(k => {
             const pr = DI.themes.resolveAppPalette(k, p.appThemeMode, null);
-            return `<button type="button" class="dlg-pack-mini ${p.appColorPack === k ? 'on' : ''}" data-dact="ob-pack" data-val="${k}">
-              <i style="background:${pr.z1};"></i><i style="background:${pr.z4};"></i><i style="background:${pr.z6};"></i>
+            return `<button type="button" class="dlg-pack-mini ${p.appColorPack === k ? 'on' : ''}" style="--pm-c:${pr.z1};" data-dact="ob-pack" data-val="${k}">
+              <i style="background:${pr.z1};"></i><i style="background:${pr.z4};"></i><i style="background:${pr.z6};"></i><i style="background:${pr.z7};"></i>
             </button>`;
           }).join('')}
         </div>
-        ${segBar([s.hostModeBankingSafe, s.hostModeFullAccess], p.overlayHostMode, 'ob-host')}
+        ${segBar([s.hostModeBankingSafe, s.hostModeFullAccess], p.overlayHostMode, 'ob-host', pal.z6)}
         <div class="c-desc">${esc(p.overlayHostMode === 0 ? s.hostModeBankingSafeDesc : s.hostModeFullAccessDesc)}</div>
       `;
     } else if (step === 1) {
@@ -972,23 +1193,23 @@
       body = `
         <div class="dlg-sub-h">${esc(s.onboardingStep3Title)}</div>
         <div class="c-desc">${esc(s.onboardingStep3Desc)}</div>
-        ${sliderRow(s.offsetY, Math.round(y) + ' dp', y, 0, 56, 1, 'ob-offset-y')}
-        <button type="button" class="c-outline-btn" data-dact="ob-try-live">${DI.icons.icon('play', 15, pal.z7)}<span>${esc(s.onboardingTryLiveBtn)}</span></button>
+        ${sliderRow(s.offsetY, Math.round(y) + ' dp', y, 0, 56, 1, 'ob-offset-y', pal.z7)}
+        <button type="button" class="c-outline-btn" style="--ob-c:${pal.z7};" data-dact="ob-try-live">${DI.icons.icon('play', 15, pal.z7)}<span>${esc(s.onboardingTryLiveBtn)}</span></button>
       `;
     }
     return `
       <div class="c-row between">
         <div class="c-row gap8">
-          <span class="c-sq-ico" style="background:${DI.themes.hexAlpha(pal.z1, 0.16)};">${DI.icons.icon('sparkle', 17, pal.z1)}</span>
+          ${iconBadge('sparkle', stepCol, 30)}
           <div><div class="dlg-title">${esc(s.onboardingTitle)}</div><div class="c-desc">OPPO A6 Pro 5G • ${esc(s.onboardingStepOf(step + 1, 3))}</div></div>
         </div>
         <button type="button" class="c-text-btn" data-dact="close">${esc(s.onboardingSkip)}</button>
       </div>
-      <div class="c-row gap6">${[0, 1, 2].map(i => `<span class="ob-prog ${i <= step ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="c-row gap6">${[0, 1, 2].map(i => `<span class="ob-prog ${i <= step ? 'on' : ''}" style="${i <= step ? `background:${stepCols[i]};` : ''}"></span>`).join('')}</div>
       ${body}
       <div class="c-row between" style="margin-top:6px;">
         ${step > 0 ? `<button type="button" class="c-text-btn" data-dact="ob-step" data-val="${step - 1}">${esc(s.onboardingBack)}</button>` : '<span></span>'}
-        <button type="button" class="c-solid-btn" style="background:${pal.z1};color:${pal.onPrimary};" data-dact="${step < 2 ? 'ob-step' : 'close'}" data-val="${step + 1}">${esc(step < 2 ? s.onboardingNext : s.onboardingFinish)}</button>
+        <button type="button" class="c-solid-btn" style="background:${stepCol};color:${pal.onPrimary};" data-dact="${step < 2 ? 'ob-step' : 'close'}" data-val="${step + 1}">${esc(step < 2 ? s.onboardingNext : s.onboardingFinish)}</button>
       </div>
     `;
   }
@@ -1007,22 +1228,25 @@
     ];
     const sel = drafts.qcSlots;
     return `
-      <div class="c-row between">
-        <div class="minw0 flex1"><div class="dlg-title">${esc(s.quickControlsDialogTitle(sel.length))}</div><div class="c-desc">${esc(s.quickControlsDialogDesc)}</div></div>
+      <div class="c-row between gap6">
+        <div class="c-row gap8 minw0 flex1">
+          ${iconBadge('widgets', pal.z4, 28)}
+          <div class="minw0 flex1"><div class="dlg-title">${esc(s.quickControlsDialogTitle(sel.length))}</div><div class="c-desc">${esc(s.quickControlsDialogDesc)}</div></div>
+        </div>
         <button type="button" class="c-text-btn" data-dact="qc-reset">${esc(s.defaultBtn)}</button>
-        <button type="button" class="c-text-btn strong" ${sel.length !== 4 ? 'disabled' : ''} data-dact="qc-done">${esc(s.done)}</button>
+        <button type="button" class="c-text-btn strong" style="color:${pal.z4};" ${sel.length !== 4 ? 'disabled' : ''} data-dact="qc-done">${esc(s.done)}</button>
       </div>
       <div class="dlg-scroll-list">
         ${items.map(([key, ic, lbl, desc, col, reqAcc]) => {
           const idx = sel.indexOf(key);
           const on = idx >= 0;
-          return `<button type="button" class="dlg-list-row" data-dact="qc-toggle" data-val="${key}">
-            <span class="c-sq-ico" style="background:${DI.themes.hexAlpha(col, 0.16)};">${DI.icons.icon(ic, 16, col)}</span>
+          return `<button type="button" class="dlg-list-row ${on ? 'selected' : ''}" style="--lr-c:${col};" data-dact="qc-toggle" data-val="${key}">
+            ${iconBadge(ic, col, 28)}
             <div class="minw0 flex1">
-              <div class="c-row gap6"><span class="c-row-title">${esc(lbl)}</span>${reqAcc ? `<span class="c-tag" style="font-size:8.5px;background:${DI.themes.hexAlpha(pal.z6, 0.14)};color:${pal.z6};">${esc(s.quickControlFullModeTag)}</span>` : ''}</div>
+              <div class="c-row gap6"><span class="c-row-title">${esc(lbl)}</span>${reqAcc ? `<span class="c-zone-badge" style="--zb-c:${pal.z6};font-size:8.5px;">${esc(s.quickControlFullModeTag)}</span>` : ''}</div>
               <div class="c-desc">${esc(desc)}</div>
             </div>
-            <span class="dlg-num-badge ${on ? 'on' : ''}">${on ? idx + 1 : ''}</span>
+            <span class="dlg-num-badge ${on ? 'on' : ''}" style="${on ? `background:${col};border-color:${col};` : ''}">${on ? idx + 1 : ''}</span>
           </button>`;
         }).join('')}
       </div>
@@ -1034,41 +1258,47 @@
     const q = drafts.searchQuery.toLowerCase();
     const apps = DI.icons.APP_CATALOG.filter(a => !q || a.name.toLowerCase().includes(q) || a.pkg.includes(q));
     return `
-      <div class="c-row between">
-        <div class="minw0 flex1"><div class="dlg-title">${esc(s.quickAppsDialogTitle(sel.length))}</div><div class="c-desc">${esc(s.quickAppsDialogDesc)}</div></div>
+      <div class="c-row between gap6">
+        <div class="c-row gap8 minw0 flex1">
+          ${iconBadge('apps', pal.z1, 28)}
+          <div class="minw0 flex1"><div class="dlg-title">${esc(s.quickAppsDialogTitle(sel.length))}</div><div class="c-desc">${esc(s.quickAppsDialogDesc)}</div></div>
+        </div>
         <button type="button" class="c-text-btn strong" data-dact="close">${esc(s.done)}</button>
       </div>
-      <input type="text" class="c-input" id="dlg-search" value="${esc(drafts.searchQuery)}" placeholder="${esc(s.searchAppsHint)}" />
+      ${searchFieldHtml(drafts.searchQuery, s.searchAppsHint, pal.z1, pal)}
       <div class="dlg-scroll-list">
         ${apps.map(a => {
           const on = sel.includes(a.pkg);
-          return `<button type="button" class="dlg-list-row" data-dact="qa-toggle" data-val="${a.pkg}">
+          return `<button type="button" class="dlg-list-row ${on ? 'selected' : ''}" style="--lr-c:${pal.z1};" data-dact="qa-toggle" data-val="${a.pkg}">
             ${DI.icons.appBadgeHtml(a.pkg, 30, false)}
             <div class="minw0 flex1"><div class="c-row-title">${esc(a.name)}</div><div class="c-desc">${esc(a.pkg)}</div></div>
-            <span class="dlg-chk ${on ? 'on' : ''}">${on ? DI.icons.icon('check', 13, pal.onPrimary) : ''}</span>
+            <span class="dlg-chk ${on ? 'on' : ''}" style="--ck-c:${pal.z1};">${on ? DI.icons.icon('check', 13, pal.onPrimary) : ''}</span>
           </button>`;
         }).join('')}
       </div>
     `;
   }
 
-  function renderAppsToggleDialog(title, desc, pkgSet, mode, s, pal) {
+  function renderAppsToggleDialog(title, desc, pkgSet, mode, ic, col, s, pal) {
     const q = drafts.searchQuery.toLowerCase();
     const apps = DI.icons.APP_CATALOG.filter(a => !q || a.name.toLowerCase().includes(q) || a.pkg.includes(q));
     return `
-      <div class="c-row between">
-        <div class="minw0 flex1"><div class="dlg-title">${esc(title)}</div><div class="c-desc">${esc(desc)}</div></div>
+      <div class="c-row between gap6">
+        <div class="c-row gap8 minw0 flex1">
+          ${iconBadge(ic, col, 28)}
+          <div class="minw0 flex1"><div class="dlg-title">${esc(title)}</div><div class="c-desc">${esc(desc)}</div></div>
+        </div>
         <button type="button" class="c-text-btn" data-dact="apps-reset" data-val="${mode}">${esc(s.defaultBtn)}</button>
-        <button type="button" class="c-text-btn strong" data-dact="close">${esc(s.done)}</button>
+        <button type="button" class="c-text-btn strong" style="color:${col};" data-dact="close">${esc(s.done)}</button>
       </div>
-      <input type="text" class="c-input" id="dlg-search" value="${esc(drafts.searchQuery)}" placeholder="${esc(s.searchAppsHint)}" />
+      ${searchFieldHtml(drafts.searchQuery, s.searchAppsHint, col, pal)}
       <div class="dlg-scroll-list">
         ${apps.map(a => {
           const on = pkgSet.has(a.pkg);
-          return `<button type="button" class="dlg-list-row" data-dact="apps-toggle" data-val="${mode}:${a.pkg}">
+          return `<button type="button" class="dlg-list-row ${on ? 'selected' : ''}" style="--lr-c:${col};" data-dact="apps-toggle" data-val="${mode}:${a.pkg}">
             ${DI.icons.appBadgeHtml(a.pkg, 28, false)}
             <div class="minw0 flex1"><div class="c-row-title">${esc(a.name)}</div><div class="c-desc">${esc(a.pkg)}</div></div>
-            <span class="dlg-chk ${on ? 'on' : ''}">${on ? DI.icons.icon('check', 13, pal.onPrimary) : ''}</span>
+            <span class="dlg-chk ${on ? 'on' : ''}" style="--ck-c:${col};">${on ? DI.icons.icon('check', 13, pal.onPrimary) : ''}</span>
           </button>`;
         }).join('')}
       </div>
@@ -1080,15 +1310,18 @@
     const q = drafts.searchQuery.toLowerCase();
     const apps = DI.icons.APP_CATALOG.filter(a => !q || a.name.toLowerCase().includes(q));
     return `
-      <div class="c-row between">
-        <div class="minw0 flex1"><div class="dlg-title">${esc(s.appRulesDialogTitle)}</div><div class="c-desc">${esc(s.appRulesDialogDesc)}</div></div>
-        <button type="button" class="c-text-btn strong" data-dact="close">${esc(s.close)}</button>
+      <div class="c-row between gap6">
+        <div class="c-row gap8 minw0 flex1">
+          ${iconBadge('block', pal.z9, 28)}
+          <div class="minw0 flex1"><div class="dlg-title">${esc(s.appRulesDialogTitle)}</div><div class="c-desc">${esc(s.appRulesDialogDesc)}</div></div>
+        </div>
+        <button type="button" class="c-text-btn strong" style="color:${pal.z9};" data-dact="close">${esc(s.close)}</button>
       </div>
-      <input type="text" class="c-input" id="dlg-search" value="${esc(drafts.searchQuery)}" placeholder="${esc(s.searchAppsHint)}" />
+      ${searchFieldHtml(drafts.searchQuery, s.searchAppsHint, pal.z9, pal)}
       <div class="dlg-rules-hdr">
         <span class="flex1">${esc(s.colApp)}</span>
-        <span class="rcol">${esc(s.colHide)}</span>
-        <span class="rcol">${esc(s.colMute)}</span>
+        <span class="rcol" style="color:${pal.z1};">${esc(s.colHide)}</span>
+        <span class="rcol" style="color:${pal.z5};">${esc(s.colMute)}</span>
         <span class="rcol" style="color:${pal.z3};">${esc(s.colSensitive)}</span>
       </div>
       <div class="dlg-scroll-list">
@@ -1098,9 +1331,9 @@
           const l = p.sensitiveNotificationPackages.has(a.pkg);
           return `<div class="dlg-rules-row">
             <div class="minw0 flex1"><div class="c-row-title">${esc(a.name)}</div><div class="c-desc">${esc(a.cat)}</div></div>
-            <button type="button" class="dlg-chk sm ${h ? 'on' : ''}" data-dact="rule-toggle" data-val="hide:${a.pkg}">${h ? DI.icons.icon('check', 11, pal.onPrimary) : ''}</button>
-            <button type="button" class="dlg-chk sm ${m ? 'on' : ''}" data-dact="rule-toggle" data-val="mute:${a.pkg}">${m ? DI.icons.icon('check', 11, pal.onPrimary) : ''}</button>
-            <button type="button" class="dlg-chk sm warn ${l ? 'on' : ''}" data-dact="rule-toggle" data-val="sens:${a.pkg}">${l ? DI.icons.icon('check', 11, pal.onPrimary) : ''}</button>
+            <button type="button" class="dlg-chk sm ${h ? 'on' : ''}" style="--ck-c:${pal.z1};" data-dact="rule-toggle" data-val="hide:${a.pkg}">${h ? DI.icons.icon('check', 11, pal.onPrimary) : ''}</button>
+            <button type="button" class="dlg-chk sm ${m ? 'on' : ''}" style="--ck-c:${pal.z5};" data-dact="rule-toggle" data-val="mute:${a.pkg}">${m ? DI.icons.icon('check', 11, pal.onPrimary) : ''}</button>
+            <button type="button" class="dlg-chk sm ${l ? 'on' : ''}" style="--ck-c:${pal.z3};" data-dact="rule-toggle" data-val="sens:${a.pkg}">${l ? DI.icons.icon('check', 11, pal.onPrimary) : ''}</button>
           </div>`;
         }).join('')}
       </div>
@@ -1113,27 +1346,30 @@
     const q = drafts.searchQuery.toLowerCase();
     const list = DI.util.WEATHER_PRESETS.filter(c => !q || c.city.toLowerCase().includes(q) || c.country.toLowerCase().includes(q));
     return `
-      <div class="c-row between">
-        <div class="minw0 flex1"><div class="dlg-title">${esc(s.weatherDialogTitle)}</div><div class="c-desc">${esc(s.weatherDialogDesc)}</div></div>
-        <button type="button" class="c-text-btn strong" data-dact="close">${esc(s.done)}</button>
+      <div class="c-row between gap6">
+        <div class="c-row gap8 minw0 flex1">
+          ${iconBadge('sunny', pal.z8, 28)}
+          <div class="minw0 flex1"><div class="dlg-title">${esc(s.weatherDialogTitle)}</div><div class="c-desc">${esc(s.weatherDialogDesc)}</div></div>
+        </div>
+        <button type="button" class="c-text-btn strong" style="color:${pal.z8};" data-dact="close">${esc(s.done)}</button>
       </div>
       <div class="dlg-subcard">
         <div class="c-row between">
           <div class="c-row gap8 flex1 minw0">
-            ${DI.icons.icon('myLocation', 17, pal.z1)}
+            ${DI.icons.icon('myLocation', 17, pal.z8)}
             <div class="minw0 flex1"><div class="c-row-title">${esc(s.weatherUseLocTitle)}</div><div class="c-desc">${esc(st.perms.location ? s.weatherUseLocGranted : s.weatherUseLocNeedPerm)}</div></div>
           </div>
-          <button type="button" class="c-switch ${p.weatherUseDeviceLocation ? 'on' : ''}" data-dact="weather-loc"><i></i></button>
+          <button type="button" class="c-switch ${p.weatherUseDeviceLocation ? 'on' : ''}" style="--sw-c:${pal.z8};" data-dact="weather-loc"><i></i></button>
         </div>
       </div>
-      <input type="text" class="c-input" id="dlg-search" value="${esc(drafts.searchQuery)}" placeholder="${esc(s.weatherSearchHint)}" />
-      <div style="font-size:11px;font-weight:700;color:${pal.z1};">${esc(s.weatherCurrentCityLabel(p.weatherCityName))}</div>
+      ${searchFieldHtml(drafts.searchQuery, s.weatherSearchHint, pal.z8, pal)}
+      <div style="font-size:11px;font-weight:700;color:${pal.z8};">${esc(s.weatherCurrentCityLabel(p.weatherCityName))}</div>
       <div class="dlg-scroll-list">
         ${list.map(c => {
           const cur = c.city === p.weatherCityName;
-          return `<button type="button" class="dlg-list-row" data-dact="weather-pick" data-val="${esc(c.city)}">
-            ${DI.icons.icon('location', 16, cur ? pal.z1 : pal.textSecondary)}
-            <div class="minw0 flex1"><div class="c-row-title" style="${cur ? `color:${pal.z1};font-weight:700;` : ''}">${esc(c.city)}</div><div class="c-desc">${esc(c.country)}</div></div>
+          return `<button type="button" class="dlg-list-row ${cur ? 'selected' : ''}" style="--lr-c:${pal.z8};" data-dact="weather-pick" data-val="${esc(c.city)}">
+            ${DI.icons.icon('location', 16, cur ? pal.z8 : pal.textSecondary)}
+            <div class="minw0 flex1"><div class="c-row-title" style="${cur ? `color:${pal.z8};font-weight:700;` : ''}">${esc(c.city)}</div><div class="c-desc">${esc(c.country)}</div></div>
             <span class="tnum" style="font-weight:700;color:${pal.z8};">${c.tempC}°C</span>
           </button>`;
         }).join('')}
@@ -1143,9 +1379,12 @@
 
   function renderCustomPomoDialog(s, pal) {
     return `
-      <div class="dlg-title">${esc(s.pomodoroCustomTitle)}</div>
-      ${sliderRow(s.pomodoroFocusMinLabel, drafts.pomoFocus + 'm', drafts.pomoFocus, 5, 120, 5, 'pomo-focus')}
-      ${sliderRow(s.pomodoroBreakMinLabel, drafts.pomoBreak + 'm', drafts.pomoBreak, 1, 30, 1, 'pomo-break')}
+      <div class="c-row between">
+        <div class="c-row gap8">${iconBadge('pomo', pal.z4, 28)}<div class="dlg-title">${esc(s.pomodoroCustomTitle)}</div></div>
+        <button type="button" class="dlg-x" data-dact="close">${DI.icons.icon('close', 16, pal.textSecondary)}</button>
+      </div>
+      ${sliderRow(s.pomodoroFocusMinLabel, drafts.pomoFocus + 'm', drafts.pomoFocus, 5, 120, 5, 'pomo-focus', pal.z4)}
+      ${sliderRow(s.pomodoroBreakMinLabel, drafts.pomoBreak + 'm', drafts.pomoBreak, 1, 30, 1, 'pomo-break', pal.z6)}
       <div class="c-row between" style="margin-top:8px;">
         <button type="button" class="c-text-btn" data-dact="close">${esc(s.done)}</button>
         <button type="button" class="c-solid-btn" style="background:${pal.z4};color:${pal.onPrimary};" data-dact="pomo-start">${esc(s.pomodoroStartBtn)}</button>
@@ -1155,7 +1394,10 @@
 
   function renderUninstallDialog(s, pal) {
     return `
-      <div class="dlg-title" style="color:${pal.z9};">${esc(s.uninstallDialogTitle)}</div>
+      <div class="c-row gap8">
+        ${iconBadge('trash', pal.z9, 30)}
+        <div class="dlg-title" style="color:${pal.z9};">${esc(s.uninstallDialogTitle)}</div>
+      </div>
       <div class="c-desc" style="font-size:12px;line-height:1.5;">${esc(s.uninstallDialogBody)}</div>
       <div class="c-row between" style="margin-top:10px;">
         <button type="button" class="c-text-btn" data-dact="close">${esc(s.cancel)}</button>
@@ -1192,6 +1434,7 @@
         case 'toggle-bank-pause': st.toggleBankingPause(); break;
         case 'disable-acc-now': st.perms.accessibility = false; st.prefs.overlayHostMode = 0; st.showToast('AccessibilityService.disableSelf() completed ✓'); st.emit('all'); break;
         case 'bank-test-otp': st.triggerNotification('applock', true); break;
+        case 'bank-test-smart-otp': st.triggerSmartOtp(false); break;
         case 'toggle-hide-land': st.prefs.hideInLandscape = !st.prefs.hideInLandscape; st.emit('all'); break;
         case 'game-p0-call': st.triggerCall(true, false); break;
         case 'qs-bt': st.qsShadeOpen = false; st.triggerBluetooth(true); break;
@@ -1286,6 +1529,7 @@
         }
         case 'reset-cal': p.calibration = DI.util.defaultCalibration(); st.showToast('Reset all Home & Lock calibration to defaults'); st.emit('all'); break;
         case 'set-pack': p.appColorPack = val; st.customColorOverrides = null; st.emit('all'); break;
+        case 'toggle-zone-map': st.showZoneMap = !st.showZoneMap; st.emit('all'); break;
         case 'set-font-idx': p.appFontPreset = ['IBM_PLEX_SANS', 'BE_VIETNAM_PRO', 'SYSTEM_ROBOTO'][parseInt(val, 10)] || 'IBM_PLEX_SANS'; st.emit('all'); break;
         case 'set-host-mode': {
           const m = parseInt(val, 10);
@@ -1298,6 +1542,18 @@
         case 'disable-acc': st.perms.accessibility = false; p.overlayHostMode = 0; st.showToast('AccessibilityService.disableSelf() executed ✓'); st.emit('all'); break;
         case 'toggle-dev-clean': st.perms.devModeEnabled = !st.perms.devModeEnabled; st.perms.usbDebuggingEnabled = st.perms.devModeEnabled; st.emit('all'); break;
         case 'set-bank-resume': p.bankingAutoResumeMinutes = [0, 3, 5, 10][parseInt(val, 10)] || 0; st.emit('all'); break;
+        case 'copy-bank-auto': {
+          const txt = `Action: com.oppo.dynamicisland.ACTION_BANKING_PAUSE\nExtra token: ${p.bankingAutomationToken}`;
+          if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+          st.showToast(DI.i18n.t(p.appLanguage).toastBankingAutoCopied);
+          break;
+        }
+        case 'copy-diag': {
+          const txt = `DynamicIsland v5.0.0 | Pack=${p.appColorPack} | Host=${p.overlayHostMode === 0 ? 'BANKING_SAFE' : 'FULL'} | Redacted=true`;
+          if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+          st.showToast('Copied redacted diagnostic log (12 entries) ✓');
+          break;
+        }
         case 'toggle-perm': st.perms[val] = !st.perms[val]; st.emit('all'); break;
         case 'toggle-headsup':
           if (!st.perms.writeSecure) { st.perms.writeSecure = true; p.suppressNativeHeadsUp = true; st.showToast('Simulated ADB WRITE_SECURE_SETTINGS granted & Heads-Up suppressed'); }
@@ -1342,7 +1598,6 @@
         const [, pk, field] = key.split(':');
         p.calibration[pk][field] = num;
       }
-      // Update label live & refresh overlay immediately without losing slider drag!
       const lbl = rng.closest('.c-slider-block')?.querySelector('.c-sl-val');
       if (lbl) {
         if (key === 'auto-collapse') lbl.textContent = p.expandedAutoCollapseSec === 0 ? 'Off' : p.expandedAutoCollapseSec + 's';
@@ -1366,8 +1621,8 @@
     if (name === 'calendarAdd') {
       const editEv = meta?.editId ? st.prefs.customCalendarEvents.find(e => e.id === meta.editId) : null;
       drafts.cal = editEv
-        ? { ...editEv }
-        : { id: 0, title: '', location: '', dateIso: DI.util.toIsoDate(new Date()), startMin: 450, durMin: 90, repeat: 'NONE', colorZone: 0 };
+        ? { reminderMin: 15, syncGoogle: true, ...editEv }
+        : { id: 0, title: '', location: '', dateIso: DI.util.toIsoDate(new Date()), startMin: 450, durMin: 90, repeat: 'NONE', colorZone: 0, reminderMin: 15, syncGoogle: true };
     }
     st.openDialog(name, meta);
   }
@@ -1389,14 +1644,17 @@
 
       switch (act) {
         case 'close': st.closeDialog(); break;
+        case 'clear-search': drafts.searchQuery = ''; renderDialogs(); document.getElementById('dlg-search')?.focus(); break;
+        case 'cal-sync-toggle': drafts.cal.syncGoogle = !drafts.cal.syncGoogle; renderDialogs(); break;
         case 'cal-date': drafts.cal.dateIso = val; renderDialogs(); break;
         case 'cal-start': drafts.cal.startMin = parseInt(val, 10); renderDialogs(); break;
         case 'cal-dur': drafts.cal.durMin = parseInt(val, 10); renderDialogs(); break;
         case 'cal-rep': drafts.cal.repeat = val; renderDialogs(); break;
+        case 'cal-rem': drafts.cal.reminderMin = parseInt(val, 10); renderDialogs(); break;
         case 'cal-col': drafts.cal.colorZone = parseInt(val, 10); renderDialogs(); break;
         case 'cal-load': {
           const ev = p.customCalendarEvents.find(x => x.id === id);
-          if (ev) { drafts.cal = { ...ev }; renderDialogs(); }
+          if (ev) { drafts.cal = { reminderMin: 15, syncGoogle: true, ...ev }; renderDialogs(); }
           break;
         }
         case 'cal-del':
@@ -1412,9 +1670,16 @@
           if (idx >= 0) p.customCalendarEvents[idx] = entry; else p.customCalendarEvents.push(entry);
           st.closeDialog();
           st.openQuickActions(2);
-          st.showToast(`Saved "${title}" to Island Calendar!`);
+          st.showToast(drafts.cal.syncGoogle ? `Synced "${title}" to Google Calendar ✓` : `Saved "${title}" locally!`);
           break;
         }
+        case 'alarm-target':
+          p.alarmSaveToSystemClock = parseInt(val, 10) === 0;
+          renderDialogs();
+          break;
+        case 'alarm-open-sys':
+          st.showToast('Opened OPPO / Google System Clock (P0 Island Mirror Active)');
+          break;
         case 'alarm-new':
           drafts.alarm = { editing: true, id: 0, label: '', hour: 6, minute: 30, repeatMask: 0, ringtone: 'ColorOS Morning Breeze', vibrate: true };
           renderDialogs();
@@ -1450,7 +1715,8 @@
           const idx = p.customAlarms.findIndex(x => x.id === entry.id);
           if (idx >= 0) p.customAlarms[idx] = entry; else p.customAlarms.push(entry);
           drafts.alarm.editing = false;
-          st.showToast(`Alarm set for ${String(entry.hour).padStart(2, '0')}:${String(entry.minute).padStart(2, '0')}`);
+          const timeS = `${String(entry.hour).padStart(2, '0')}:${String(entry.minute).padStart(2, '0')}`;
+          st.showToast(p.alarmSaveToSystemClock ? `Sent ${timeS} alarm to System Clock (P0 mirror ready)` : `Island Alarm set for ${timeS}`);
           st.emit('all');
           break;
         }
@@ -1571,6 +1837,7 @@
       renderCompanionApp();
       renderDialogs();
     },
-    openPreparedDialog
+    openPreparedDialog,
+    springCurveSvg
   };
 })();

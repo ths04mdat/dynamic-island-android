@@ -610,6 +610,22 @@ interface IslandStrings {
     val bankingAutoCopySetupBtn: String
     val toastBankingAutoCopied: String
 
+    // Liquid Glass UI/UX & 9-Zone Semantic Legend
+    val zoneMapTitle: String
+    val zoneMapSubtitle: String
+    val zoneNames: List<String>
+    val zoneRoles: List<String>
+    val zoneMapMediaExemptNote: String
+    val telemetryHostLabel: String
+    val telemetryThemeLabel: String
+    val telemetryPermsLabel: String
+    val telemetryReady: String
+    val telemetryNeedsSetup: (Int) -> String
+    val homeLivePreviewHint: String
+    val permsProgressBadge: (Int, Int) -> String
+    val bankingEnvReady: String
+    val bankingEnvAction: String
+
     fun powerModeLabel(mode: PowerMode): String = when (mode) {
         PowerMode.ECO -> powerEco
         PowerMode.BALANCED -> powerBalanced

@@ -88,6 +88,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
@@ -192,12 +193,25 @@ internal fun ExpandedQuickActionsContent(
     var lastNonZeroVolume by remember { mutableFloatStateOf(volumeFrac.coerceAtLeast(0.45f)) }
     var brightnessFrac by remember { mutableFloatStateOf(controls.getBrightnessFraction()) }
     var isAutoBrightness by remember { mutableStateOf(controls.isAutoBrightnessEnabled()) }
-    val canWriteBrightness = remember { controls.canWriteBrightness() }
+    var canWriteBrightness by remember { mutableStateOf(controls.canWriteBrightness()) }
+    var isDraggingVolume by remember { mutableStateOf(false) }
+    var isDraggingBrightness by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        val current = controls.getMediaVolumeFraction()
-        volumeFrac = current
-        if (current > 0.02f) lastNonZeroVolume = current
+    ObserveSystemVolumeLive(
+        controls = controls,
+        isDragging = isDraggingVolume
+    ) { freshVol ->
+        volumeFrac = freshVol
+        if (freshVol > 0.02f) lastNonZeroVolume = freshVol
+    }
+
+    ObserveSystemBrightnessLive(
+        controls = controls,
+        isDragging = isDraggingBrightness
+    ) { freshBright, freshAuto, freshCanWrite ->
+        brightnessFrac = freshBright
+        isAutoBrightness = freshAuto
+        canWriteBrightness = freshCanWrite
     }
 
     val nextClassSoon = remember(todayEvents) {
@@ -224,10 +238,20 @@ internal fun ExpandedQuickActionsContent(
         ) {
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(Color.White.copy(alpha = 0.09f))
-                    .border(0.7.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(11.dp))
-                    .padding(2.dp),
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.06f))
+                        )
+                    )
+                    .border(
+                        width = 0.75.dp,
+                        brush = Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.08f))
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    .padding(2.5.dp),
                 horizontalArrangement = Arrangement.spacedBy(1.5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -417,6 +441,7 @@ internal fun ExpandedQuickActionsContent(
                     quickControlSlots = quickControlSlots,
                     sleepTimerActive = sleepTimerActive,
                     volumeFrac = volumeFrac,
+                    onVolumeDragChange = { isDraggingVolume = it },
                     onVolumeChange = { v ->
                         coordinator.notifyExpandedUserInteraction()
                         volumeFrac = v
@@ -433,6 +458,7 @@ internal fun ExpandedQuickActionsContent(
                     brightnessFrac = brightnessFrac,
                     isAutoBrightness = isAutoBrightness,
                     canWriteBrightness = canWriteBrightness,
+                    onBrightnessDragChange = { isDraggingBrightness = it },
                     onBrightnessChange = { v ->
                         coordinator.notifyExpandedUserInteraction()
                         if (!controls.canWriteBrightness()) {
@@ -499,11 +525,13 @@ private fun QuickControlsPage(
     quickControlSlots: List<QuickControlAction>,
     sleepTimerActive: Boolean,
     volumeFrac: Float,
+    onVolumeDragChange: (Boolean) -> Unit,
     onVolumeChange: (Float) -> Unit,
     onToggleMute: () -> Unit,
     brightnessFrac: Float,
     isAutoBrightness: Boolean,
     canWriteBrightness: Boolean,
+    onBrightnessDragChange: (Boolean) -> Unit,
     onBrightnessChange: (Float) -> Unit,
     onToggleAutoBrightness: () -> Unit,
     coordinator: IslandStateCoordinator
@@ -803,23 +831,26 @@ private fun QuickControlsPage(
             SlimDraggableBar(
                 fraction = volumeFrac,
                 activeColor = ZoneAudioAccent,
-                trackAlpha = 0.22f,
-                thumbRadiusDp = 5.2.dp,
-                modifier = Modifier.weight(1f).height(22.dp),
+                trackAlpha = 0.25f,
+                trackHeightDp = 7.dp,
+                thumbRadiusDp = 7.5.dp,
+                modifier = Modifier.weight(1f).height(28.dp),
+                onDragStateChange = onVolumeDragChange,
                 onFractionChange = onVolumeChange
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "${(volumeFrac * 100f).roundToInt()}%",
-                color = Color.White.copy(alpha = 0.78f),
-                fontSize = 10.5.sp,
+                color = Color.White.copy(alpha = 0.85f),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                 textAlign = TextAlign.End,
-                modifier = Modifier.width(32.dp)
+                modifier = Modifier.width(34.dp)
             )
         }
 
-        // Row 3: Frosted Slim Brightness Bar + Auto-Brightness Toggle Icon (Zone 3 Bright — Catppuccin Yellow!)
+        // Row 3: Frosted Ergonomic Brightness Bar + Auto-Brightness Toggle Icon (Zone 3 Bright!)
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             FrostedCircleIconButton(
                 icon = if (isAutoBrightness) Icons.Rounded.BrightnessAuto else Icons.Rounded.BrightnessHigh,
@@ -835,9 +866,11 @@ private fun QuickControlsPage(
             SlimDraggableBar(
                 fraction = brightnessFrac,
                 activeColor = WarmAmber,
-                trackAlpha = 0.22f,
-                thumbRadiusDp = 5.2.dp,
-                modifier = Modifier.weight(1f).height(22.dp),
+                trackAlpha = 0.25f,
+                trackHeightDp = 7.dp,
+                thumbRadiusDp = 7.5.dp,
+                modifier = Modifier.weight(1f).height(28.dp),
+                onDragStateChange = onBrightnessDragChange,
                 onFractionChange = onBrightnessChange
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -848,11 +881,11 @@ private fun QuickControlsPage(
                     else -> "${(brightnessFrac * 100f).roundToInt()}%"
                 },
                 color = WarmAmber,
-                fontSize = if (isAutoBrightness && canWriteBrightness) 9.5.sp else 10.5.sp,
-                fontWeight = if (isAutoBrightness && canWriteBrightness) FontWeight.Bold else FontWeight.Normal,
+                fontSize = if (isAutoBrightness && canWriteBrightness) 9.8.sp else 11.sp,
+                fontWeight = FontWeight.SemiBold,
                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                 textAlign = TextAlign.End,
-                modifier = Modifier.width(32.dp).clickable {
+                modifier = Modifier.width(34.dp).clickable {
                     if (!canWriteBrightness) coordinator.requestBrightnessPermissionFromOverlay()
                     else onToggleAutoBrightness()
                 }
@@ -1479,9 +1512,19 @@ private fun QuickAppsDockPage(
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
-                                .clip(RoundedCornerShape(11.dp))
-                                .background(Color.White.copy(alpha = 0.10f))
-                                .border(0.7.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(11.dp)),
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.07f))
+                                    )
+                                )
+                                .border(
+                                    width = 0.75.dp,
+                                    brush = Brush.verticalGradient(
+                                        listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.10f))
+                                    ),
+                                    shape = RoundedCornerShape(12.dp)
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             if (app.icon != null) {

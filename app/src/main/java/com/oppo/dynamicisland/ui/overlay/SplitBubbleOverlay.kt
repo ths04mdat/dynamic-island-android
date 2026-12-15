@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -127,8 +128,14 @@ private fun SecondarySplitBubble(
             .clip(CircleShape)
             .background(AmoledBlack)
             .border(
-                width = 0.95.dp,
-                color = if (adaptiveGlow) accent.copy(alpha = 0.72f) else PastelBlueAccent.copy(alpha = 0.34f),
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    colors = if (adaptiveGlow) {
+                        listOf(Color.White.copy(alpha = 0.32f), accent.copy(alpha = 0.78f), accent.copy(alpha = 0.28f))
+                    } else {
+                        listOf(Color.White.copy(alpha = 0.26f), PastelBlueAccent.copy(alpha = 0.44f), PastelBlueAccent.copy(alpha = 0.16f))
+                    }
+                ),
                 shape = CircleShape
             )
             .clickable(onClick = onClick),

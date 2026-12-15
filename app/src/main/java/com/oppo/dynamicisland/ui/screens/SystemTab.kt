@@ -7,6 +7,8 @@ import android.content.Intent
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,13 +40,14 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DeveloperMode
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
@@ -51,12 +55,8 @@ import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Upload
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -68,13 +68,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.model.AppColorPack
 import com.oppo.dynamicisland.core.model.AppFontPreset
@@ -87,17 +93,28 @@ import com.oppo.dynamicisland.core.settings.SafeSettingsManager
 import com.oppo.dynamicisland.core.util.IslandLogger
 import com.oppo.dynamicisland.service.BankingAutomationReceiver
 import com.oppo.dynamicisland.ui.PermissionSnapshot
+import com.oppo.dynamicisland.ui.theme.LiquidGlassActionButton
+import com.oppo.dynamicisland.ui.theme.LiquidGlassDialogSurface
+import com.oppo.dynamicisland.ui.theme.LiquidGlassIconBadge
+import com.oppo.dynamicisland.ui.theme.LiquidGlassZoneBadge
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoBg
 import com.oppo.dynamicisland.ui.theme.OppoDanger
 import com.oppo.dynamicisland.ui.theme.OppoEmerald
 import com.oppo.dynamicisland.ui.theme.OppoOnPrimary
-import com.oppo.dynamicisland.ui.theme.OppoSurface
 import com.oppo.dynamicisland.ui.theme.OppoSurfaceVariant
 import com.oppo.dynamicisland.ui.theme.OppoTextPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextSecondary
 import com.oppo.dynamicisland.ui.theme.PastelGreen
+import com.oppo.dynamicisland.ui.theme.SemanticZone
 import com.oppo.dynamicisland.ui.theme.ZoneBright
+import com.oppo.dynamicisland.ui.theme.ZoneDanger
+import com.oppo.dynamicisland.ui.theme.ZoneEnergy
+import com.oppo.dynamicisland.ui.theme.ZoneStyle
+import com.oppo.dynamicisland.ui.theme.ZoneSystem
+import com.oppo.dynamicisland.ui.theme.allNineZoneColors
+import com.oppo.dynamicisland.ui.theme.blendColor
+import com.oppo.dynamicisland.ui.theme.liquidGlassTileFill
 import com.oppo.dynamicisland.ui.theme.resolveAppZonePalette
 import com.oppo.dynamicisland.ui.util.PermissionChecker
 import kotlinx.coroutines.launch
@@ -126,52 +143,83 @@ fun SystemTab(
 ) {
     val s = LocalIslandStrings.current
     val context = LocalContext.current
+    val palette = LocalIslandZoneColors.current
     val scope = rememberCoroutineScope()
+    var showZoneMapExpanded by remember { mutableStateOf(true) }
     var showAdbCommands by remember { mutableStateOf(false) }
     var showUninstallDialog by remember { mutableStateOf(false) }
 
     if (showUninstallDialog) {
-        AlertDialog(
+        Dialog(
             onDismissRequest = { showUninstallDialog = false },
-            containerColor = OppoSurface,
-            title = { Text(s.uninstallDialogTitle, color = OppoTextPrimary) },
-            text = {
-                Text(
-                    s.uninstallDialogBody,
-                    color = OppoTextSecondary,
-                    fontSize = 13.sp
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showUninstallDialog = false
-                        scope.launch {
-                            val res = safeSettingsManager.launchSafeUninstall(context)
-                            Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = OppoDanger)
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            LiquidGlassDialogSurface(
+                modifier = Modifier.fillMaxWidth(0.90f),
+                zoneAccent = ZoneDanger
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(s.uninstallConfirm, color = Color.White)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showUninstallDialog = false }) {
-                    Text(s.cancel, color = OppoTextSecondary)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        LiquidGlassIconBadge(
+                            icon = Icons.Rounded.DeleteForever,
+                            tint = ZoneDanger,
+                            size = 38.dp,
+                            iconSize = 20.dp
+                        )
+                        Text(
+                            text = s.uninstallDialogTitle,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = OppoTextPrimary
+                        )
+                    }
+                    Text(
+                        text = s.uninstallDialogBody,
+                        color = OppoTextSecondary,
+                        fontSize = 12.5.sp,
+                        lineHeight = 17.5.sp
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = { showUninstallDialog = false }) {
+                            Text(s.cancel, color = OppoTextSecondary, fontWeight = FontWeight.SemiBold)
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        LiquidGlassActionButton(
+                            label = s.uninstallConfirm,
+                            icon = Icons.Rounded.DeleteForever,
+                            accent = ZoneDanger,
+                            filled = true
+                        ) {
+                            showUninstallDialog = false
+                            scope.launch {
+                                val res = safeSettingsManager.launchSafeUninstall(context)
+                                Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
                 }
             }
-        )
+        }
     }
 
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = FloatingDockBottomClearance),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 0. Language & App Theme Switcher Cards
+        // 0. Language & App Theme Switcher (Zone 1 System)
         item {
-            SectionLabel(s.secLanguage)
-            SettingsGroupCard {
+            SectionLabel(text = s.secLanguage, zoneColor = ZoneSystem)
+            SettingsGroupCard(zoneAccent = ZoneSystem) {
                 Column(modifier = Modifier.padding(vertical = 10.dp)) {
                     SegmentedPillBar(
                         options = listOf(AppLanguage.EN_US.displayName, AppLanguage.VI.displayName, AppLanguage.DE.displayName),
@@ -180,6 +228,7 @@ fun SystemTab(
                             AppLanguage.VI -> 1
                             AppLanguage.DE -> 2
                         },
+                        activeColor = ZoneSystem,
                         onSelect = { idx ->
                             onSelectLanguage(
                                 when (idx) {
@@ -190,12 +239,12 @@ fun SystemTab(
                             )
                         }
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(7.dp))
                     Text(
                         text = s.languageDesc,
                         fontSize = 11.sp,
                         color = OppoTextSecondary,
-                        lineHeight = 14.sp
+                        lineHeight = 14.5.sp
                     )
                 }
                 GroupDivider()
@@ -203,29 +252,33 @@ fun SystemTab(
                     SegmentedPillBar(
                         options = listOf(s.themeDark, s.themeLight, s.themeSystem),
                         selectedIndex = prefs.appThemeMode.id,
+                        activeColor = ZoneSystem,
                         onSelect = { idx -> onSelectThemeMode(AppThemeMode.fromId(idx)) }
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(7.dp))
                     Text(
                         text = s.themeModeDesc,
                         fontSize = 11.sp,
                         color = OppoTextSecondary,
-                        lineHeight = 14.sp
+                        lineHeight = 14.5.sp
                     )
                 }
             }
         }
 
-        // 0.25. v4.3.0 Color Pack (6 Curated 9-Zone Packs) & Typography Selector
+        // 0.25. Color Packs (6 Curated Packs) + Interactive 9-Zone Semantic Map + Typography (Zone 7 Style)
         item {
-            val isDarkNow = LocalIslandZoneColors.current.isDark
-            SectionLabel(s.secColorPackFont)
-            SettingsGroupCard {
+            val isDarkNow = palette.isDark
+            SectionLabel(
+                text = s.secColorPackFont,
+                zoneColor = ZoneStyle,
+                trailing = {
+                    LiquidGlassZoneBadge(text = "9 Zones", tint = ZoneStyle, showDot = true)
+                }
+            )
+            SettingsGroupCard(zoneAccent = ZoneStyle) {
                 Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ColorPackSwatchCard(
                             modifier = Modifier.weight(1f),
                             title = s.colorPackCatppuccin,
@@ -245,10 +298,7 @@ fun SystemTab(
                             onClick = { onSelectColorPack(AppColorPack.PASTEL_OCEAN) }
                         )
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ColorPackSwatchCard(
                             modifier = Modifier.weight(1f),
                             title = s.colorPackRosePine,
@@ -268,10 +318,7 @@ fun SystemTab(
                             onClick = { onSelectColorPack(AppColorPack.NORD_ARCTIC) }
                         )
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ColorPackSwatchCard(
                             modifier = Modifier.weight(1f),
                             title = s.colorPackMatcha,
@@ -298,7 +345,138 @@ fun SystemTab(
                         lineHeight = 14.5.sp
                     )
                 }
+
                 GroupDivider()
+
+                // Live 9-Zone Semantic Color Legend (Interactive & Synced with Active Color Pack!)
+                val zoneChevronRot by animateFloatAsState(
+                    targetValue = if (showZoneMapExpanded) 180f else 0f,
+                    animationSpec = tween(220),
+                    label = "zoneMapChevron"
+                )
+                Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(role = Role.Button) { showZoneMapExpanded = !showZoneMapExpanded }
+                            .padding(vertical = 4.dp, horizontal = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        LiquidGlassIconBadge(
+                            icon = Icons.Rounded.Palette,
+                            tint = ZoneStyle,
+                            size = 32.dp,
+                            iconSize = 17.dp,
+                            cornerRadius = 10.dp
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = s.zoneMapTitle,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = OppoTextPrimary
+                            )
+                            Text(
+                                text = s.zoneMapSubtitle,
+                                fontSize = 10.5.sp,
+                                color = OppoTextSecondary,
+                                lineHeight = 14.sp
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Rounded.ExpandMore,
+                            contentDescription = null,
+                            tint = ZoneStyle,
+                            modifier = Modifier.size(20.dp).rotate(zoneChevronRot)
+                        )
+                    }
+
+                    AnimatedVisibility(visible = showZoneMapExpanded) {
+                        Column(
+                            modifier = Modifier.padding(top = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            SemanticZone.entries.forEach { zone ->
+                                val zColor = zone.color(palette)
+                                val zName = s.zoneNames.getOrNull(zone.index) ?: zone.code
+                                val zRole = s.zoneRoles.getOrNull(zone.index).orEmpty()
+                                val rowShape = RoundedCornerShape(13.dp)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(rowShape)
+                                        .background(liquidGlassTileFill(palette, zColor, selected = false))
+                                        .border(0.75.dp, zColor.copy(alpha = if (palette.isDark) 0.34f else 0.24f), rowShape)
+                                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(26.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(zColor.copy(alpha = if (palette.isDark) 0.22f else 0.16f))
+                                            .border(0.7.dp, zColor.copy(alpha = 0.50f), RoundedCornerShape(8.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(zone.icon, contentDescription = null, tint = zColor, modifier = Modifier.size(14.dp))
+                                    }
+                                    Spacer(modifier = Modifier.width(9.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = zName,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = zColor,
+                                            maxLines = 1
+                                        )
+                                        Text(
+                                            text = zRole,
+                                            fontSize = 10.5.sp,
+                                            color = OppoTextSecondary,
+                                            lineHeight = 13.5.sp,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .size(12.dp)
+                                            .clip(CircleShape)
+                                            .background(zColor)
+                                            .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
+                                    )
+                                }
+                            }
+
+                            // Music Studio Album-Art Dynamic Exemption Note
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(11.dp))
+                                    .background(ZoneSystem.copy(alpha = if (palette.isDark) 0.12f else 0.08f))
+                                    .border(0.7.dp, ZoneSystem.copy(alpha = 0.28f), RoundedCornerShape(11.dp))
+                                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = ZoneSystem, modifier = Modifier.size(14.dp))
+                                Text(
+                                    text = s.zoneMapMediaExemptNote,
+                                    fontSize = 10.5.sp,
+                                    color = OppoTextPrimary,
+                                    lineHeight = 14.sp
+                                )
+                            }
+                        }
+                    }
+                }
+
+                GroupDivider()
+
+                // Typography Selector
                 Column(modifier = Modifier.padding(vertical = 10.dp)) {
                     val fontOptions = listOf(
                         AppFontPreset.IBM_PLEX_SANS to s.fontIbmPlex,
@@ -308,9 +486,10 @@ fun SystemTab(
                     SegmentedPillBar(
                         options = fontOptions.map { it.second },
                         selectedIndex = fontOptions.indexOfFirst { it.first == prefs.appFontPreset }.coerceAtLeast(0),
+                        activeColor = ZoneStyle,
                         onSelect = { idx -> onSelectFontPreset(fontOptions.getOrNull(idx)?.first ?: AppFontPreset.IBM_PLEX_SANS) }
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(7.dp))
                     Text(
                         text = s.fontPresetDesc,
                         fontSize = 11.sp,
@@ -321,18 +500,30 @@ fun SystemTab(
             }
         }
 
-        // 0.5. v4.0.0 Banking-Safe Dual-Mode Engine & Environment Readiness (VietinBank / Techcombank / VCB / Green SM)
+        // 0.5. Banking-Safe Dual-Mode Engine & Environment Readiness (Zone 6 Energy)
         item {
             val isBankingMode = prefs.overlayHostMode == OverlayHostMode.BANKING_SAFE
             val devClean = !permSnap.devModeEnabled && !permSnap.usbDebuggingEnabled
             val accClean = !permSnap.accessibility
+            val bankingAllGood = permSnap.overlay && (!isBankingMode || (accClean && devClean))
 
-            SectionLabel(s.secBankingMode)
-            SettingsGroupCard {
+            SectionLabel(
+                text = s.secBankingMode,
+                zoneColor = ZoneEnergy,
+                trailing = {
+                    LiquidGlassZoneBadge(
+                        text = if (bankingAllGood) s.bankingEnvReady else s.bankingEnvAction,
+                        tint = if (bankingAllGood) ZoneEnergy else ZoneBright,
+                        showDot = true
+                    )
+                }
+            )
+            SettingsGroupCard(zoneAccent = ZoneEnergy) {
                 Column(modifier = Modifier.padding(vertical = 10.dp)) {
                     SegmentedPillBar(
                         options = listOf(s.hostModeBankingSafe, s.hostModeFullAccess),
                         selectedIndex = prefs.overlayHostMode.id,
+                        activeColor = ZoneEnergy,
                         onSelect = { idx -> onSelectOverlayHostMode(OverlayHostMode.fromId(idx)) }
                     )
                     Spacer(modifier = Modifier.height(7.dp))
@@ -349,6 +540,7 @@ fun SystemTab(
                     title = s.permOverlayTitle,
                     subtitle = s.permOverlayDesc,
                     done = permSnap.overlay,
+                    doneColor = ZoneEnergy,
                     onClick = { PermissionChecker.openOverlayPermissionSettings(context) }
                 )
                 GroupDivider()
@@ -369,6 +561,7 @@ fun SystemTab(
                         title = s.permAccessibilityTitle,
                         subtitle = s.permAccessibilityDesc,
                         done = permSnap.accessibility,
+                        doneColor = ZoneEnergy,
                         onClick = { PermissionChecker.openAccessibilitySettings(context) }
                     )
                 }
@@ -385,42 +578,48 @@ fun SystemTab(
                 )
                 GroupDivider()
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier.size(32.dp).clip(CircleShape).background(OppoSurfaceVariant),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Rounded.Tune, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(16.dp))
-                    }
+                    LiquidGlassIconBadge(
+                        icon = Icons.Rounded.Tune,
+                        tint = ZoneSystem,
+                        size = 34.dp,
+                        iconSize = 17.dp,
+                        cornerRadius = 11.dp
+                    )
                     Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(s.qsTileTipTitle, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
-                        Text(s.qsTileTipDesc, fontSize = 11.sp, color = OppoTextSecondary, lineHeight = 14.sp)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(s.qsTileTipTitle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
+                        Text(s.qsTileTipDesc, fontSize = 11.sp, color = OppoTextSecondary, lineHeight = 14.5.sp)
                     }
                 }
                 GroupDivider()
-                // v4.3.0 Banking Auto-Resume Timer
-                Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.Timer, contentDescription = null, tint = PastelGreen, modifier = Modifier.size(16.dp))
-                        Text(s.bankingAutoResumeTitle, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
+                        LiquidGlassIconBadge(
+                            icon = Icons.Rounded.Timer,
+                            tint = ZoneEnergy,
+                            size = 28.dp,
+                            iconSize = 15.dp,
+                            cornerRadius = 9.dp
+                        )
+                        Text(s.bankingAutoResumeTitle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
                     }
                     val options = listOf(0, 3, 5, 10)
                     val selectedIdx = options.indexOf(prefs.bankingAutoResumeMinutes).coerceAtLeast(0)
                     SegmentedPillBar(
                         options = listOf(s.bankingAutoResumeManual, "3m", "5m", "10m"),
                         selectedIndex = selectedIdx,
+                        activeColor = ZoneEnergy,
                         onSelect = { idx -> onSelectBankingAutoResume(options[idx]) }
                     )
-                    Text(s.bankingAutoResumeDesc, fontSize = 11.sp, color = OppoTextSecondary, lineHeight = 14.sp)
+                    Text(s.bankingAutoResumeDesc, fontSize = 11.sp, color = OppoTextSecondary, lineHeight = 14.5.sp)
                 }
                 GroupDivider()
-                // v4.6.0 Zero-Drain Banking Auto-Pause Automation (ColorOS Routines / Tasker / MacroDroid)
                 SettingSwitchRow(
                     icon = Icons.Rounded.AutoAwesome,
-                    iconTint = PastelGreen,
+                    iconTint = ZoneEnergy,
                     title = s.bankingAutoTitle,
                     subtitle = s.bankingAutoDesc,
                     checked = prefs.bankingAutomationEnabled,
@@ -431,47 +630,66 @@ fun SystemTab(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 10.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(OppoBg)
-                            .padding(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(OppoBg.copy(alpha = if (palette.isDark) 0.65f else 0.85f))
+                            .border(0.8.dp, ZoneEnergy.copy(alpha = 0.36f), RoundedCornerShape(14.dp))
+                            .padding(11.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
                             text = "${s.bankingAutoTokenLabel}: ${prefs.bankingAutomationToken}",
                             fontFamily = FontFamily.Monospace,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = PastelGreen
+                            color = ZoneEnergy
                         )
-                        OutlinedButton(
-                            onClick = {
-                                val setupText = buildString {
-                                    appendLine("Action: ${BankingAutomationReceiver.ACTION_SET_BANKING_PAUSE}")
-                                    appendLine("Package: ${context.packageName}")
-                                    appendLine("Extra (String) token = ${prefs.bankingAutomationToken}")
-                                    appendLine("Extra (Boolean) paused = true  (on Banking App open)")
-                                    appendLine("Extra (Boolean) paused = false (on Banking App exit)")
-                                }
-                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                cm?.setPrimaryClip(ClipData.newPlainText("banking_auto_setup", setupText))
-                                Toast.makeText(context, s.toastBankingAutoCopied, Toast.LENGTH_SHORT).show()
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp)
+                        LiquidGlassActionButton(
+                            label = s.bankingAutoCopySetupBtn,
+                            icon = Icons.Rounded.ContentCopy,
+                            accent = ZoneEnergy,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(14.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(s.bankingAutoCopySetupBtn, color = OppoTextPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                            val setupText = buildString {
+                                appendLine("Action: ${BankingAutomationReceiver.ACTION_SET_BANKING_PAUSE}")
+                                appendLine("Package: ${context.packageName}")
+                                appendLine("Extra (String) token = ${prefs.bankingAutomationToken}")
+                                appendLine("Extra (Boolean) paused = true  (on Banking App open)")
+                                appendLine("Extra (Boolean) paused = false (on Banking App exit)")
+                            }
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            cm?.setPrimaryClip(ClipData.newPlainText("banking_auto_setup", setupText))
+                            Toast.makeText(context, s.toastBankingAutoCopied, Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
             }
         }
 
-        // 1. Compact ColorOS Permissions Checklist
+        // 1. Compact ColorOS Permissions Checklist (Zone 1 System)
         item {
-            SectionLabel(s.secPermissions)
-            SettingsGroupCard {
+            val grantedPerms = listOf(
+                permSnap.notification || permSnap.accessibility,
+                permSnap.notification,
+                permSnap.battery,
+                permSnap.bluetooth,
+                permSnap.writeSettings,
+                permSnap.calendar,
+                permSnap.location,
+                permSnap.usageAccess
+            ).count { it }
+
+            SectionLabel(
+                text = s.secPermissions,
+                zoneColor = ZoneSystem,
+                trailing = {
+                    LiquidGlassZoneBadge(
+                        text = s.permsProgressBadge(grantedPerms, 8),
+                        tint = if (grantedPerms >= 5) ZoneEnergy else ZoneSystem,
+                        tabular = true
+                    )
+                }
+            )
+            SettingsGroupCard(zoneAccent = ZoneSystem) {
                 CompactChecklistRow(
                     icon = Icons.Rounded.Security,
                     title = s.permRestrictedTitle,
@@ -538,10 +756,15 @@ fun SystemTab(
             }
         }
 
-        // 2. ColorOS Sound & Optional ADB Mode
+        // 2. ColorOS Sound & Optional ADB Mode (Zone 3 Bright)
         item {
-            SectionLabel(s.secColorOsAdb)
-            SettingsGroupCard {
+            val adbChevronRot by animateFloatAsState(
+                targetValue = if (showAdbCommands) 180f else 0f,
+                animationSpec = tween(200),
+                label = "adbChevron"
+            )
+            SectionLabel(text = s.secColorOsAdb, zoneColor = ZoneBright)
+            SettingsGroupCard(zoneAccent = ZoneBright) {
                 SettingSwitchRow(
                     icon = Icons.Rounded.NotificationsOff,
                     iconTint = ZoneBright,
@@ -570,7 +793,7 @@ fun SystemTab(
                 GroupDivider()
                 SettingSwitchRow(
                     icon = Icons.Rounded.Fingerprint,
-                    iconTint = OppoEmerald,
+                    iconTint = ZoneSystem,
                     title = s.fpSoundTitle,
                     subtitle = if (permSnap.fingerprintSoundDisabled) s.fpSoundDisabledDesc else s.fpSoundEnabledDesc,
                     checked = permSnap.fingerprintSoundDisabled,
@@ -590,23 +813,32 @@ fun SystemTab(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { showAdbCommands = !showAdbCommands }
-                        .padding(vertical = 11.dp),
+                        .heightIn(min = 52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable(role = Role.Button) { showAdbCommands = !showAdbCommands }
+                        .padding(vertical = 10.dp, horizontal = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(OppoSurfaceVariant),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Rounded.Terminal, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(18.dp))
-                    }
+                    LiquidGlassIconBadge(
+                        icon = Icons.Rounded.Terminal,
+                        tint = ZoneSystem,
+                        size = 34.dp,
+                        iconSize = 18.dp,
+                        cornerRadius = 11.dp
+                    )
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text(s.adbCommandsRow, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, color = OppoTextPrimary, modifier = Modifier.weight(1f))
+                    Text(
+                        text = s.adbCommandsRow,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = OppoTextPrimary,
+                        modifier = Modifier.weight(1f)
+                    )
                     Icon(
-                        imageVector = if (showAdbCommands) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                        imageVector = Icons.Rounded.ExpandMore,
                         contentDescription = null,
-                        tint = OppoTextSecondary
+                        tint = OppoTextSecondary,
+                        modifier = Modifier.size(20.dp).rotate(adbChevronRot)
                     )
                 }
 
@@ -619,90 +851,75 @@ fun SystemTab(
             }
         }
 
-        // 3. Backup, Onboarding, Safe Restore & Uninstall
+        // 3. Backup, Onboarding, Safe Restore & Safe Uninstall (Zone 9 Danger)
         item {
-            SectionLabel(s.secSafetyUninstall)
-            SettingsGroupCard {
-                Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // JSON Backup / Restore (Android SAF — 0 storage permissions!)
+            SectionLabel(text = s.secSafetyUninstall, zoneColor = ZoneDanger)
+            SettingsGroupCard(zoneAccent = ZoneDanger) {
+                Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedButton(
-                            onClick = onExportSettingsJson,
+                        LiquidGlassActionButton(
+                            label = s.btnExportJson,
+                            icon = Icons.Rounded.Upload,
+                            accent = ZoneSystem,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(13.dp)
-                        ) {
-                            Icon(Icons.Rounded.Upload, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(s.btnExportJson, color = OppoTextPrimary, fontSize = 12.sp)
-                        }
-                        OutlinedButton(
-                            onClick = onImportSettingsJson,
+                            onClick = onExportSettingsJson
+                        )
+                        LiquidGlassActionButton(
+                            label = s.btnImportJson,
+                            icon = Icons.Rounded.Download,
+                            accent = ZoneEnergy,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(13.dp)
-                        ) {
-                            Icon(Icons.Rounded.Download, contentDescription = null, tint = PastelGreen, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(s.btnImportJson, color = OppoTextPrimary, fontSize = 12.sp)
+                            onClick = onImportSettingsJson
+                        )
+                    }
+
+                    LiquidGlassActionButton(
+                        label = s.btnCopyDiagLog,
+                        icon = Icons.Rounded.Terminal,
+                        accent = ZoneSystem,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        val report = IslandLogger.exportDiagnosticReport()
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        cm?.setPrimaryClip(ClipData.newPlainText("dynamic_island_diag_log", report))
+                        Toast.makeText(
+                            context,
+                            s.toastDiagLogCopied(IslandLogger.entryCount()),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+
+                    LiquidGlassActionButton(
+                        label = s.btnReopenOnboarding,
+                        icon = Icons.Rounded.AutoAwesome,
+                        accent = ZoneStyle,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = onReopenOnboarding
+                    )
+
+                    LiquidGlassActionButton(
+                        label = s.btnRestoreDefaults,
+                        icon = Icons.Rounded.Restore,
+                        accent = ZoneSystem,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        scope.launch {
+                            val res = safeSettingsManager.restoreOriginalSettings()
+                            onRefreshPermissions()
+                            Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
                         }
                     }
 
-                    OutlinedButton(
-                        onClick = {
-                            val report = IslandLogger.exportDiagnosticReport()
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            cm?.setPrimaryClip(ClipData.newPlainText("dynamic_island_diag_log", report))
-                            Toast.makeText(
-                                context,
-                                s.toastDiagLogCopied(IslandLogger.entryCount()),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(13.dp)
+                    LiquidGlassActionButton(
+                        label = s.btnSafeUninstall,
+                        icon = Icons.Rounded.DeleteForever,
+                        danger = true,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Rounded.Terminal, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(s.btnCopyDiagLog, color = OppoTextPrimary, fontSize = 12.5.sp)
-                    }
-
-                    OutlinedButton(
-                        onClick = onReopenOnboarding,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(13.dp)
-                    ) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(s.btnReopenOnboarding, color = OppoTextPrimary, fontSize = 12.5.sp)
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                val res = safeSettingsManager.restoreOriginalSettings()
-                                onRefreshPermissions()
-                                Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(13.dp)
-                    ) {
-                        Icon(Icons.Rounded.Restore, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(s.btnRestoreDefaults, color = OppoTextPrimary, fontSize = 13.sp)
-                    }
-
-                    Button(
-                        onClick = { showUninstallDialog = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(13.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = OppoDanger.copy(alpha = 0.16f))
-                    ) {
-                        Icon(Icons.Rounded.DeleteForever, contentDescription = null, tint = OppoDanger, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(s.btnSafeUninstall, color = OppoDanger, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        showUninstallDialog = true
                     }
                 }
             }
@@ -721,23 +938,25 @@ private fun ColorPackSwatchCard(
     onClick: () -> Unit
 ) {
     val preview = resolveAppZonePalette(pack, isDark)
-    val swatches = listOf(
-        preview.z1System,
-        preview.z4Time,
-        preview.z6Energy,
-        preview.z7Style,
-        preview.z8Weather
+    val swatches = preview.allNineZoneColors()
+    val shape = RoundedCornerShape(16.dp)
+    val cardFill = Brush.verticalGradient(
+        colors = listOf(
+            blendColor(preview.surface, preview.z1System, if (selected) 0.16f else 0.05f).copy(alpha = if (isDark) 0.90f else 0.96f),
+            preview.bg.copy(alpha = if (isDark) 0.86f else 0.92f)
+        )
     )
+
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (selected) OppoEmerald.copy(alpha = 0.14f) else OppoSurfaceVariant.copy(alpha = 0.72f))
+            .clip(shape)
+            .background(cardFill)
             .border(
-                width = if (selected) 1.25.dp else 0.75.dp,
-                color = if (selected) OppoEmerald else OppoSurfaceVariant,
-                shape = RoundedCornerShape(14.dp)
+                width = if (selected) 1.4.dp else 0.8.dp,
+                color = if (selected) preview.z1System else preview.surfaceVariant.copy(alpha = 0.85f),
+                shape = shape
             )
-            .clickable(onClick = onClick)
+            .clickable(role = Role.RadioButton, onClick = onClick)
             .padding(11.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
@@ -750,34 +969,38 @@ private fun ColorPackSwatchCard(
                 text = title,
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.Bold,
-                color = OppoTextPrimary,
-                maxLines = 1
+                color = preview.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
             if (selected) {
                 Box(
                     modifier = Modifier
-                        .size(16.dp)
+                        .size(18.dp)
                         .clip(CircleShape)
-                        .background(OppoEmerald),
+                        .background(preview.z1System),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Check,
                         contentDescription = null,
-                        tint = OppoOnPrimary,
-                        modifier = Modifier.size(11.dp)
+                        tint = preview.onPrimary,
+                        modifier = Modifier.size(12.dp)
                     )
                 }
             }
         }
+        // Complete 9-Zone Spectrum Dots Strip (Z1..Z9)
         Row(
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             swatches.forEach { dotColor ->
                 Box(
                     modifier = Modifier
-                        .size(13.dp)
+                        .size(10.dp)
                         .clip(CircleShape)
                         .background(dotColor)
                 )
@@ -786,8 +1009,9 @@ private fun ColorPackSwatchCard(
         Text(
             text = subtitle,
             fontSize = 10.sp,
-            color = OppoTextSecondary,
-            maxLines = 1
+            color = preview.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -804,41 +1028,45 @@ private fun CompactChecklistRow(
     onClick: () -> Unit
 ) {
     val s = LocalIslandStrings.current
+    val palette = LocalIslandZoneColors.current
     val resolvedDoneBadge = doneBadgeText ?: s.badgeDone
     val resolvedActionBadge = actionBadgeText ?: s.badgeOpen
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
+            .heightIn(min = 54.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 10.dp, horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(if (done) doneColor.copy(alpha = 0.18f) else OppoSurfaceVariant),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = if (done) Icons.Rounded.Check else icon,
-                contentDescription = null,
-                tint = if (done) doneColor else OppoTextSecondary,
-                modifier = Modifier.size(17.dp)
-            )
-        }
+        LiquidGlassIconBadge(
+            icon = if (done) Icons.Rounded.Check else icon,
+            tint = if (done) doneColor else OppoTextSecondary,
+            size = 34.dp,
+            iconSize = 17.dp,
+            cornerRadius = 11.dp
+        )
         Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = OppoTextPrimary)
-            Text(subtitle, fontSize = 11.sp, color = OppoTextSecondary, lineHeight = 14.sp)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
+            Text(subtitle, fontSize = 11.sp, color = OppoTextSecondary, lineHeight = 14.5.sp)
         }
         Spacer(modifier = Modifier.width(8.dp))
+        val pillShape = RoundedCornerShape(10.dp)
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .background(if (done) OppoSurfaceVariant else OppoEmerald)
-                .padding(horizontal = 10.dp, vertical = 5.dp)
+                .clip(pillShape)
+                .background(
+                    if (done) doneColor.copy(alpha = if (palette.isDark) 0.16f else 0.12f)
+                    else OppoEmerald
+                )
+                .border(
+                    width = 0.75.dp,
+                    color = if (done) doneColor.copy(alpha = 0.36f) else Color.White.copy(alpha = 0.25f),
+                    shape = pillShape
+                )
+                .padding(horizontal = 10.dp, vertical = 5.5.dp)
         ) {
             Text(
                 text = if (done) resolvedDoneBadge else resolvedActionBadge,
@@ -853,23 +1081,23 @@ private fun CompactChecklistRow(
 @Composable
 private fun CopyableCommandBox(label: String, command: String, copiedToast: String) {
     val context = LocalContext.current
-    Column {
-        Text(label, fontSize = 11.sp, color = OppoTextSecondary)
-        Spacer(modifier = Modifier.height(3.dp))
+    val palette = LocalIslandZoneColors.current
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = OppoTextSecondary)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(OppoBg)
-                .border(1.dp, OppoSurfaceVariant, RoundedCornerShape(10.dp))
-                .padding(horizontal = 10.dp, vertical = 5.dp),
+                .clip(RoundedCornerShape(12.dp))
+                .background(OppoBg.copy(alpha = if (palette.isDark) 0.65f else 0.82f))
+                .border(0.8.dp, ZoneSystem.copy(alpha = 0.30f), RoundedCornerShape(12.dp))
+                .padding(horizontal = 11.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = command,
                 fontSize = 10.5.sp,
                 fontFamily = FontFamily.Monospace,
-                color = OppoEmerald,
+                color = ZoneSystem,
                 modifier = Modifier.weight(1f)
             )
             IconButton(
@@ -878,9 +1106,9 @@ private fun CopyableCommandBox(label: String, command: String, copiedToast: Stri
                     cm.setPrimaryClip(ClipData.newPlainText("adb_cmd", command))
                     Toast.makeText(context, copiedToast, Toast.LENGTH_SHORT).show()
                 },
-                modifier = Modifier.size(30.dp)
+                modifier = Modifier.size(34.dp)
             ) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy", tint = OppoTextSecondary, modifier = Modifier.size(15.dp))
+                Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy", tint = ZoneSystem, modifier = Modifier.size(16.dp))
             }
         }
     }

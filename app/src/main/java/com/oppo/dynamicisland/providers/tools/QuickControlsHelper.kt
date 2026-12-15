@@ -2,6 +2,7 @@ package com.oppo.dynamicisland.providers.tools
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -52,8 +53,39 @@ class QuickControlsHelper(private val context: Context) {
         return Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALCULATOR)
     }
 
+    @Volatile
+    private var cachedMaxBrightnessScale: Int? = null
+
+    private fun resolveMaxBrightnessScale(currentRaw: Int): Int {
+        val base = cachedMaxBrightnessScale ?: run {
+            val sysMax = try {
+                val res = Resources.getSystem()
+                val id = res.getIdentifier("config_screenBrightnessSettingMaximum", "integer", "android")
+                if (id != 0) res.getInteger(id) else 255
+            } catch (_: Exception) {
+                255
+            }.coerceAtLeast(255)
+            cachedMaxBrightnessScale = sysMax
+            sysMax
+        }
+        val resolved = when {
+            currentRaw <= base -> base
+            currentRaw <= 4095 -> 4095
+            currentRaw <= 8191 -> 8191
+            currentRaw <= 10000 -> 10000
+            else -> currentRaw
+        }
+        if (resolved > base) {
+            cachedMaxBrightnessScale = resolved
+        }
+        return resolved
+    }
+
     fun getMediaVolumeFraction(): Float {
         val am = audioManager ?: return 0.5f
+        if (try { am.isStreamMute(AudioManager.STREAM_MUSIC) } catch (_: Exception) { false }) {
+            return 0f
+        }
         val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         val cur = am.getStreamVolume(AudioManager.STREAM_MUSIC)
         return (cur.toFloat() / max.toFloat()).coerceIn(0f, 1f)
@@ -208,8 +240,8 @@ class QuickControlsHelper(private val context: Context) {
     fun getBrightnessFraction(): Float {
         return try {
             val cur = Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 128)
-            val maxScale = if (cur > 255) 4095f else 255f
-            (cur.toFloat() / maxScale).coerceIn(0.02f, 1f)
+            val maxScale = resolveMaxBrightnessScale(cur).toFloat()
+            (cur.toFloat() / maxScale).coerceIn(0.01f, 1f)
         } catch (_: Exception) {
             0.5f
         }
@@ -219,8 +251,9 @@ class QuickControlsHelper(private val context: Context) {
         if (!canWriteBrightness()) return false
         return try {
             val currentRaw = Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 128)
-            val maxScale = if (currentRaw > 255) 4095 else 255
-            val target = (fraction.coerceIn(0.02f, 1f) * maxScale).roundToInt().coerceIn(5, maxScale)
+            val maxScale = resolveMaxBrightnessScale(currentRaw)
+            val minRaw = (maxScale * 0.015f).roundToInt().coerceAtLeast(3)
+            val target = (fraction.coerceIn(0.01f, 1f) * maxScale).roundToInt().coerceIn(minRaw, maxScale)
             Settings.System.putInt(
                 context.contentResolver,
                 Settings.System.SCREEN_BRIGHTNESS_MODE,

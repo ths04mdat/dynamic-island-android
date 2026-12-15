@@ -8,6 +8,10 @@ import com.oppo.dynamicisland.core.model.resolveEffectiveQuickControlSlots
 import com.oppo.dynamicisland.core.util.DeviceOemProfile
 import com.oppo.dynamicisland.providers.system.SystemEventReceiver
 import com.oppo.dynamicisland.service.OverlayWindowHost
+import com.oppo.dynamicisland.ui.theme.SemanticZone
+import com.oppo.dynamicisland.ui.theme.allNineZoneColors
+import com.oppo.dynamicisland.ui.theme.blendColor
+import com.oppo.dynamicisland.ui.theme.colorFor
 import com.oppo.dynamicisland.ui.theme.resolveAppZonePalette
 import com.oppo.dynamicisland.ui.theme.resolveOverlayZonePalette
 import org.junit.Assert.assertEquals
@@ -136,5 +140,32 @@ class ColorPacksAndOemTest {
         )
         assertFalse(slowUsb.isSuperVooc)
         assertFalse(slowUsb.isFastCharging)
+    }
+
+    @Test
+    fun nineSemanticZones_mapCleanlyAcrossAllPacksAndGlassBlendPreservesContrast() {
+        assertEquals(9, SemanticZone.entries.size)
+        for (pack in AppColorPack.entries) {
+            for (dark in listOf(true, false)) {
+                val pal = resolveAppZonePalette(pack, dark)
+                val allNine = pal.allNineZoneColors()
+                assertEquals(9, allNine.size)
+                SemanticZone.entries.forEachIndexed { idx, zone ->
+                    assertEquals(idx, zone.index)
+                    assertEquals(allNine[idx], pal.colorFor(zone))
+                }
+                // Verify elevated Liquid Glass card surface still satisfies WCAG AA >= 4.5:1 for primary text
+                val elevatedTop = blendColor(
+                    base = if (dark) pal.surface else Color.White,
+                    overlay = pal.z1System,
+                    ratio = if (dark) 0.11f else 0.06f
+                )
+                val glassContrast = contrastRatio(pal.textPrimary, elevatedTop)
+                assertTrue(
+                    "Pack=$pack dark=$dark LiquidGlass elevated contrast=$glassContrast < 4.5",
+                    glassContrast >= 4.5
+                )
+            }
+        }
     }
 }

@@ -1,9 +1,19 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.database.ContentObserver
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -42,13 +52,16 @@ import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,6 +89,7 @@ import com.oppo.dynamicisland.core.model.LoopMode
 import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.core.model.WeatherCondition
 import com.oppo.dynamicisland.core.model.WeatherSnapshot
+import com.oppo.dynamicisland.providers.tools.QuickControlsHelper
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
 import kotlinx.coroutines.delay
@@ -173,6 +187,15 @@ internal fun AmbientPanelBackdrop(
                 ),
                 center = Offset(size.width * 0.84f, size.height * 0.84f),
                 radius = size.width * 0.78f
+            )
+        )
+        // Subtle optical Liquid Glass internal sheen near upper horizon (0% extra battery static draw)
+        drawRect(
+            brush = Brush.verticalGradient(
+                0.0f to Color.White.copy(alpha = if (blendTopCutout) 0.0f else 0.07f),
+                0.22f to Color.White.copy(alpha = 0.045f),
+                0.55f to Color.Transparent,
+                1.0f to primaryGlow.copy(alpha = (0.10f * scale).coerceIn(0.02f, 0.18f))
             )
         )
         if (blendTopCutout) {
@@ -384,10 +407,24 @@ internal fun FrostedCircleIconButton(
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(if (highlighted) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = fillAlpha))
+            .background(
+                Brush.verticalGradient(
+                    colors = if (highlighted) {
+                        listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.15f))
+                    } else {
+                        listOf(Color.White.copy(alpha = fillAlpha + 0.05f), Color.White.copy(alpha = (fillAlpha - 0.03f).coerceAtLeast(0.04f)))
+                    }
+                )
+            )
             .border(
                 width = 0.85.dp,
-                color = if (highlighted) accent.copy(alpha = 0.58f) else Color.White.copy(alpha = borderAlpha),
+                brush = Brush.verticalGradient(
+                    colors = if (highlighted) {
+                        listOf(accent.copy(alpha = 0.72f), accent.copy(alpha = 0.24f))
+                    } else {
+                        listOf(Color.White.copy(alpha = (borderAlpha + 0.10f).coerceAtMost(0.45f)), Color.White.copy(alpha = 0.10f))
+                    }
+                ),
                 shape = CircleShape
             )
             .clickable(onClick = onClick),
@@ -642,10 +679,23 @@ internal fun SoftMediaUtilityIcon(
         modifier = Modifier
             .size(26.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(bg)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        bg.copy(alpha = (bg.alpha + 0.06f).coerceAtMost(0.40f)),
+                        bg
+                    )
+                )
+            )
             .border(
                 width = 0.75.dp,
-                color = if (active) accent.copy(alpha = 0.56f) else Color.White.copy(alpha = 0.16f),
+                brush = Brush.verticalGradient(
+                    colors = if (active) {
+                        listOf(accent.copy(alpha = 0.68f), accent.copy(alpha = 0.22f))
+                    } else {
+                        listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.08f))
+                    }
+                ),
                 shape = RoundedCornerShape(10.dp)
             )
             .clickable(onClick = onClick),
@@ -660,14 +710,23 @@ internal fun SlimDraggableBar(
     fraction: Float,
     activeColor: Color,
     modifier: Modifier = Modifier,
-    trackAlpha: Float = 0.22f,
-    thumbRadiusDp: Dp = 5.5.dp,
+    trackAlpha: Float = 0.24f,
+    trackHeightDp: Dp = 7.dp,
+    thumbRadiusDp: Dp = 7.5.dp,
     enabled: Boolean = true,
+    onDragStateChange: ((Boolean) -> Unit)? = null,
     onFractionChange: (Float) -> Unit
 ) {
     var widthPx by remember { mutableFloatStateOf(1f) }
+    var isDragging by remember { mutableStateOf(false) }
     val latestOnChange by rememberUpdatedState(onFractionChange)
+    val latestOnDragState by rememberUpdatedState(onDragStateChange)
     val clamped = fraction.coerceIn(0f, 1f)
+    val animatedThumbR by animateDpAsState(
+        targetValue = if (isDragging) thumbRadiusDp + 1.2.dp else thumbRadiusDp,
+        animationSpec = tween(durationMillis = 110),
+        label = "sliderThumbR"
+    )
 
     Box(
         modifier = modifier
@@ -681,7 +740,21 @@ internal fun SlimDraggableBar(
                             }
                         }
                         .pointerInput(Unit) {
-                            detectHorizontalDragGestures { change, _ ->
+                            detectHorizontalDragGestures(
+                                onDragStart = { startOffset ->
+                                    isDragging = true
+                                    latestOnDragState?.invoke(true)
+                                    latestOnChange((startOffset.x / widthPx).coerceIn(0f, 1f))
+                                },
+                                onDragEnd = {
+                                    isDragging = false
+                                    latestOnDragState?.invoke(false)
+                                },
+                                onDragCancel = {
+                                    isDragging = false
+                                    latestOnDragState?.invoke(false)
+                                }
+                            ) { change, _ ->
                                 change.consume()
                                 latestOnChange((change.position.x / widthPx).coerceIn(0f, 1f))
                             }
@@ -694,25 +767,46 @@ internal fun SlimDraggableBar(
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val cy = size.height / 2f
-            val trackH = 4.dp.toPx()
-            val thumbR = thumbRadiusDp.toPx()
-            val usableW = (size.width - thumbR * 2f).coerceAtLeast(1f)
-            val thumbX = thumbR + usableW * clamped
+            val trackH = trackHeightDp.toPx()
+            val thumbR = animatedThumbR.toPx()
+            val padX = thumbRadiusDp.toPx()
+            val usableW = (size.width - padX * 2f).coerceAtLeast(1f)
+            val thumbX = padX + usableW * clamped
 
+            // Inactive frosted trough track (thicker, pill-shaped like Companion App sliders)
             drawLine(
                 color = Color.White.copy(alpha = trackAlpha),
-                start = Offset(thumbR, cy),
-                end = Offset(size.width - thumbR, cy),
+                start = Offset(padX, cy),
+                end = Offset(size.width - padX, cy),
                 strokeWidth = trackH,
+                cap = StrokeCap.Round
+            )
+            // Subtle inner specular highlight along top of track
+            drawLine(
+                color = Color.White.copy(alpha = 0.12f),
+                start = Offset(padX, cy - trackH * 0.24f),
+                end = Offset(size.width - padX, cy - trackH * 0.24f),
+                strokeWidth = 1.dp.toPx(),
                 cap = StrokeCap.Round
             )
             if (clamped > 0.005f) {
                 drawLine(
-                    color = activeColor,
-                    start = Offset(thumbR, cy),
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(activeColor.copy(alpha = 0.80f), activeColor),
+                        startX = padX,
+                        endX = thumbX.coerceAtLeast(padX + 1f)
+                    ),
+                    start = Offset(padX, cy),
                     end = Offset(thumbX, cy),
                     strokeWidth = trackH,
                     cap = StrokeCap.Round
+                )
+            }
+            if (enabled) {
+                drawCircle(
+                    color = activeColor.copy(alpha = if (isDragging) 0.44f else 0.28f),
+                    radius = thumbR * 1.46f,
+                    center = Offset(thumbX, cy)
                 )
             }
             drawCircle(
@@ -720,6 +814,152 @@ internal fun SlimDraggableBar(
                 radius = thumbR,
                 center = Offset(thumbX, cy)
             )
+            if (enabled) {
+                drawCircle(
+                    color = activeColor.copy(alpha = 0.55f),
+                    radius = thumbR,
+                    center = Offset(thumbX, cy),
+                    style = Stroke(width = 1.3.dp.toPx())
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Live zero-idle-drain system Media Volume observer — active ONLY while an Expanded Island panel
+ * containing a volume bar is open on screen. Updates instantly when hardware Volume Up/Down keys,
+ * mute switches, Bluetooth earbuds, or ColorOS Control Center adjust system media volume.
+ */
+@Composable
+internal fun ObserveSystemVolumeLive(
+    controls: QuickControlsHelper,
+    isDragging: Boolean,
+    onVolumeChanged: (Float) -> Unit
+) {
+    val context = LocalContext.current
+    val latestIsDragging by rememberUpdatedState(isDragging)
+    val latestOnChanged by rememberUpdatedState(onVolumeChanged)
+
+    DisposableEffect(context, controls) {
+        val appCtx = context.applicationContext ?: context
+        val mainHandler = Handler(Looper.getMainLooper())
+
+        fun syncNow() {
+            if (!latestIsDragging) {
+                latestOnChanged(controls.getMediaVolumeFraction())
+            }
+        }
+
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context?, intent: Intent?) {
+                val action = intent?.action ?: return
+                if (action == "android.media.VOLUME_CHANGED_ACTION") {
+                    val streamType = intent.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1)
+                    if (streamType == -1 || streamType == AudioManager.STREAM_MUSIC) {
+                        syncNow()
+                    }
+                } else {
+                    syncNow()
+                }
+            }
+        }
+
+        val filter = IntentFilter().apply {
+            addAction("android.media.VOLUME_CHANGED_ACTION")
+            addAction("android.media.STREAM_MUTE_CHANGED_ACTION")
+            addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
+        }
+        try {
+            ContextCompat.registerReceiver(appCtx, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+        } catch (_: Exception) {
+        }
+
+        val settingsObserver = object : ContentObserver(mainHandler) {
+            override fun onChange(selfChange: Boolean) {
+                syncNow()
+            }
+        }
+        try {
+            appCtx.contentResolver.registerContentObserver(
+                Settings.System.CONTENT_URI,
+                true,
+                settingsObserver
+            )
+        } catch (_: Exception) {
+        }
+
+        // Sync fresh value immediately upon panel expansion
+        syncNow()
+
+        onDispose {
+            try {
+                appCtx.unregisterReceiver(receiver)
+            } catch (_: Exception) {
+            }
+            try {
+                appCtx.contentResolver.unregisterContentObserver(settingsObserver)
+            } catch (_: Exception) {
+            }
+        }
+    }
+}
+
+/**
+ * Live zero-idle-drain system Screen Brightness & Auto-Brightness observer — active ONLY while
+ * Expanded Quick Controls is open on screen. Updates instantly when ColorOS Control Center
+ * brightness slider or adaptive brightness changes system values.
+ */
+@Composable
+internal fun ObserveSystemBrightnessLive(
+    controls: QuickControlsHelper,
+    isDragging: Boolean,
+    onBrightnessChanged: (fraction: Float, isAuto: Boolean, canWrite: Boolean) -> Unit
+) {
+    val context = LocalContext.current
+    val latestIsDragging by rememberUpdatedState(isDragging)
+    val latestOnChanged by rememberUpdatedState(onBrightnessChanged)
+
+    DisposableEffect(context, controls) {
+        val appCtx = context.applicationContext ?: context
+        val mainHandler = Handler(Looper.getMainLooper())
+
+        fun syncNow() {
+            if (!latestIsDragging) {
+                latestOnChanged(
+                    controls.getBrightnessFraction(),
+                    controls.isAutoBrightnessEnabled(),
+                    controls.canWriteBrightness()
+                )
+            }
+        }
+
+        val observer = object : ContentObserver(mainHandler) {
+            override fun onChange(selfChange: Boolean) {
+                syncNow()
+            }
+        }
+
+        val uris = listOfNotNull(
+            Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS),
+            Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS_MODE),
+            Settings.System.getUriFor("screen_auto_brightness_adj"),
+            Settings.System.getUriFor("screen_brightness_float")
+        )
+        uris.forEach { uri ->
+            try {
+                appCtx.contentResolver.registerContentObserver(uri, false, observer)
+            } catch (_: Exception) {
+            }
+        }
+
+        syncNow()
+
+        onDispose {
+            try {
+                appCtx.contentResolver.unregisterContentObserver(observer)
+            } catch (_: Exception) {
+            }
         }
     }
 }
@@ -791,13 +1031,27 @@ internal fun NotificationPillAction(
 ) {
     Row(
         modifier = modifier
-            .height(34.dp)
-            .clip(RoundedCornerShape(17.dp))
-            .background(if (highlighted) accent.copy(alpha = 0.26f) else Color.White.copy(alpha = 0.11f))
+            .height(35.dp)
+            .clip(RoundedCornerShape(17.5.dp))
+            .background(
+                Brush.verticalGradient(
+                    colors = if (highlighted) {
+                        listOf(accent.copy(alpha = 0.34f), accent.copy(alpha = 0.19f))
+                    } else {
+                        listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.08f))
+                    }
+                )
+            )
             .border(
-                width = 0.8.dp,
-                color = if (highlighted) accent.copy(alpha = 0.52f) else Color.White.copy(alpha = 0.20f),
-                shape = RoundedCornerShape(17.dp)
+                width = 0.85.dp,
+                brush = Brush.verticalGradient(
+                    colors = if (highlighted) {
+                        listOf(accent.copy(alpha = 0.68f), accent.copy(alpha = 0.24f))
+                    } else {
+                        listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.10f))
+                    }
+                ),
+                shape = RoundedCornerShape(17.5.dp)
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 11.dp),
@@ -832,10 +1086,24 @@ internal fun FrostedQuickTile(
             modifier = Modifier
                 .size(circleSize)
                 .clip(CircleShape)
-                .background(if (highlighted) highlightAccent.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.10f))
+                .background(
+                    Brush.verticalGradient(
+                        colors = if (highlighted) {
+                            listOf(highlightAccent.copy(alpha = 0.34f), highlightAccent.copy(alpha = 0.18f))
+                        } else {
+                            listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.07f))
+                        }
+                    )
+                )
                 .border(
                     width = 0.9.dp,
-                    color = if (highlighted) highlightAccent.copy(alpha = 0.68f) else Color.White.copy(alpha = 0.24f),
+                    brush = Brush.verticalGradient(
+                        colors = if (highlighted) {
+                            listOf(highlightAccent.copy(alpha = 0.78f), highlightAccent.copy(alpha = 0.28f))
+                        } else {
+                            listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.10f))
+                        }
+                    ),
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center

@@ -1,6 +1,7 @@
 package com.oppo.dynamicisland.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -46,7 +46,6 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.WbSunny
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +57,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -75,8 +76,10 @@ import com.oppo.dynamicisland.ui.FloatingAppsPickerDialog
 import com.oppo.dynamicisland.ui.QuickAppsPickerDialog
 import com.oppo.dynamicisland.ui.QuickControlsPickerDialog
 import com.oppo.dynamicisland.ui.WeatherCityPickerDialog
+import com.oppo.dynamicisland.ui.theme.LiquidGlassIconBadge
+import com.oppo.dynamicisland.ui.theme.LiquidGlassZoneBadge
+import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoOnPrimary
-import com.oppo.dynamicisland.ui.theme.OppoSurfaceVariant
 import com.oppo.dynamicisland.ui.theme.OppoTextPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextSecondary
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
@@ -89,6 +92,7 @@ import com.oppo.dynamicisland.ui.theme.ZoneStyle
 import com.oppo.dynamicisland.ui.theme.ZoneSystem
 import com.oppo.dynamicisland.ui.theme.ZoneTime
 import com.oppo.dynamicisland.ui.theme.ZoneWeather
+import com.oppo.dynamicisland.ui.theme.liquidGlassTileFill
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -105,6 +109,7 @@ fun ModulesTab(
     onRequestLocationPermission: () -> Unit
 ) {
     val s = LocalIslandStrings.current
+    val palette = LocalIslandZoneColors.current
     val scope = rememberCoroutineScope()
     var showBlacklistDialog by remember { mutableStateOf(false) }
     var showAllowedNotifDialog by remember { mutableStateOf(false) }
@@ -196,16 +201,27 @@ fun ModulesTab(
     }
 
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = FloatingDockBottomClearance),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // 1. Battery & Performance (Zone 6 Energy + Zone 2 Audio Cache)
         item {
-            SectionLabel(s.secBatteryPerf)
-            SettingsGroupCard {
+            SectionLabel(
+                text = s.secBatteryPerf,
+                zoneColor = ZoneEnergy,
+                trailing = {
+                    LiquidGlassZoneBadge(
+                        text = s.powerModeLabel(prefs.powerMode),
+                        tint = ZoneEnergy
+                    )
+                }
+            )
+            SettingsGroupCard(zoneAccent = ZoneEnergy) {
                 Column(modifier = Modifier.padding(vertical = 10.dp)) {
                     SegmentedPillBar(
                         options = listOf(s.powerEco, s.powerBalanced, s.powerSmooth),
                         selectedIndex = prefs.powerMode.id,
+                        activeColor = ZoneEnergy,
                         onSelect = { idx ->
                             scope.launch { prefsRepo.setPowerMode(PowerMode.fromId(idx)) }
                         }
@@ -219,30 +235,51 @@ fun ModulesTab(
                         },
                         fontSize = 11.sp,
                         lineHeight = 15.sp,
-                        fontWeight = FontWeight.Normal,
                         color = OppoTextSecondary
                     )
                 }
                 GroupDivider()
-                // Battery Protection Charge Limit Alert (0% drain when unplugged!)
-                Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.BatteryChargingFull, contentDescription = null, tint = ZoneEnergy, modifier = Modifier.size(17.dp))
-                        Text(s.chargeLimitAlertTitle, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = OppoTextPrimary)
+                // Battery Protection Charge Limit Alert (Zone 6 Energy)
+                Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        LiquidGlassIconBadge(
+                            icon = Icons.Rounded.BatteryChargingFull,
+                            tint = ZoneEnergy,
+                            size = 32.dp,
+                            iconSize = 17.dp,
+                            cornerRadius = 10.dp
+                        )
+                        Text(
+                            text = s.chargeLimitAlertTitle,
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = OppoTextPrimary
+                        )
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         listOf(0, 80, 85, 90, 95, 100).forEach { pct ->
                             val selected = prefs.chargeLimitAlertPct == pct
+                            val chipShape = RoundedCornerShape(10.dp)
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(9.dp))
-                                    .background(if (selected) ZoneEnergy else OppoSurfaceVariant)
-                                    .clickable { scope.launch { prefsRepo.setChargeLimitAlertPct(pct) } }
-                                    .padding(vertical = 6.dp),
+                                    .height(34.dp)
+                                    .clip(chipShape)
+                                    .background(
+                                        if (selected) ZoneEnergy
+                                        else liquidGlassTileFill(palette, ZoneEnergy, selected = false)
+                                    )
+                                    .border(
+                                        width = 0.75.dp,
+                                        color = if (selected) Color.White.copy(alpha = 0.32f) else ZoneEnergy.copy(alpha = 0.22f),
+                                        shape = chipShape
+                                    )
+                                    .clickable(role = Role.RadioButton) {
+                                        scope.launch { prefsRepo.setChargeLimitAlertPct(pct) }
+                                    },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -250,7 +287,7 @@ fun ModulesTab(
                                     fontSize = 10.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
-                                    color = if (selected) OppoOnPrimary else OppoTextSecondary,
+                                    color = if (selected) OppoOnPrimary else OppoTextPrimary,
                                     maxLines = 1
                                 )
                             }
@@ -276,9 +313,10 @@ fun ModulesTab(
             }
         }
 
+        // 2. Notifications, Calls & Privacy (Zone 5 Comms)
         item {
-            SectionLabel(s.secNotifCalls)
-            SettingsGroupCard {
+            SectionLabel(text = s.secNotifCalls, zoneColor = ZoneComms)
+            SettingsGroupCard(zoneAccent = ZoneComms) {
                 SettingSwitchRow(
                     icon = Icons.Rounded.MarkChatUnread,
                     iconTint = ZoneComms,
@@ -363,9 +401,10 @@ fun ModulesTab(
             }
         }
 
+        // 3. Live Activities, VN Daily & Study Utilities (Zone 4 Time + Zone 8 Weather)
         item {
-            SectionLabel(s.secLiveMulti)
-            SettingsGroupCard {
+            SectionLabel(text = s.secLiveMulti, zoneColor = ZoneTime)
+            SettingsGroupCard(zoneAccent = ZoneTime) {
                 SettingSwitchRow(
                     icon = Icons.Rounded.Timer,
                     iconTint = ZoneTime,
@@ -460,9 +499,10 @@ fun ModulesTab(
             }
         }
 
+        // 4. Visual Effects & Hardware Privacy (Zone 7 Style)
         item {
-            SectionLabel(s.secVisualEffects)
-            SettingsGroupCard {
+            SectionLabel(text = s.secVisualEffects, zoneColor = ZoneStyle)
+            SettingsGroupCard(zoneAccent = ZoneStyle) {
                 SettingSwitchRow(
                     icon = Icons.Rounded.PrivacyTip,
                     iconTint = ZoneEnergy,
@@ -545,10 +585,11 @@ fun ModulesTab(
                     onCheckedChange = { scope.launch { prefsRepo.setShowNetworkSpeedOnIdlePill(it) } }
                 )
                 if (prefs.alwaysOnPill && prefs.showNetworkSpeedOnIdlePill) {
-                    Column(modifier = Modifier.padding(bottom = 10.dp)) {
+                    Column(modifier = Modifier.padding(top = 4.dp, bottom = 10.dp)) {
                         SegmentedPillBar(
                             options = listOf(s.idleModeNet, s.idleModeWeather, s.idleModeClock),
                             selectedIndex = prefs.idlePillInfoMode.id,
+                            activeColor = ZoneSystem,
                             onSelect = { idx ->
                                 scope.launch { prefsRepo.setIdlePillInfoMode(IdlePillInfoMode.fromId(idx)) }
                             }
@@ -558,9 +599,10 @@ fun ModulesTab(
             }
         }
 
+        // 5. Gestures & Context (Zone 7 Style + Zone 3 Bright)
         item {
-            SectionLabel(s.secGesturesContext)
-            SettingsGroupCard {
+            SectionLabel(text = s.secGesturesContext, zoneColor = ZoneBright)
+            SettingsGroupCard(zoneAccent = ZoneBright) {
                 SettingSwitchRow(
                     icon = Icons.Rounded.TouchApp,
                     iconTint = ZoneStyle,
@@ -584,7 +626,8 @@ fun ModulesTab(
                         label = s.autoCollapseTitle,
                         valueText = if (prefs.expandedAutoCollapseSec == 0) s.autoCollapseOff else "${prefs.expandedAutoCollapseSec}s",
                         value = prefs.expandedAutoCollapseSec.toFloat(),
-                        range = 0f..60f
+                        range = 0f..60f,
+                        accent = ZoneStyle
                     ) { v ->
                         val sec = v.roundToInt()
                         val snapped = when {

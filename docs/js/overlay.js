@@ -1,4 +1,4 @@
-/* Dynamic Island v4.4.4 — 120Hz Interactive Overlay Renderer & Pointer Gesture Engine */
+/* Dynamic Island v5.0.0 — 120Hz Liquid Glass Interactive Overlay Renderer & Pointer Gesture Engine */
 (function () {
   const DI = (window.DI = window.DI || {});
 
@@ -27,6 +27,7 @@
       case 'charging':
       case 'wallet':
       case 'nav': return DI.themes.deriveZoneAmbientPair(z.z6);
+      case 'vn_live': return DI.themes.deriveZoneAmbientPair(item.brandColor || z.z6);
       case 'alarm': return DI.themes.deriveZoneAmbientPair(z.z8);
       case 'notification': return DI.themes.deriveZoneAmbientPair(z.z5);
       case 'bluetooth':
@@ -95,19 +96,20 @@
         else if (item?.type === 'quick_actions') {
           const hasPin = item.pageIndex === 0 && p.quickStudyPinEnabled;
           const hasTorch = item.pageIndex === 0 && r.isTorchOn;
-          const minQ = (hasTorch && hasPin) ? 316 : (hasTorch ? 286 : (hasPin ? 284 : (item.pageIndex === 2 ? (r.calendarWeekMode ? 304 : 278) : 248)));
+          const minQ = (hasTorch && hasPin) ? 324 : (hasTorch ? 294 : (hasPin ? 292 : (item.pageIndex === 2 ? (r.calendarWeekMode ? 304 : 278) : 256)));
           h = Math.max(baseH, minQ);
         } else if (item?.type === 'media') {
-          const minM = r.isQueueOpen ? Math.max(baseH + 112, 348)
-            : (r.isLyricsEnabled && p.lyricsTwoLineMode ? Math.max(baseH + 114, 356)
-            : (r.isLyricsEnabled ? Math.max(baseH + 76, 316)
-            : (r.isSleepTimerMenuOpen ? Math.max(baseH + 46, 286) : Math.max(baseH, 240))));
+          const minM = r.isQueueOpen ? Math.max(baseH + 116, 352)
+            : (r.isLyricsEnabled && p.lyricsTwoLineMode ? Math.max(baseH + 118, 360)
+            : (r.isLyricsEnabled ? Math.max(baseH + 80, 320)
+            : (r.isSleepTimerMenuOpen ? Math.max(baseH + 50, 290) : Math.max(baseH, 246))));
           h = minM;
         } else if (item?.type === 'alarm') h = Math.max(baseH, 188);
         else if (item?.type === 'call') h = Math.max(baseH, 198);
         else if (item?.type === 'wallet') h = Math.max(baseH, 174);
         else if (item?.type === 'timer') h = Math.max(baseH, item.isPomodoro ? 204 : 172);
         else if (item?.type === 'nav') h = Math.max(baseH, 174);
+        else if (item?.type === 'vn_live') h = Math.max(baseH, 184);
         else if (item?.type === 'download') h = Math.max(baseH, 168);
         else h = Math.max(baseH, 158);
         rad = Math.min(48, Math.max(8, prof.expandedCornerRadiusDp));
@@ -123,6 +125,7 @@
     else if (it?.type === 'call') borderCol = DI.themes.hexAlpha(z.z6, 0.65);
     else if (it?.type === 'charging' && p.superVoocEffectEnabled) borderCol = DI.themes.hexAlpha(z.z6, 0.65);
     else if (it?.type === 'wallet') borderCol = DI.themes.hexAlpha(z.z6, 0.65);
+    else if (it?.type === 'vn_live') borderCol = DI.themes.hexAlpha(it.brandColor || z.z6, 0.68);
     else if (it?.type === 'alarm') borderCol = DI.themes.hexAlpha(z.z8, 0.72);
     else if (it?.type === 'timer') borderCol = DI.themes.hexAlpha(it.kind === 'POMODORO_BREAK' ? z.z6 : z.z4, 0.62);
     else if (it?.type === 'quick_actions') borderCol = DI.themes.hexAlpha(it.pageIndex === 2 ? z.z4 : z.z1, 0.54);
@@ -309,6 +312,20 @@
           <div class="ov-side right">${ringBadgeHtml(item.progress / 100, col, item.progress + '%', 'dlPct')}</div>
         </div>`;
       }
+      if (item.type === 'vn_live') {
+        const col = item.brandColor || z.z6;
+        return `<div class="ov-split-row">
+          <div class="ov-side left">
+            ${DI.icons.appBadgeHtml(item.sourcePackage, 20, false)}
+            <span class="ov-compact-title tnum" style="font-weight:700;">${esc(item.plate)}</span>
+          </div>
+          <div class="ov-cam-gap"></div>
+          <div class="ov-side right">
+            ${DI.icons.icon(item.iconName || 'car', 13, col)}
+            <span class="tnum" style="color:${col};font-size:11px;font-weight:700;">${esc(item.etaText)}</span>
+          </div>
+        </div>`;
+      }
     }
 
     // 3. TRANSIENT ALERTS (P1)
@@ -390,6 +407,7 @@
       }
       if (item.type === 'notification') {
         const hidden = item.forceMaskAlways || (maskLocked && item.isSensitive);
+        const showOtp = !hidden && item.otpCode && p.smartOtpCopyEnabled;
         return `<div class="ov-split-row">
           <div class="ov-side left">
             ${DI.icons.appBadgeHtml(item.sourcePackage, 22, false)}
@@ -397,8 +415,9 @@
           </div>
           <div class="ov-cam-gap"></div>
           <div class="ov-side right">
-            <span class="ov-compact-sub">${esc(hidden ? s.sensitiveNotifShort : item.messageText)}</span>
-            ${hidden ? DI.icons.icon('lock', 12.5, z.z5) : `<span style="width:7px;height:7px;border-radius:50%;background:${z.z5};flex:none;"></span>`}
+            ${showOtp
+              ? `<button type="button" class="ov-otp-mini-btn tnum" style="background:${DI.themes.hexAlpha(z.z6, 0.24)};border-color:${DI.themes.hexAlpha(z.z6, 0.55)};color:${z.z6};" data-action="otp-copy" data-val="${esc(item.otpCode)}">${DI.icons.icon('copy', 10.5, z.z6)}<span>${esc(item.otpCode)}</span></button>`
+              : `<span class="ov-compact-sub">${esc(hidden ? s.sensitiveNotifShort : item.messageText)}</span>${hidden ? DI.icons.icon('lock', 12.5, z.z5) : `<span style="width:7px;height:7px;border-radius:50%;background:${z.z5};flex:none;"></span>`}`}
           </div>
         </div>`;
       }
@@ -412,6 +431,7 @@
       if (item.type === 'notification') return renderExpandedNotif(item, maskLocked, z, s);
       if (item.type === 'timer') return renderExpandedTimer(item, z, s);
       if (item.type === 'nav') return renderExpandedNav(item, z, s);
+      if (item.type === 'vn_live') return renderExpandedVnLive(item, z, s);
       if (item.type === 'download') return renderExpandedDownload(item, z, s);
       if (item.type === 'charging') return renderExpandedCharging(item, z, s);
       if (item.type === 'bluetooth') return renderExpandedBluetooth(item, z, s);
@@ -640,6 +660,7 @@
         </div>
       ` : `
         <div class="ov-btn-row">
+          ${(!hidden && item.otpCode && p.smartOtpCopyEnabled) ? `<button type="button" class="ov-solid-btn flex1 tnum" style="background:${z.z6};color:${z.onPrimary};" data-action="otp-copy" data-val="${esc(item.otpCode)}">${DI.icons.icon('copy', 14, z.onPrimary)}<span>${esc(s.otpCopyBtn(item.otpCode))}</span></button>` : ''}
           ${(item.canDirectReply && !hidden) ? `<button type="button" class="ov-pill-btn on flex1" style="--btn-c:${z.z5};" data-action="notif-reply-open">${DI.icons.icon('reply', 14, z.z5)}<span>${esc(s.quickReply)}</span></button>` : ''}
           <button type="button" class="ov-pill-btn flex1" style="--btn-c:${z.z5};" data-action="notif-mark-read">${DI.icons.icon('doneAll', 14, '#FFF')}<span>${esc(s.markRead)}</span></button>
         </div>
@@ -697,6 +718,34 @@
       <div class="ov-btn-row">
         <button type="button" class="ov-pill-btn on flex1" style="--btn-c:${z.z6};" data-action="nav-open">${DI.icons.icon('nav', 14, z.z6)}<span>${esc(s.openGoogleMaps)}</span></button>
         <button type="button" class="ov-pill-btn" style="padding:0 12px;" data-action="nav-close">${DI.icons.icon('close', 14, z.z9)}<span>${esc(s.close)}</span></button>
+      </div>
+    </div>`;
+  }
+
+  function renderExpandedVnLive(item, z, s) {
+    const col = item.brandColor || z.z6;
+    return `<div class="ov-exp-col">
+      <div class="ov-exp-hdr">
+        <div class="ov-row gap10 flex1 minw0">
+          ${DI.icons.appBadgeHtml(item.sourcePackage, 36, false)}
+          <div class="minw0 flex1">
+            <div class="ov-row gap6">
+              <span style="color:${col};font-size:10.5px;font-weight:800;">${esc(item.appName)}</span>
+              <span class="ov-badge-pill tnum" style="background:${DI.themes.hexAlpha(col, 0.22)};color:${col};">${esc(item.plate)}</span>
+            </div>
+            <div class="ov-h-title" style="margin-top:2px;">${esc(item.status)}</div>
+            <div class="ov-h-sub">${esc(item.driver)}</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="tnum" style="color:${col};font-size:17px;font-weight:800;">${esc(item.etaText)}</div>
+          <div style="color:rgba(255,255,255,0.55);font-size:9.5px;font-weight:600;">ETA</div>
+        </div>
+      </div>
+      <div class="ov-prog-track"><div class="ov-prog-fill" style="width:${item.progress || 70}%;background:${col};"></div></div>
+      <div class="ov-btn-row">
+        <button type="button" class="ov-pill-btn on flex1" style="--btn-c:${col};" data-action="vn-open" data-val="${esc(item.appName)}">${DI.icons.icon(item.iconName || 'car', 14, col)}<span>${esc(s.openAppCd)}</span></button>
+        <button type="button" class="ov-pill-btn" style="padding:0 12px;" data-action="vn-close">${DI.icons.icon('close', 14, z.z9)}<span>${esc(s.close)}</span></button>
       </div>
     </div>`;
   }
@@ -1066,11 +1115,12 @@
     let accent = sec.accentColor || z.z1;
     if (sec.type === 'timer') accent = sec.kind === 'POMODORO_BREAK' ? z.z6 : z.z4;
     else if (sec.type === 'download') accent = sec.isUploading ? z.z6 : z.z2;
+    else if (sec.type === 'vn_live') accent = sec.brandColor || z.z6;
     else if (sec.type === 'call' || sec.type === 'nav') accent = z.z6;
 
     const ringProg = sec.type === 'timer' && sec.totalDurationMs > 0
       ? sec.remainingOrElapsedMs / sec.totalDurationMs
-      : (sec.type === 'download' ? sec.progress / 100 : null);
+      : (sec.type === 'download' ? sec.progress / 100 : (sec.type === 'vn_live' && sec.progress ? sec.progress / 100 : null));
 
     let inner = '';
     if (sec.type === 'media') {
@@ -1090,6 +1140,7 @@
       const ic = ({ COUNTDOWN: 'hourglass', STOPWATCH: 'timer', RECORDER: 'mic', POMODORO_FOCUS: 'pomo', POMODORO_BREAK: 'cafe' })[sec.kind] || 'timer';
       inner = DI.icons.icon(ic, sz * 0.44, accent);
     } else if (sec.type === 'nav') inner = DI.icons.icon(navIconName(sec.direction), sz * 0.44, z.z6);
+    else if (sec.type === 'vn_live') inner = DI.icons.icon(sec.iconName || 'car', sz * 0.46, accent);
     else if (sec.type === 'download') inner = DI.icons.icon(sec.isUploading ? 'upload' : 'download', sz * 0.44, accent);
 
     const ringSvg = ringProg != null ? `<svg class="ov-bubble-ring" viewBox="0 0 36 36">
@@ -1193,15 +1244,15 @@
       disp.displayMode, it?.id, it?.type, it?.isPlaying, it?.isOngoing, it?.isMuted,
       it?.shuffleEnabled, it?.loopMode, it?.isLiked, it?.albumArt ? 1 : 0, it?.unlocked,
       it?.verified, it?.isProcessing, it?.mode, it?.direction, it?.kind, it?.isRunning,
-      it?.focusMuteActive, it?.mutedNotifCount, it?.pageIndex,
+      it?.focusMuteActive, it?.mutedNotifCount, it?.pageIndex, it?.otpCode, it?.plate, it?.etaText,
       r.isLyricsEnabled, r.isQueueOpen, r.isSleepTimerMenuOpen, r.sleepTimerMode,
       r.isReplyInputOpen, r.isEditingStudyPin, r.isTorchOn, r.torchLevel,
-      r.isAutoBrightness, r.calendarWeekMode, r.calendarWeekOffset,
+      r.isAutoBrightness, r.volumeFrac <= 0.01, r.calendarWeekMode, r.calendarWeekOffset,
       r.isCameraInUse, r.isMicInUse, r.weather?.tempC, r.weather?.condition,
       r.connectedEarbuds?.batteryPct, r.batteryPct, r.isCharging, r.isLocked,
       p.appLanguage, p.appColorPack, JSON.stringify(st.customColorOverrides),
       p.alwaysOnPill, p.showNetworkSpeedOnIdlePill, p.idlePillInfoMode,
-      p.lyricsTwoLineMode, p.quickStudyPinEnabled, p.quickStudyPinText,
+      p.lyricsTwoLineMode, p.quickStudyPinEnabled, p.quickStudyPinText, p.smartOtpCopyEnabled,
       p.quickControlSlots.join(','), p.quickLaunchPackages.join(','),
       p.customCalendarEvents.length, p.customAlarms.map(a => a.enabled).join(''),
       st.perms.calendar, st.perms.accessibility, st.perms.writeSettings,
@@ -1270,6 +1321,13 @@
     setTxt('volPct', volPct + '%');
     setW('volFill', volPct + '%');
     setL('volFill', volPct + '%');
+
+    const brPct = Math.round(r.brightnessFrac * 100);
+    setW('brFill', brPct + '%');
+    setL('brFill', brPct + '%');
+    if (st.perms.writeSettings && !r.isAutoBrightness) {
+      setTxt('brPct', brPct + '%');
+    }
   }
 
   // --- Interactive Clicks, Sliders & Real Touch/Mouse Gestures on Dynamic Island ---
@@ -1363,6 +1421,13 @@
           break;
         }
         case 'notif-mark-read': st.showToast('Marked notification as read ✓'); st.collapse(true); break;
+        case 'otp-copy':
+          if (val && navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {});
+          st.showToast(`${DI.i18n.t(st.prefs.appLanguage).toastOtpCopied} (${val})`);
+          st.collapse(true);
+          break;
+        case 'vn-open': st.showToast(`Opened ${val || 'VN Live App'}`); st.collapse(true); break;
+        case 'vn-close': delete r.activeItems.vn_live; st.collapse(true); break;
         case 'timer-toggle': st.toggleTimerPause(); break;
         case 'timer-add1m': st.addTimerOneMinute(); break;
         case 'timer-stop': st.stopTimer(); break;

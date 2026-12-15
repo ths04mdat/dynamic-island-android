@@ -4,6 +4,22 @@ All notable changes to **Dynamic Island for Android** are documented in this fil
 
 > **Ghi chú kỹ thuật chi tiết & cẩm nang vá lỗi (`v4.5.0 → v4.7.1`)**: Xem [docs/RELEASE_NOTES_v4.5_to_v4.7.1.md](docs/RELEASE_NOTES_v4.5_to_v4.7.1.md) để tra cứu nhanh từng tính năng, tệp mã nguồn, hàm cốt lõi, khóa DataStore, quyền Android và bản đồ triệu chứng → điểm vá.
 
+## [5.0.0] — 2026-12-15 (Liquid Glass & 9-Zone Semantic UI Overhaul)
+### Major UI/UX Redesign (`Liquid Glass + Blue Pastel + Dark Mode + WCAG AA Light Mode`)
+- **Unified Liquid Glass Design System (`LiquidGlass.kt`)**: Built a reusable zero-bloat glass token & surface engine (`LiquidGlassBackdrop`, `LiquidGlassCard`, `LiquidGlassDialogSurface`, `LiquidGlassIconBadge`, `LiquidGlassZoneBadge`, `LiquidGlassActionButton`, `LiquidGlassSearchField`) with directional specular borders, layered radial auras, and full Light Mode WCAG AA parity across all 6 Color Packs while keeping `#000000` AMOLED cutout blending and dynamic album-art extraction for Music Studio.
+- **Redesigned Companion App Shell (`MainScreen.kt`)**: Added an atmospheric radial backdrop synced per active tab, AMOLED Mini-Island status emblem beside the header title, glass Theme/Language capsules, and a **Floating Liquid Glass Bottom Dock** with per-tab semantic accents (`Z1` Home • `Z5` Features • `Z7` Style • `Z6` System).
+- **Home Mission Control (`HomeTab.kt`)**: Added centered live **AMOLED Cutout Silhouette Preview Strip**, **3-Column Live Telemetry Strip** (`Engine Z6 | Palette Z7 | Core Perms`), 1-tap Banking Pause/Resume glass bar, and a **4×3 9-Zone Glass Bento Test Studio**.
+- **9-Zone Semantic Features, Geometry & System (`ModulesTab.kt`, `AppearanceTab.kt`, `SystemTab.kt`)**:
+  - Zone-tinted card rims, icon badges, switches, sliders, and test pills across every module and all 6 geometry accordions.
+  - Added hardware punch-hole lens schematic card and **live damped-oscillator Canvas spring step-response curves** on all 3 Spring Preset cards (`Fluid Silk`, `Snappy`, `Gentle Elastic`).
+  - Upgraded Color Pack cards to full **9-dot `Z1–Z9` spectrum strips**, added an **interactive collapsible 9-Zone Semantic Color System Map** right inside System settings (with Music Studio album-art exemption note), Banking Readiness badge (`Banking Ready` / `Action Needed`), and `X/8` Permissions progress badge.
+  - Unified all **9 Companion Dialogs** into zone-tinted Liquid Glass modal surfaces with clearable glass search inputs.
+- **Full `v5.0.0` Interactive Offline Webapp Preview (`docs/`)**: Updated `docs/` (`index.html`, CSS & JS) to 1:1 parity with every redesigned screen, 9-Zone Map, live SVG spring curves, VN Live Activities, and Smart OTP 1-Tap Copy.
+
+### Fixed & Ergonomic Overlay Polish
+- **Thicker, Easier-to-Drag Island Sliders (`OverlayComponents.kt`, `MediaOverlay.kt`, `ExpandedQuickPanel.kt`)**: Upgraded `SlimDraggableBar` on Expanded Media (seekbar & volume) and Expanded Quick Controls (volume & brightness) from thin `4dp` tracks / `4.8–5.5dp` thumbs to ergonomic `6.5–7dp` frosted pill tracks with `6.8–7.5dp` active glowing thumbs (`26–28dp` touch height) matching the Companion App sliders.
+- **Real-Time Live Volume & Brightness Sync (`ObserveSystemVolumeLive`, `ObserveSystemBrightnessLive`, `QuickControlsHelper.kt`)**: Added zero-idle-drain `BroadcastReceiver` + `ContentObserver` hooks active only while an Expanded panel is open so pressing hardware Volume keys, muting, or adjusting ColorOS Control Center Brightness / Auto-Brightness updates slider position and `%` labels instantaneously in real time without collapsing/reopening the Island. Also improved OPPO/ColorOS hardware brightness scale auto-detection via `config_screenBrightnessSettingMaximum`.
+
 ## [4.7.1] — 2026-12-15 (Hotfix — SafeSettingsManager Heads-Up Snapshot Trap)
 ### Fixed
 - **Heads-Up `0 -> 0` Loop Trap (`SafeSettingsManager`)**: Prevented `saveHeadsUpSnapshot()` from recording `0` as the original factory value (which occurred after reinstalling while `heads_up_notifications_enabled` was still `0`) and ensured `restoreOriginalSettings()` always restores `1` when no valid non-zero snapshot exists.
