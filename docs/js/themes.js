@@ -1,4 +1,4 @@
-/* Dynamic Island v4.4.4 — 9-Zone Semantic Color System, Custom Color Lab & Typography */
+/* Dynamic Island v5.0.0 — Liquid Glass + 9-Zone Semantic Color System, Custom Color Lab & Typography */
 (function () {
   const DI = (window.DI = window.DI || {});
 
@@ -150,9 +150,9 @@
   ];
 
   const FONTS = [
-    // 3 Official v4.4.4 Font Presets (exact bundled .ttf files!)
-    { key: 'IBM_PLEX_SANS', id: 0, label: 'IBM Plex Sans', stack: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif", official: true, badge: 'v4.4.4 Default' },
-    { key: 'BE_VIETNAM_PRO', id: 2, label: 'Be Vietnam Pro', stack: "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif", official: true, badge: 'v4.4.4 New' },
+    // 3 Official v5.0.0 Font Presets (exact bundled .ttf files!)
+    { key: 'IBM_PLEX_SANS', id: 0, label: 'IBM Plex Sans', stack: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif", official: true, badge: 'v5.0.0 Default' },
+    { key: 'BE_VIETNAM_PRO', id: 2, label: 'Be Vietnam Pro', stack: "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif", official: true, badge: 'VN Official' },
     { key: 'SYSTEM_ROBOTO', id: 1, label: 'System', stack: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", official: true, badge: 'System' },
     // Preview Lab Extra Fonts for rich typography exploration
     { key: 'PLUS_JAKARTA', id: 10, label: 'Plus Jakarta Sans', stack: "'Plus Jakarta Sans', sans-serif", official: false, badge: 'Lab' },
@@ -162,15 +162,15 @@
   ];
 
   const ZONE_META = [
-    { key: 'z1', code: 'Z1', name: 'System', role: 'Nav, Switches, Unlock, NetSpeed' },
-    { key: 'z2', code: 'Z2', name: 'Audio', role: 'Volume, Earbuds, Download' },
-    { key: 'z3', code: 'Z3', name: 'Bright', role: 'Brightness, Auto, Torch, Low Batt' },
-    { key: 'z4', code: 'Z4', name: 'Time', role: 'Calendar, ISO Week, Pomodoro, Pin' },
-    { key: 'z5', code: 'Z5', name: 'Comms', role: 'Notifications, Floating PiP, Reply' },
-    { key: 'z6', code: 'Z6', name: 'Energy', role: 'SuperVOOC, Calls, Wallet NFC, Maps' },
-    { key: 'z7', code: 'Z7', name: 'Style', role: 'Geometry, Split, Ghost, Glow, Motion' },
-    { key: 'z8', code: 'Z8', name: 'Weather', role: 'Weather, Alarm Clock, Mic Dot' },
-    { key: 'z9', code: 'Z9', name: 'Danger', role: 'Decline/End, Silent, Stop, Uninstall' }
+    { key: 'z1', code: 'Z1', name: 'System', role: 'Core nav, switches, unlock, net speed' },
+    { key: 'z2', code: 'Z2', name: 'Audio', role: 'Volume, BT earbuds, downloads, lyrics' },
+    { key: 'z3', code: 'Z3', name: 'Bright', role: 'Brightness, torch, lock mask, landscape' },
+    { key: 'z4', code: 'Z4', name: 'Time', role: 'Calendar, Pomodoro, timer, study pin' },
+    { key: 'z5', code: 'Z5', name: 'Comms', role: 'Messages, quick reply, floating PiP' },
+    { key: 'z6', code: 'Z6', name: 'Energy', role: 'Banking-Safe, VOOC, calls, NFC, VN Live, OTP' },
+    { key: 'z7', code: 'Z7', name: 'Style', role: 'Geometry 6×2, Split, Ghost, glow, motion' },
+    { key: 'z8', code: 'Z8', name: 'Weather', role: 'Hybrid weather, P0 alarms, location' },
+    { key: 'z9', code: 'Z9', name: 'Danger', role: 'App rules, decline call, mute, uninstall' }
   ];
 
   function hexToRgb(hex) {
@@ -183,6 +183,16 @@
   function hexAlpha(hex, alpha) {
     const [r, g, b] = hexToRgb(hex);
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function blendHex(hexA, hexB, t) {
+    const [r1, g1, b1] = hexToRgb(hexA);
+    const [r2, g2, b2] = hexToRgb(hexB);
+    const f = clamp(t, 0, 1);
+    const r = Math.round(r1 + (r2 - r1) * f);
+    const g = Math.round(g1 + (g2 - g1) * f);
+    const b = Math.round(b1 + (b2 - b1) * f);
+    return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
   }
 
   function rgbToHsv(r, g, b) {
@@ -307,7 +317,9 @@
     LAB_COLOR_PRESETS,
     FONTS,
     ZONE_META,
+    hexToRgb,
     hexAlpha,
+    blendHex,
     deriveZoneAmbientPair,
     resolveAppPalette,
     resolveOverlayPalette,

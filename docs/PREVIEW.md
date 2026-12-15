@@ -1,7 +1,17 @@
-# Dynamic Island for Android (`v4.4.4`) — Interactive Live Preview Guide
+# Dynamic Island for Android (`v5.0.0` — Liquid Glass Edition) — Interactive Live Preview Guide
 
 > **Live Website (GitHub Pages):** `https://ths04mdat.github.io/dynamic-island-android/`  
 > **Local Entry File:** [`docs/index.html`](index.html) *(pure HTML/CSS/JS — opens directly offline or via any static server, zero build step required)*
+
+## ✨ Điểm mới đại tu UI/UX `v5.0.0` trong Preview Webapp
+- **Liquid Glass + Blue Pastel + Dark Mode (cùng chuẩn tương phản WCAG AA cho Light Mode)** phủ đồng bộ trên toàn bộ 4 tab App Cài đặt, 9 Dialogs và Dynamic Island Overlay.
+- **Hệ thống 9 Vùng Màu Ngữ Nghĩa (`Z1–Z9`) trực quan hóa ngay trong App**:
+  - Tab **Trang chủ (Home)**: Biểu tượng AMOLED Mini-Island trên thanh tiêu đề, thẻ **Mission Control** với mô phỏng lỗ đục camera sống động, thanh **3 ô Telemetry (`Động cơ Z6 | Bộ màu Z7 | Cốt lõi`)**, và lưới **4×3 Bento Test Studio** phát sáng theo từng vùng màu.
+  - Tab **Tính năng (Features)**: Viền kính, huy hiệu và công tắc nhuộm theo từng vùng ngữ nghĩa (`Z6` Pin, `Z5` Thông báo, `Z4` Hoạt động trực tiếp, `Z7` Hiệu ứng/Cử chỉ), bổ sung công tắc **Live Activities VN (`Grab • Xanh SM • Be • Shopee`)** và **Chép nhanh OTP 1 chạm**.
+  - Tab **Giao diện & Chuyển động (Style & Motion)**: Thẻ sơ đồ lỗ camera phần cứng, 6 thẻ Accordion hình học nhuộm vùng màu kèm mũi tên xoay mượt, và **3 thẻ Preset lò xo (`Fluid Silk`, `Snappy`, `Gentle Elastic`) có đồ thị đáp ứng SVG theo phương trình dao động tắt dần thực tế**.
+  - Tab **Hệ thống (System)**: 6 thẻ Bộ màu hiển thị đủ **9 chấm `Z1–Z9`**, **Bản đồ 9 Vùng Màu Ngữ Nghĩa đóng/mở trực tiếp trong App** (kèm ghi chú miễn trừ màu ảnh bìa động của Music Studio), huy hiệu trạng thái **`Chuẩn Bank`**, **Tự ẩn Bank qua ColorOS Routines (kèm mã token cục bộ)** và tiến trình quyền **`X/8 đã cấp`**.
+- **9 Dialogs Liquid Glass đồng bộ**: Bao gồm **Đồng bộ 2 chiều Google Calendar + Nhắc trước (`Tắt / 15p / 30p / 1g`)**, **Báo thức 2 động cơ (`Đồng hồ hệ thống` vs `Báo thức Island`)**, và ô tìm kiếm kính có nút xóa nhanh.
+- **Mô phỏng trực tiếp Live Activities VN & Smart OTP 1 chạm** trên Dynamic Island (gồm GrabCar `51G-123.45`, Xanh SM `51K-889.20`, ShopeeFood, Split Bubble kết hợp đĩa Vinyl Spotify, và VietinBank OTP chép nhanh 1 chạm).
 
 ---
 

@@ -1,4 +1,4 @@
-/* Dynamic Island v4.4.4 — Master App Bootstrapper & Reactive Render Coordinator */
+/* Dynamic Island v5.0.0 — Master App Bootstrapper & Reactive Render Coordinator */
 (function () {
   const DI = (window.DI = window.DI || {});
 
