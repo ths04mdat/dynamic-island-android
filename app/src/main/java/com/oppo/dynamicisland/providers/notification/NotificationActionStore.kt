@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import com.oppo.dynamicisland.core.util.DeviceOemProfile
+import com.oppo.dynamicisland.core.util.OemCompatAdapter
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -45,11 +46,6 @@ object NotificationActionStore {
         entries.clear()
     }
 
-    // ColorOS 14/15 native Flexible / Floating Window (Oplus Zoom Window = 100); AOSP Freeform = 5
-    private const val COLOROS_WINDOWING_MODE_ZOOM = 100
-    private const val AOSP_WINDOWING_MODE_FREEFORM = 5
-    private const val KEY_LAUNCH_WINDOWING_MODE = "android.activity.windowingMode"
-
     fun buildLaunchOptions(asFloatingWindow: Boolean): Bundle? {
         val supportsBal = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
         if (!supportsBal && !asFloatingWindow) return null
@@ -62,12 +58,8 @@ object NotificationActionStore {
         }
         val bundle = opts.toBundle()
         if (asFloatingWindow) {
-            val windowingMode = if (DeviceOemProfile.isOplusDevice) {
-                COLOROS_WINDOWING_MODE_ZOOM
-            } else {
-                AOSP_WINDOWING_MODE_FREEFORM
-            }
-            bundle.putInt(KEY_LAUNCH_WINDOWING_MODE, windowingMode)
+            val windowingMode = OemCompatAdapter.resolveFloatingWindowMode()
+            bundle.putInt(OemCompatAdapter.KEY_LAUNCH_WINDOWING_MODE, windowingMode)
         }
         return bundle
     }
@@ -79,11 +71,23 @@ object NotificationActionStore {
 
     fun sendAllowingBal(pi: PendingIntent, asFloatingWindow: Boolean = false): Boolean {
         if (asFloatingWindow) {
+            val usedOplusZoom = DeviceOemProfile.isOplusDevice &&
+                !OemCompatAdapter.isCircuitOpen(OemCompatAdapter.Capability.OPLUS_ZOOM_WINDOW)
             try {
                 val floatingOpts = buildLaunchOptions(asFloatingWindow = true)
                 pi.send(null, 0, null, null, null, null, floatingOpts)
+                if (usedOplusZoom) {
+                    OemCompatAdapter.recordSuccess(OemCompatAdapter.Capability.OPLUS_ZOOM_WINDOW)
+                }
                 return true
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                if (usedOplusZoom) {
+                    OemCompatAdapter.recordFailure(
+                        OemCompatAdapter.Capability.OPLUS_ZOOM_WINDOW,
+                        "Oplus Zoom Window launch rejected",
+                        e
+                    )
+                }
                 // Fall through to standard launch below so notification always opens cleanly
             }
         }

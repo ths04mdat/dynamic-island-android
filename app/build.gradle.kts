@@ -46,8 +46,8 @@ android {
         applicationId = "io.personal.dynamicisland"
         minSdk = 31
         targetSdk = 35
-        versionCode = 47
-        versionName = "4.6.0"
+        versionCode = 48
+        versionName = "4.6.5"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -111,6 +111,13 @@ android {
     }
 }
 
+composeCompiler {
+    if (project.findProperty("enableComposeReports")?.toString()?.equals("true", ignoreCase = true) == true) {
+        reportsDestination = layout.buildDirectory.dir("compose_reports")
+        metricsDestination = layout.buildDirectory.dir("compose_metrics")
+    }
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
     implementation(composeBom)
@@ -131,6 +138,7 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("androidx.media:media:1.7.0")
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("com.google.android.material:material:1.12.0")
 

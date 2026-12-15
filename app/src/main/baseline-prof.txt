@@ -1,0 +1,24 @@
+# Baseline Profile for Dynamic Island (v4.6.5 Gate 4)
+# Pre-compiles hot startup, overlay host, 120Hz Compose UI, and state coordinator paths via ART AOT.
+
+HSPLcom/oppo/dynamicisland/DynamicIslandApp;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/MainActivity;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/MainScreenKt;->**(**)**
+HSPLcom/oppo/dynamicisland/service/IslandKeepAliveService;->**(**)**
+HSPLcom/oppo/dynamicisland/service/OverlayWindowHost;->**(**)**
+HSPLcom/oppo/dynamicisland/service/OverlayLifecycleOwner;->**(**)**
+HSPLcom/oppo/dynamicisland/service/IslandNotificationService;->**(**)**
+HSPLcom/oppo/dynamicisland/core/coordinator/IslandStateCoordinator;->**(**)**
+HSPLcom/oppo/dynamicisland/core/settings/PreferencesRepository;->**(**)**
+HSPLcom/oppo/dynamicisland/core/model/IslandUiState;->**(**)**
+HSPLcom/oppo/dynamicisland/core/model/IslandPreferences;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/theme/ColorPacksKt;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/overlay/DynamicIslandOverlayKt;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/overlay/OverlayComponentsKt;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/overlay/MediaOverlayKt;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/overlay/ExpandedQuickPanelKt;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/overlay/CallAndNotifOverlayKt;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/overlay/LiveActivityOverlayKt;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/overlay/SystemAlertsOverlayKt;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/overlay/SplitBubbleOverlayKt;->**(**)**
+HSPLcom/oppo/dynamicisland/ui/overlay/VnAndOtpOverlayKt;->**(**)**

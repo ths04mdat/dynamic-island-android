@@ -30,6 +30,7 @@ import com.oppo.dynamicisland.core.model.ChargingIslandItem
 import com.oppo.dynamicisland.core.model.ConnectedEarbudsInfo
 import com.oppo.dynamicisland.core.model.RingerIslandItem
 import com.oppo.dynamicisland.core.model.RingerModeType
+import com.oppo.dynamicisland.core.util.OemCompatAdapter
 import kotlin.math.abs
 
 /**
@@ -551,13 +552,6 @@ class SystemEventReceiver(
         return clean
     }
 
-    private fun readBluetoothBatteryPercent(device: BluetoothDevice): Int? {
-        return try {
-            val method = device.javaClass.getMethod("getBatteryLevel")
-            val result = method.invoke(device) as? Int
-            result?.takeIf { it in 0..100 }
-        } catch (_: Exception) {
-            null
-        }
-    }
+    private fun readBluetoothBatteryPercent(device: BluetoothDevice): Int? =
+        OemCompatAdapter.readBluetoothBatteryPercent(device)
 }

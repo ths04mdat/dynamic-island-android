@@ -1,6 +1,8 @@
 package com.oppo.dynamicisland.core.model
 
 import android.graphics.Bitmap
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 
 enum class AppLanguage(val code: String, val displayName: String, val shortBadge: String) {
     EN_US("en-US", "English (US)", "EN"),
@@ -173,6 +175,7 @@ enum class WeatherSource {
     OPEN_METEO
 }
 
+@Immutable
 data class WeatherSnapshot(
     val tempC: Int,
     val condition: WeatherCondition,
@@ -181,6 +184,7 @@ data class WeatherSnapshot(
     val updatedAtMs: Long = 0L
 )
 
+@Immutable
 data class MediaSessionSummary(
     val id: String,
     val packageName: String,
@@ -220,6 +224,7 @@ enum class VnServiceKind {
     PARCEL_DELIVERY
 }
 
+@Immutable
 data class ConnectedEarbudsInfo(
     val deviceName: String,
     val address: String,
@@ -241,6 +246,7 @@ enum class CustomEventRepeat(val id: Int) {
  * Lightweight user-created schedule entry (optimized for Exam schedules & quick reminders)
  * created directly from the Calendar panel '+' button with zero extra Android permissions.
  */
+@Immutable
 data class CustomCalendarEvent(
     val id: Long,
     val title: String,
@@ -256,6 +262,7 @@ data class CustomCalendarEvent(
  * Built-in Alarm Clock entry scheduled via AlarmManager.setAlarmClock().
  * repeatDaysMask is a 7-bit mask: bit 0 = Mon .. bit 6 = Sun (0 = One-time alarm).
  */
+@Immutable
 data class IslandAlarm(
     val id: Long,
     val label: String = "",
@@ -268,6 +275,7 @@ data class IslandAlarm(
     val enabled: Boolean = true
 )
 
+@Immutable
 data class CalendarEventEntry(
     val id: Long,
     val title: String,
@@ -286,12 +294,14 @@ data class CalendarEventEntry(
     val hasRecurrence: Boolean = false
 )
 
+@Immutable
 data class CalendarDayAgenda(
     val dayStartMs: Long,
     val isToday: Boolean,
     val events: List<CalendarEventEntry>
 )
 
+@Immutable
 data class MediaQueueTrack(
     val queueId: Long,
     val title: String,
@@ -299,11 +309,13 @@ data class MediaQueueTrack(
     val isCurrent: Boolean = false
 )
 
+@Immutable
 data class LyricLine(
     val timeMs: Long,
     val text: String
 )
 
+@Immutable
 sealed interface LyricsUiState {
     data object Idle : LyricsUiState
     data object Loading : LyricsUiState
@@ -313,6 +325,7 @@ sealed interface LyricsUiState {
     data class NetworkError(val trackKey: String) : LyricsUiState
 }
 
+@Stable
 sealed interface IslandItem {
     val id: String
     val priority: PriorityTier
@@ -328,6 +341,7 @@ fun IslandItem?.isSystemConfigAlert(): Boolean =
         this is WalletPaymentIslandItem ||
         this is RingerIslandItem
 
+@Stable
 data class MediaIslandItem(
     override val id: String = "media_active",
     override val priority: PriorityTier = PriorityTier.P3_MEDIA,
@@ -355,6 +369,7 @@ data class MediaIslandItem(
     val isDemo: Boolean = false
 ) : IslandItem
 
+@Immutable
 data class NotificationActionSummary(
     val index: Int,
     val title: String,
@@ -364,6 +379,7 @@ data class NotificationActionSummary(
     val isDecline: Boolean = false
 )
 
+@Stable
 data class NotificationIslandItem(
     override val id: String,
     override val priority: PriorityTier = PriorityTier.P1_TRANSIENT,
@@ -383,6 +399,7 @@ data class NotificationIslandItem(
     val isDemo: Boolean = false
 ) : IslandItem
 
+@Stable
 data class CallIslandItem(
     override val id: String,
     override val priority: PriorityTier = PriorityTier.P0_CALL,
@@ -407,6 +424,7 @@ data class CallIslandItem(
  * Top-priority (P0) active ringing alarm displayed on Dynamic Island with pulsing bell/radar
  * and horizontal swipe-to-dismiss interaction.
  */
+@Immutable
 data class AlarmRingingIslandItem(
     override val id: String = "alarm_ringing",
     override val priority: PriorityTier = PriorityTier.P0_CALL,
@@ -420,6 +438,7 @@ data class AlarmRingingIslandItem(
     val nativeNotificationKey: String? = null
 ) : IslandItem
 
+@Immutable
 data class TimerIslandItem(
     override val id: String = "live_timer_internal",
     override val priority: PriorityTier = PriorityTier.P2_LIVE_ACTIVITY,
@@ -443,6 +462,7 @@ data class TimerIslandItem(
         get() = kind == TimerKind.POMODORO_FOCUS || kind == TimerKind.POMODORO_BREAK
 }
 
+@Immutable
 data class NavigationIslandItem(
     override val id: String = "live_maps_nav",
     override val priority: PriorityTier = PriorityTier.P2_LIVE_ACTIVITY,
@@ -457,6 +477,7 @@ data class NavigationIslandItem(
     val isDemo: Boolean = false
 ) : IslandItem
 
+@Immutable
 data class DownloadProgressIslandItem(
     override val id: String,
     override val priority: PriorityTier = PriorityTier.P2_LIVE_ACTIVITY,
@@ -479,6 +500,7 @@ data class DownloadProgressIslandItem(
 /**
  * Vietnam daily-life P2 Live Activity (Grab, Xanh SM, Be, ShopeeFood, Shopee) — v4.6.0 Gate 3.
  */
+@Immutable
 data class VnLiveActivityIslandItem(
     override val id: String,
     override val priority: PriorityTier = PriorityTier.P2_LIVE_ACTIVITY,
@@ -499,6 +521,7 @@ data class VnLiveActivityIslandItem(
 /**
  * Privacy-hardened P1 Smart OTP banner with 1-tap EXTRA_IS_SENSITIVE clipboard copy — v4.6.0 Gate 3.
  */
+@Immutable
 data class OtpIslandItem(
     override val id: String = "transient_otp",
     override val priority: PriorityTier = PriorityTier.P1_TRANSIENT,
@@ -511,6 +534,7 @@ data class OtpIslandItem(
     val isDemo: Boolean = false
 ) : IslandItem
 
+@Immutable
 data class ChargingIslandItem(
     override val id: String = "system_charging",
     override val priority: PriorityTier = PriorityTier.P1_TRANSIENT,
@@ -524,6 +548,7 @@ data class ChargingIslandItem(
     val isPlugged: Boolean = true
 ) : IslandItem
 
+@Immutable
 data class BluetoothIslandItem(
     override val id: String = "system_bluetooth",
     override val priority: PriorityTier = PriorityTier.P1_TRANSIENT,
@@ -535,6 +560,7 @@ data class BluetoothIslandItem(
     val isConnected: Boolean = true
 ) : IslandItem
 
+@Immutable
 data class RingerIslandItem(
     override val id: String = "system_ringer",
     override val priority: PriorityTier = PriorityTier.P1_TRANSIENT,
@@ -544,6 +570,7 @@ data class RingerIslandItem(
     val mode: RingerModeType
 ) : IslandItem
 
+@Immutable
 data class WalletPaymentIslandItem(
     override val id: String = "system_wallet_pay",
     override val priority: PriorityTier = PriorityTier.P1_TRANSIENT,
@@ -558,6 +585,7 @@ data class WalletPaymentIslandItem(
     val isDemo: Boolean = false
 ) : IslandItem
 
+@Immutable
 data class QuickActionsIslandItem(
     override val id: String = "quick_actions",
     override val priority: PriorityTier = PriorityTier.P4_IDLE,
@@ -568,6 +596,7 @@ data class QuickActionsIslandItem(
     val pageIndex: Int = 0
 ) : IslandItem
 
+@Immutable
 data class UnlockIslandItem(
     override val id: String = "system_unlock",
     override val priority: PriorityTier = PriorityTier.P1_TRANSIENT,
@@ -585,6 +614,7 @@ data class UnlockIslandItem(
  * 5. Expanded Panel (Media / Controls / Apps / Calendar)
  * 6. Split Bubble (Multitasking detached bubble)
  */
+@Immutable
 data class ScreenCalibrationProfile(
     // 1. Idle / Cutout pill
     val idleOffsetXDp: Float = 0f,
@@ -628,6 +658,7 @@ data class ScreenCalibrationProfile(
  * Geometry & Fluid Motion calibration for OPPO A6 Pro 5G (1080x2372, 480dpi / 360dp wide).
  * Supports fully independent Home Screen and Lock Screen geometry across all 6 Island types.
  */
+@Immutable
 data class IslandCalibration(
     val home: ScreenCalibrationProfile = ScreenCalibrationProfile(),
     val lock: ScreenCalibrationProfile = ScreenCalibrationProfile(),
@@ -693,6 +724,7 @@ val DefaultAllowedNotificationPackages: Set<String> = setOf(
     "com.vnpay.bidv"
 )
 
+@Immutable
 data class IslandPreferences(
     val masterEnabled: Boolean = true,
     val overlayHostMode: OverlayHostMode = OverlayHostMode.BANKING_SAFE,
@@ -762,6 +794,7 @@ data class IslandPreferences(
     val calibration: IslandCalibration = IslandCalibration()
 )
 
+@Stable
 data class IslandUiState(
     val displayMode: IslandDisplayMode = IslandDisplayMode.HIDDEN,
     val primaryItem: IslandItem? = null,

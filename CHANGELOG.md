@@ -2,6 +2,12 @@
 
 All notable changes to **Dynamic Island for Android** are documented in this file.
 
+## [4.6.5] — 2026-12-15 (Gate 4 — 120Hz Compose Stability, Baseline Profile & ColorOS 16 Resilience)
+### Performance & Resilience
+- **120Hz Compose Stability Annotations**: Annotated all models in `IslandModels.kt` with `@Immutable` / `@Stable` so Jetpack Compose Strong Skipping eliminates redundant recompositions across `DynamicIslandOverlay`, `MediaOverlay`, and `ExpandedQuickPanel`, plus opt-in `composeCompiler` stability metrics (`-PenableComposeReports=true`).
+- **ART Baseline Profile (`androidx.profileinstaller`)**: Bundled `app/src/main/baseline-prof.txt` covering startup, overlay window host, state coordinator, and all 120Hz overlay composables for AOT compilation on install.
+- **ColorOS 16 / Android 16+ OEM Circuit Breaker (`OemCompatAdapter`)**: Wrapped Oplus Zoom Window (`windowingMode = 100`) and `BluetoothDevice.getBatteryLevel()` reflection behind per-capability failure circuit breakers so OS updates degrade cleanly to AOSP without repeated exceptions.
+
 ## [4.6.0] — 2026-12-15 (Gate 3 — Vietnam Daily Live Activities, Smart OTP & Banking Routines)
 ### Added
 - **VN Live Activities (`VnLiveActivityParser` + `VnAndOtpOverlay`)**: Dedicated P2 live activity pill, expanded card, and Split Bubble support for **Grab / GrabFood**, **Xanh SM**, **Be / beFood**, **ShopeeFood**, and **Shopee** — extracts Vietnamese license plates (`51G-123.45`, `59X3-456.78`), ETA, and delivery status while filtering out promotional/voucher/completed spam.
