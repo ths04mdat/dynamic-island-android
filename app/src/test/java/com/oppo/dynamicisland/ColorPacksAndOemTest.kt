@@ -62,10 +62,14 @@ class ColorPacksAndOemTest {
             DeviceOemProfile.computeCutoutCenterOffsetXDp(503, 577, 1080, 3.0f),
             0.001f
         )
-        // Left-corner punch-hole camera: shifts negative (clamped within [-40, 40])
-        val leftOffset = DeviceOemProfile.computeCutoutCenterOffsetXDp(36, 116, 1080, 3.0f)
-        assertTrue("Expected negative offset for left camera, got $leftOffset", leftOffset < -10f)
-        assertTrue(leftOffset >= -40f)
+        // Left-corner punch-hole camera on 360dp screen with 112dp pill:
+        // center=25.3dp -> delta=-154.7dp -> clamped dynamically to -(180 - 56 - 8) = -116dp (NOT stuck at -40dp!)
+        val leftOffset = DeviceOemProfile.computeCutoutCenterOffsetXDp(36, 116, 1080, 3.0f, pillWidthDp = 112f)
+        assertEquals(-116f, leftOffset, 0.5f)
+
+        // Right-corner punch-hole camera mirrors symmetrically to +116dp
+        val rightOffset = DeviceOemProfile.computeCutoutCenterOffsetXDp(964, 1044, 1080, 3.0f, pillWidthDp = 112f)
+        assertEquals(116f, rightOffset, 0.5f)
     }
 
     @Test

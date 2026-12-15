@@ -1,7 +1,9 @@
 package com.oppo.dynamicisland
 
+import com.oppo.dynamicisland.core.model.LyricsUiState
 import com.oppo.dynamicisland.providers.media.LyricsProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -64,5 +66,46 @@ class LyricsParserTest {
             provider.buildTrackKey("midnight city", "m83")
         )
         assertTrue(provider.getDemoLyrics("demo").lines.isNotEmpty())
+    }
+
+    @Test
+    fun fetchLyrics_networkErrorIsNotCachedAndRecoversOnRetry() {
+        var online = false
+        val p = LyricsProvider(context = null) { _ ->
+            if (!online) {
+                LyricsProvider.HttpFetchResult.NetworkError
+            } else {
+                LyricsProvider.HttpFetchResult.Ok(
+                    """{"syncedLyrics":"[00:05.00]Recovered lyric line"}"""
+                )
+            }
+        }
+
+        val offlineResult = p.fetchLyrics("Midnight City", "M83", 243_000L)
+        assertTrue("Expected NetworkError when offline, got $offlineResult", offlineResult is LyricsUiState.NetworkError)
+        assertNull("NetworkError must never be cached in RAM", p.getCached("Midnight City", "M83"))
+
+        online = true
+        val onlineResult = p.fetchLyrics("Midnight City", "M83", 243_000L)
+        assertTrue("Expected Synced after retry, got $onlineResult", onlineResult is LyricsUiState.Synced)
+        assertEquals("Recovered lyric line", (onlineResult as LyricsUiState.Synced).lines.first().text)
+    }
+
+    @Test
+    fun fetchLyrics_true404ReturnsNotFoundAndCachesInRam() {
+        var calls = 0
+        val p = LyricsProvider(context = null) { _ ->
+            calls++
+            LyricsProvider.HttpFetchResult.NotFound
+        }
+
+        val first = p.fetchLyrics("Unknown Track", "Nobody", 180_000L)
+        assertTrue(first is LyricsUiState.NotFound)
+        val callsAfterFirst = calls
+        assertTrue(callsAfterFirst >= 1)
+
+        val second = p.fetchLyrics("Unknown Track", "Nobody", 180_000L)
+        assertTrue(second is LyricsUiState.NotFound)
+        assertEquals("404 NotFound should be served from L1 RAM cache without extra HTTP calls", callsAfterFirst, calls)
     }
 }

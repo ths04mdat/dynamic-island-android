@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -105,6 +106,8 @@ fun AppearanceTab(
 ) {
     val s = LocalIslandStrings.current
     val cal = prefs.calibration
+    val maxOffsetXDp = ((LocalConfiguration.current.screenWidthDp / 2f) - 44f).coerceIn(40f, 180f)
+    val offsetXRange = -maxOffsetXDp..maxOffsetXDp
     // 0 = Home Screen, 1 = Lock Screen, 2 = Motion & Physics
     var subTab by remember { mutableIntStateOf(0) }
     var openCards by remember { mutableStateOf(setOf(0)) }
@@ -196,7 +199,7 @@ fun AppearanceTab(
                         checked = prefs.alwaysOnPill,
                         onCheckedChange = onToggleAlwaysOn
                     )
-                    CompactSliderRow(s.offsetX, "${profile.idleOffsetXDp.roundToInt()} dp", profile.idleOffsetXDp, -40f..40f) { v ->
+                    CompactSliderRow(s.offsetX, "${profile.idleOffsetXDp.roundToInt()} dp", profile.idleOffsetXDp.coerceIn(offsetXRange), offsetXRange) { v ->
                         updateProfile { it.copy(idleOffsetXDp = v) }
                     }
                     CompactSliderRow(s.offsetY, "${profile.idleOffsetYDp.roundToInt()} dp", profile.idleOffsetYDp, 0f..56f) { v ->
@@ -226,7 +229,7 @@ fun AppearanceTab(
                     testLabel = s.btnTestMedia,
                     onTestClick = onTestMedia
                 ) {
-                    CompactSliderRow(s.offsetX, "${profile.compactOffsetXDp.roundToInt()} dp", profile.compactOffsetXDp, -40f..40f) { v ->
+                    CompactSliderRow(s.offsetX, "${profile.compactOffsetXDp.roundToInt()} dp", profile.compactOffsetXDp.coerceIn(offsetXRange), offsetXRange) { v ->
                         updateProfile { it.copy(compactOffsetXDp = v) }
                     }
                     CompactSliderRow(s.offsetY, "${profile.compactOffsetYDp.roundToInt()} dp", profile.compactOffsetYDp, 0f..56f) { v ->
@@ -256,7 +259,7 @@ fun AppearanceTab(
                     testLabel = s.btnTestNotif,
                     onTestClick = onTestNotif
                 ) {
-                    CompactSliderRow(s.offsetX, "${profile.notifOffsetXDp.roundToInt()} dp", profile.notifOffsetXDp, -40f..40f) { v ->
+                    CompactSliderRow(s.offsetX, "${profile.notifOffsetXDp.roundToInt()} dp", profile.notifOffsetXDp.coerceIn(offsetXRange), offsetXRange) { v ->
                         updateProfile { it.copy(notifOffsetXDp = v) }
                     }
                     CompactSliderRow(s.offsetY, "${profile.notifOffsetYDp.roundToInt()} dp", profile.notifOffsetYDp, 0f..56f) { v ->
@@ -304,7 +307,7 @@ fun AppearanceTab(
                         MiniTestChip(Modifier.weight(1f), Icons.Rounded.NotificationsOff, s.demoSilent, ZoneDanger, onTestSilent)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
-                    CompactSliderRow(s.offsetX, "${profile.systemOffsetXDp.roundToInt()} dp", profile.systemOffsetXDp, -40f..40f) { v ->
+                    CompactSliderRow(s.offsetX, "${profile.systemOffsetXDp.roundToInt()} dp", profile.systemOffsetXDp.coerceIn(offsetXRange), offsetXRange) { v ->
                         updateProfile { it.copy(systemOffsetXDp = v) }
                     }
                     CompactSliderRow(s.offsetY, "${profile.systemOffsetYDp.roundToInt()} dp", profile.systemOffsetYDp, 0f..56f) { v ->
@@ -334,7 +337,7 @@ fun AppearanceTab(
                     testLabel = if (isExpanded) s.btnCollapse else s.btnTestExpand,
                     onTestClick = onToggleSizingPreview
                 ) {
-                    CompactSliderRow(s.offsetX, "${profile.expandedOffsetXDp.roundToInt()} dp", profile.expandedOffsetXDp, -40f..40f) { v ->
+                    CompactSliderRow(s.offsetX, "${profile.expandedOffsetXDp.roundToInt()} dp", profile.expandedOffsetXDp.coerceIn(offsetXRange), offsetXRange) { v ->
                         updateProfile { it.copy(expandedOffsetXDp = v) }
                     }
                     CompactSliderRow(s.offsetY, "${profile.expandedOffsetYDp.roundToInt()} dp", profile.expandedOffsetYDp, 0f..72f) { v ->

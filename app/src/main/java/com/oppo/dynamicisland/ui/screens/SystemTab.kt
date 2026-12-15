@@ -84,6 +84,7 @@ import com.oppo.dynamicisland.core.model.IslandPreferences
 import com.oppo.dynamicisland.core.model.IslandUiState
 import com.oppo.dynamicisland.core.model.OverlayHostMode
 import com.oppo.dynamicisland.core.settings.SafeSettingsManager
+import com.oppo.dynamicisland.core.util.IslandLogger
 import com.oppo.dynamicisland.ui.PermissionSnapshot
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoBg
@@ -595,6 +596,25 @@ fun SystemTab(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(s.btnImportJson, color = OppoTextPrimary, fontSize = 12.sp)
                         }
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            val report = IslandLogger.exportDiagnosticReport()
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            cm?.setPrimaryClip(ClipData.newPlainText("dynamic_island_diag_log", report))
+                            Toast.makeText(
+                                context,
+                                s.toastDiagLogCopied(IslandLogger.entryCount()),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(13.dp)
+                    ) {
+                        Icon(Icons.Rounded.Terminal, contentDescription = null, tint = OppoEmerald, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(s.btnCopyDiagLog, color = OppoTextPrimary, fontSize = 12.5.sp)
                     }
 
                     OutlinedButton(

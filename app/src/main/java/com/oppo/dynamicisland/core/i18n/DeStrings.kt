@@ -265,6 +265,7 @@ object DeStrings : IslandStrings {
     override val lyricsCd = "Live-Songtext"
     override val lyricsLoading = "Suche synchronisierten Songtext..."
     override val lyricsNotFound = "Kein Songtext für diesen Titel gefunden"
+    override val lyricsNetworkError = "Kein Netzwerk • Zum Wiederholen tippen"
     override val queueCd = "Warteschlange"
     override val queueDefaultTitle = "Als Nächstes"
     override val queueEmpty = "Warteschlange wird von diesem Player nicht geteilt"
@@ -552,4 +553,6 @@ object DeStrings : IslandStrings {
     override val toastAlarmDeleted = "Wecker gelöscht"
     override val toastAlarmDismissed = "Wecker ausgeschaltet"
     override val toastAlarmSnoozed: (Int) -> String = { m -> "Schlummern für ${m} Min" }
+    override val btnCopyDiagLog = "Diagnoseprotokoll kopieren"
+    override val toastDiagLogCopied: (Int) -> String = { n -> "Diagnoseprotokoll kopiert ($n Einträge)" }
 }

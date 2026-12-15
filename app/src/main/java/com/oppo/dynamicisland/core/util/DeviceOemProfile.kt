@@ -75,17 +75,22 @@ object DeviceOemProfile {
      * Computes automatic horizontal offset (dp) for off-center camera punch-holes
      * (e.g., left-corner Xiaomi/Motorola cutouts). Returns 0f for centered cameras
      * (within <= 6dp of screen center) so OPPO/Samsung/Pixel stay dead-center.
+     * Dynamically clamps to keep the pill inside screen bounds with an 8dp edge margin.
      */
     fun computeCutoutCenterOffsetXDp(
         cutoutLeftPx: Int,
         cutoutRightPx: Int,
         screenWidthPx: Int,
-        density: Float
+        density: Float,
+        pillWidthDp: Float = 112f
     ): Float {
         if (screenWidthPx <= 0 || density <= 0f || cutoutRightPx <= cutoutLeftPx) return 0f
         val cutoutCenterX = (cutoutLeftPx + cutoutRightPx) / 2f
         val screenCenterX = screenWidthPx / 2f
         val deltaDp = (cutoutCenterX - screenCenterX) / density
-        return if (abs(deltaDp) <= 6f) 0f else deltaDp.coerceIn(-40f, 40f)
+        if (abs(deltaDp) <= 6f) return 0f
+        val screenWidthDp = screenWidthPx / density
+        val maxShift = ((screenWidthDp / 2f) - (pillWidthDp / 2f) - 8f).coerceAtLeast(0f)
+        return deltaDp.coerceIn(-maxShift, maxShift)
     }
 }

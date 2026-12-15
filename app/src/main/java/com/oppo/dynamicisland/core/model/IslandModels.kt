@@ -301,6 +301,7 @@ sealed interface LyricsUiState {
     data class Synced(val trackKey: String, val lines: List<LyricLine>) : LyricsUiState
     data class Plain(val trackKey: String, val lines: List<String>) : LyricsUiState
     data class NotFound(val trackKey: String) : LyricsUiState
+    data class NetworkError(val trackKey: String) : LyricsUiState
 }
 
 sealed interface IslandItem {

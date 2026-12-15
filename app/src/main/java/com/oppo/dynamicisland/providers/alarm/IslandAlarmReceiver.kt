@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.oppo.dynamicisland.DynamicIslandApp
+import com.oppo.dynamicisland.core.util.IslandLogger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -37,7 +39,8 @@ class IslandAlarmReceiver : BroadcastReceiver() {
                 }
                 try {
                     ContextCompat.startForegroundService(context, svcIntent)
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    IslandLogger.warn("AlarmReceiver", "Failed to start alarm ringing service", e)
                 }
 
                 if (!isSnooze && alarmId != 0L) {
@@ -53,7 +56,10 @@ class IslandAlarmReceiver : BroadcastReceiver() {
                                     IslandAlarmScheduler.scheduleAlarm(context, current)
                                 }
                             }
-                        } catch (_: Exception) {
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            IslandLogger.warn("AlarmReceiver", "Post-trigger alarm reschedule failed", e)
                         } finally {
                             pendingResult.finish()
                         }
@@ -85,7 +91,10 @@ class IslandAlarmReceiver : BroadcastReceiver() {
                     try {
                         val alarms = DynamicIslandApp.instance.preferencesRepository.getCurrent().customAlarms
                         IslandAlarmScheduler.syncAllAlarms(context, alarms)
-                    } catch (_: Exception) {
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        IslandLogger.warn("AlarmReceiver", "Boot/time alarm sync failed", e)
                     } finally {
                         pendingResult.finish()
                     }

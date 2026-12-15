@@ -18,6 +18,8 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
@@ -44,6 +46,7 @@ import com.oppo.dynamicisland.core.model.NotificationIslandItem
 import com.oppo.dynamicisland.core.model.TimerIslandItem
 import com.oppo.dynamicisland.core.model.TimerKind
 import com.oppo.dynamicisland.core.model.WalletPaymentIslandItem
+import com.oppo.dynamicisland.core.util.IslandLogger
 import com.oppo.dynamicisland.providers.notification.NotificationActionStore
 import java.util.concurrent.ConcurrentHashMap
 
@@ -63,7 +66,26 @@ class IslandNotificationService : NotificationListenerService() {
         private const val PASTEL_BLUE_DEFAULT = 0xFF89B4FA.toInt()
         private const val AMBIENT_BLUE_PRIMARY = 0xFF283A5C.toInt()
         private const val AMBIENT_BLUE_SECONDARY = 0xFF151E30.toInt()
+
+        /**
+         * Pure JVM-testable guard (BUG-01): prevents ringing or upcoming system alarms
+         * (e.g. OPPO Clock CATEGORY_ALARM) from being misclassified as a P2 Stopwatch timer.
+         */
+        internal fun shouldTreatClockNotificationAsLiveTimer(
+            pkg: String,
+            category: String?,
+            isOngoing: Boolean,
+            usesChronometer: Boolean
+        ): Boolean {
+            if (!isOngoing) return false
+            if (category == Notification.CATEGORY_ALARM) return false
+            val isRecorder = pkg.contains("soundrecorder", true) || pkg.contains("recorder", true)
+            if (isRecorder) return true
+            return usesChronometer
+        }
     }
+
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private data class TrackedMediaSession(
         val framework: MediaController,
@@ -333,16 +355,18 @@ class IslandNotificationService : NotificationListenerService() {
         mediaSessionManager = getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
         val component = ComponentName(this, IslandNotificationService::class.java)
         try {
-            mediaSessionManager?.addOnActiveSessionsChangedListener(sessionsChangedListener, component)
+            mediaSessionManager?.addOnActiveSessionsChangedListener(sessionsChangedListener, component, mainHandler)
             refreshActiveSessions()
-        } catch (_: SecurityException) {
+        } catch (e: SecurityException) {
+            IslandLogger.warn("NotifService", "MediaSession listener denied", e)
         }
         // Passively scan any currently pinned Weather notification on startup (0% network!)
         try {
             activeNotifications?.forEach { sbn ->
                 tryCapturePassiveWeather(sbn, sbn.notification, sbn.notification?.extras ?: Bundle.EMPTY)
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            IslandLogger.warn("NotifService", "Initial weather scan failed", e)
         }
     }
 
@@ -754,16 +778,18 @@ class IslandNotificationService : NotificationListenerService() {
                     evaluateBestMediaController()
                 }
             }
-            c.registerCallback(cb)
+            c.registerCallback(cb, mainHandler)
             compat = c
             compatCb = cb
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            IslandLogger.warn("NotifService", "MediaControllerCompat attach failed", e)
         }
 
         try {
-            controller.registerCallback(frameworkCb)
+            controller.registerCallback(frameworkCb, mainHandler)
             trackedSessions[token] = TrackedMediaSession(controller, frameworkCb, compat, compatCb)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            IslandLogger.warn("NotifService", "Framework MediaController attach failed", e)
             if (compat != null && compatCb != null) {
                 try {
                     compat.unregisterCallback(compatCb)
@@ -1376,13 +1402,8 @@ class IslandNotificationService : NotificationListenerService() {
             return true
         }
 
-        val isClockOrRecorder = pkg.contains("alarmclock", true) ||
-            pkg.contains("deskclock", true) ||
-            pkg.contains("clock", true) ||
-            pkg.contains("soundrecorder", true) ||
-            pkg.contains("recorder", true)
         val usesChronometer = extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false)
-        if (sbn.isOngoing && (isClockOrRecorder || usesChronometer)) {
+        if (shouldTreatClockNotificationAsLiveTimer(pkg, notification.category, sbn.isOngoing, usesChronometer)) {
             val isRecorder = pkg.contains("recorder", true)
             val isCountdown = extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN, false)
             val kind = when {

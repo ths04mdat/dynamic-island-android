@@ -38,10 +38,12 @@ import com.oppo.dynamicisland.core.model.IslandDisplayMode
 import com.oppo.dynamicisland.core.model.OverlayHostMode
 import com.oppo.dynamicisland.core.model.isSystemConfigAlert
 import com.oppo.dynamicisland.core.util.DeviceOemProfile
+import com.oppo.dynamicisland.core.util.IslandLogger
 import com.oppo.dynamicisland.providers.notification.NotificationActionStore
 import com.oppo.dynamicisland.providers.system.SystemEventReceiver
 import com.oppo.dynamicisland.ui.overlay.DynamicIslandOverlay
 import com.oppo.dynamicisland.ui.util.PermissionChecker
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -478,7 +480,8 @@ class OverlayWindowHost(
         overlayView = composeView
         try {
             wm.addView(composeView, params)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            IslandLogger.warn("OverlayHost", "WindowManager.addView failed (mode=$hostMode)", e)
             overlayView = null
             owner.onDestroy()
             lifecycleOwner = null
@@ -621,7 +624,10 @@ class OverlayWindowHost(
         scope.launch {
             val cutout = try {
                 wm.currentWindowMetrics.windowInsets.displayCutout
-            } catch (_: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                IslandLogger.warn("OverlayHost", "Read displayCutout failed", e)
                 null
             } ?: return@launch
             val rect = cutout.boundingRectTop
@@ -630,18 +636,22 @@ class OverlayWindowHost(
             val density = (uiContext ?: serviceContext).resources.displayMetrics.density
             val screenWidthPx = try {
                 wm.currentWindowMetrics.bounds.width()
-            } catch (_: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                IslandLogger.warn("OverlayHost", "Read windowMetrics bounds failed", e)
                 (uiContext ?: serviceContext).resources.displayMetrics.widthPixels
             }
+            val topDp = (rect.top / density).coerceAtLeast(4f)
+            val heightDp = ((rect.height() / density) + 8f).coerceIn(28f, 44f)
+            val widthDp = ((rect.width() / density) * 3.1f).coerceIn(104f, 148f)
             val offsetXDp = DeviceOemProfile.computeCutoutCenterOffsetXDp(
                 cutoutLeftPx = rect.left,
                 cutoutRightPx = rect.right,
                 screenWidthPx = screenWidthPx,
-                density = density
+                density = density,
+                pillWidthDp = widthDp
             )
-            val topDp = (rect.top / density).coerceAtLeast(4f)
-            val heightDp = ((rect.height() / density) + 8f).coerceIn(28f, 44f)
-            val widthDp = ((rect.width() / density) * 3.1f).coerceIn(104f, 148f)
 
             val repo = DynamicIslandApp.instance.preferencesRepository
             val current = repo.getCurrent()

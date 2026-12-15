@@ -58,6 +58,7 @@ import com.oppo.dynamicisland.core.model.WalletPaymentIslandItem
 import com.oppo.dynamicisland.core.model.WeatherSnapshot
 import com.oppo.dynamicisland.core.settings.PreferencesRepository
 import com.oppo.dynamicisland.core.settings.SafeSettingsManager
+import com.oppo.dynamicisland.core.util.IslandLogger
 import com.oppo.dynamicisland.providers.alarm.IslandAlarmRingingService
 import com.oppo.dynamicisland.providers.alarm.IslandAlarmScheduler
 import com.oppo.dynamicisland.providers.calendar.CalendarAgendaProvider
@@ -267,7 +268,8 @@ class IslandStateCoordinator(
                 val defaultLvl = chars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_DEFAULT_LEVEL) ?: 1
                 torchLevel = defaultLvl.coerceIn(1, torchMaxLevel)
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            IslandLogger.warn("Coordinator", "Probe torch capabilities failed", e)
         }
     }
 
@@ -594,9 +596,21 @@ class IslandStateCoordinator(
         mediaTransportHandler?.onSkipToQueueItem(queueId)
     }
 
+    fun retryLyricsFetch() {
+        notifyExpandedUserInteraction()
+        val media = _uiState.value.primaryItem as? MediaIslandItem ?: return
+        lastLyricsTrackKey = null
+        lyricsState = LyricsUiState.Idle
+        ensureLyricsLoadedForMedia(media)
+        recomputeState(resetAutoCollapse = true)
+    }
+
     private fun ensureLyricsLoadedForMedia(media: MediaIslandItem) {
         val trackKey = lyricsProvider.buildTrackKey(media.title, media.artist)
-        if (trackKey == lastLyricsTrackKey && lyricsState !is LyricsUiState.Idle) {
+        if (trackKey == lastLyricsTrackKey &&
+            lyricsState !is LyricsUiState.Idle &&
+            lyricsState !is LyricsUiState.NetworkError
+        ) {
             return
         }
         if (trackKey != lastLyricsTrackKey) {
@@ -811,7 +825,8 @@ class IslandStateCoordinator(
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             cm?.setPrimaryClip(ClipData.newPlainText("lyric_line", trimmed))
             Toast.makeText(context, currentStrings().toastLyricCopied, Toast.LENGTH_SHORT).show()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            IslandLogger.warn("Coordinator", "Copy lyric line failed", e)
         }
     }
 
@@ -2150,7 +2165,8 @@ class IslandStateCoordinator(
             torchLevel = targetLevel
             scope.launch { prefsRepo.setTorchStrengthLevel(targetLevel) }
             recomputeState()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            IslandLogger.warn("Coordinator", "Set flashlight strength failed", e)
         }
     }
 

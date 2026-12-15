@@ -1,9 +1,9 @@
 # Tổng Kết Toàn Diện Dự Án: Dynamic Island Suite cho OPPO / ColorOS 15
 
 > **Tài liệu Tổng hợp Kỹ thuật (Tech), Sản phẩm & Kinh doanh (Business / Product), Trải nghiệm (UX) và Vận hành**  
-> **Phiên bản phát hành GitHub**: `v4.4.4` (`versionCode = 44` — GitHub Public Flagship, `ths04mdat/dynamic-island-android`, MIT License) • **Định danh gói**: `io.personal.dynamicisland`  
+> **Phiên bản hiện tại**: `v4.4.5` (`versionCode = 45` — Personal Flagship Edition, OPPO A6 Pro 5G / ColorOS 15) • **Định danh gói**: `io.personal.dynamicisland`  
 > **Nền tảng**: Native Android (Kotlin 2.0 + Jetpack Compose + Material 3) • **Thiết bị chuẩn hóa**: OPPO A6 Pro 5G (`CPH2781`, Android 15 / ColorOS 15)  
-> **Cập nhật lần cuối**: `2026-12-09`
+> **Cập nhật lần cuối**: `2026-12-15`
 
 ---
 
@@ -25,16 +25,16 @@
 
 **Dynamic Island Suite** là một ứng dụng lớp phủ hệ thống (System Overlay) viết hoàn toàn bằng **Native Kotlin + Jetpack Compose**, được kiến trúc từ đầu cho màn hình AMOLED 120Hz đục lỗ chính giữa của **OPPO A6 Pro 5G (ColorOS 15 / Android 15)**. Khác với các ứng dụng "nhái giao diện" thông thường trên Play Store, dự án lấy **trải nghiệm nghe nhạc cá nhân** làm trung tâm (Live Synced Lyrics, Play Queue tương tác trực tiếp Spotify/YouTube Music, bong bóng đĩa vinyl xoay, Ambient Album Glow), kết hợp **trợ lý học tập & thao tác nhanh** (Lịch học ngày/tuần đồng bộ Google Calendar, Quick Apps, Cửa sổ nổi ColorOS, bộ đếm giờ) trong khi đạt mức tiêu thụ tài nguyên cực nhẹ và **0% theo dõi dữ liệu**.
 
-### Chỉ số Dự án Thực tế (`v4.4.4`)
+### Chỉ số Dự án Thực tế (`v4.4.5`)
 
 | Hạng mục | Thông số xác minh thực tế |
 | :--- | :--- |
-| **Phiên bản phát hành GitHub** | `v4.4.4` (`versionCode = 44` — **GitHub Public Flagship Edition**, MIT License, `ths04mdat/dynamic-island-android`) |
-| **Quy mô mã nguồn** | **49 tệp `.kt` chính** (`22.116` LOC) + **4 tệp JUnit Unit Tests** (`317` LOC) • **4 script PowerShell chuẩn đường dẫn tương đối** |
-| **Dung lượng APK Release** | **`4.90 MB`** (`5,142,447 bytes`, `0` lỗi & `0` cảnh báo Kotlin/Lint, bao gồm IBM Plex Sans Variable Font + 6 Bộ màu + EN/VI/DE + SAF JSON Backup + NFC Bus T10 + Onboarding + R8 Minify + Shrink + Ký số) |
+| **Phiên bản phát hành** | `v4.4.5` (`versionCode = 45` — **Personal Flagship Edition**, MIT License) |
+| **Quy mô mã nguồn** | **55 tệp `.kt` chính** (`~27.300` LOC) + **5 tệp JUnit Unit Tests** (`26+` tests) • **21 quyền khai báo** trong Manifest • **4 script PowerShell chuẩn đường dẫn tương đối** |
+| **Dung lượng APK Release** | **`~5.5 MB`** (R8 Minify + Resource Shrink + ký bằng `personal-release.jks`, bao gồm IBM Plex Sans Variable + Be Vietnam Pro + 6 Bộ màu + EN/VI/DE + SAF JSON Backup + `IslandLogger` chẩn đoán) |
 | **Mục tiêu SDK** | `minSdk = 31` (Android 12) • `compileSdk = 35` • `targetSdk = 35` (Android 15) |
-| **Thiết bị kiểm chứng thật** | OPPO A6 Pro 5G (`CPH2781`, `1080×2372 px`, `480 dpi` / `360 dp`, 120Hz) + Hỗ trợ **Multi-OEM Auto-Cutout** (OPPO/OnePlus/Realme/Samsung/Xiaomi/Pixel) |
-| **Đa ngôn ngữ & Phông chữ** | **English (`en-US`) ↔ Tiếng Việt (`VI`) ↔ Deutsch (`DE`)** • **IBM Plex Sans** (chuẩn Việt/Đức + OpenType `tnum`, tùy chọn System Roboto) |
+| **Thiết bị kiểm chứng thật** | OPPO A6 Pro 5G (`CPH2781`, `1080×2372 px`, `480 dpi` / `360 dp`, 120Hz) + Auto-Cutout biên động không kẹp `±40dp` |
+| **Đa ngôn ngữ & Phông chữ** | **English (`en-US`) ↔ Tiếng Việt (`VI`) ↔ Deutsch (`DE`)** • **IBM Plex Sans** & **Be Vietnam Pro** (OpenType `tnum`, tùy chọn System) |
 | **Hệ thẩm mỹ 9 vùng màu** | **6 Bộ màu Curated** (*Catppuccin Mocha/Latte [mặc định], Pastel Ocean, Rosé Pine, Nord Arctic, Matcha Sage, Graphite Pro*) qua 9 vùng `Z1–Z9`; Panel Nhạc giữ màu động theo bìa album |
 | **Phụ thuộc bên thứ ba** | **0 thư viện mạng/ảnh/JSON/DI nặng** (không OkHttp, Retrofit, Glide, Coil, Gson, Hilt, Firebase, Ads SDK) |
 | **Chi phí vận hành hạ tầng** | **\$0 / tháng** (100% xử lý cục bộ trên thiết bị + API công khai LRCLIB / Open-Meteo theo yêu cầu) |
@@ -116,7 +116,7 @@ Hiện tại dự án phục vụ **mục đích cá nhân (Personal Flagship To
 | **Lưu trữ cấu hình** | Jetpack Preferences DataStore `1.1.1` | Bất đồng bộ, an toàn luồng, tương thích ngược hoàn toàn khi nâng cấp schema qua nhiều phiên bản. |
 | **Media & Màu sắc** | `androidx.media:media:1.7.0` (`MediaControllerCompat`) • `androidx.palette:palette-ktx:1.0.0` | Đồng bộ Shuffle/Loop/Queue đa player + trích màu pastel ảnh bìa không cần thư viện ngoài. |
 | **Networking (Lyrics)** | `java.net.HttpURLConnection` + `org.json` có sẵn của Android | **Tránh thêm OkHttp/Gson/Retrofit**, giữ APK chỉ tăng ~60 KB khi thêm cả hệ thống Lyrics! |
-| **Tối ưu đóng gói** | R8 Full Minification + Resource Shrinking + Baseline Profiles | Nén từ `~64 MB` (Debug) xuống **`4.32 MB`** (Release), khởi động lạnh tức thì (AOT profile). |
+| **Tối ưu đóng gói** | R8 Full Minification + Resource Shrinking + Signed Release APK | Nén gọn `~5.5 MB` (Release ký `personal-release.jks`), sẵn sàng bổ sung Baseline Profiles ở Gate 4. |
 
 ### 3.2. Sơ đồ Kiến trúc Tổng thể (`v4.0.0` — Banking-Safe Dual-Mode)
 

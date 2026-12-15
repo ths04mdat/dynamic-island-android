@@ -27,6 +27,16 @@ val hasReleaseSigning = releaseKeystoreFile != null &&
     !releaseStorePassword.isNullOrBlank() &&
     !releaseKeyAlias.isNullOrBlank() &&
     !releaseKeyPassword.isNullOrBlank()
+val requireReleaseSigning = (project.findProperty("requireReleaseSigning") as? String)
+    ?.equals("true", ignoreCase = true) == true ||
+    System.getenv("REQUIRE_RELEASE_SIGNING")?.equals("true", ignoreCase = true) == true
+
+if (requireReleaseSigning && !hasReleaseSigning) {
+    throw GradleException(
+        "Release signing is required (requireReleaseSigning=true) but keystore credentials are missing. " +
+            "Provide signing.properties or ISLAND_KEYSTORE_PATH/PASS/ALIAS/KEY_PASS."
+    )
+}
 
 android {
     namespace = "com.oppo.dynamicisland"
@@ -36,8 +46,8 @@ android {
         applicationId = "io.personal.dynamicisland"
         minSdk = 31
         targetSdk = 35
-        versionCode = 44
-        versionName = "4.4.4"
+        versionCode = 45
+        versionName = "4.4.5"
 
         vectorDrawables {
             useSupportLibrary = true

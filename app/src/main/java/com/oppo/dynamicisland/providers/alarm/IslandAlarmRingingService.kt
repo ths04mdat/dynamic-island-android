@@ -22,6 +22,7 @@ import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import com.oppo.dynamicisland.DynamicIslandApp
 import com.oppo.dynamicisland.R
+import com.oppo.dynamicisland.core.util.IslandLogger
 import com.oppo.dynamicisland.ui.MainActivity
 
 /**
@@ -112,7 +113,8 @@ class IslandAlarmRingingService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, notif)
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            IslandLogger.warn("AlarmRingingSvc", "startForeground failed", e)
         }
 
         acquireWakeLock()
@@ -165,7 +167,8 @@ class IslandAlarmRingingService : Service() {
                 rampStep = 0
                 mainHandler.postDelayed(volumeRampRunnable, 450L)
                 break
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                IslandLogger.warn("AlarmRingingSvc", "Ringtone candidate failed", e)
             }
         }
 
@@ -174,7 +177,8 @@ class IslandAlarmRingingService : Service() {
                 val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
                 val pattern = longArrayOf(0L, 480L, 320L, 480L, 680L)
                 vm?.defaultVibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                IslandLogger.warn("AlarmRingingSvc", "Alarm vibration failed", e)
             }
         }
     }

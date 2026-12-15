@@ -19,10 +19,12 @@ import androidx.lifecycle.lifecycleScope
 import com.oppo.dynamicisland.BuildConfig
 import com.oppo.dynamicisland.DynamicIslandApp
 import com.oppo.dynamicisland.core.settings.SettingsBackupManager
+import com.oppo.dynamicisland.core.util.IslandLogger
 import com.oppo.dynamicisland.service.IslandKeepAliveService
 import com.oppo.dynamicisland.ui.theme.DynamicIslandTheme
 import com.oppo.dynamicisland.ui.theme.isThemeDark
 import com.oppo.dynamicisland.ui.util.PermissionChecker
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -69,7 +71,10 @@ class MainActivity : ComponentActivity() {
                     contentResolver.openOutputStream(uri)?.use { out ->
                         out.write(json.toByteArray(Charsets.UTF_8))
                     } != null
-                } catch (_: Exception) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    IslandLogger.warn("MainActivity", "Settings export failed", e)
                     false
                 }
             }
@@ -95,7 +100,10 @@ class MainActivity : ComponentActivity() {
                     val parsed = SettingsBackupManager.importFromJson(text).getOrElse { return@withContext Result.failure(it) }
                     app.preferencesRepository.applyImportedPreferences(parsed)
                     Result.success(Unit)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
+                    IslandLogger.warn("MainActivity", "Settings import failed", e)
                     Result.failure(e)
                 }
             }

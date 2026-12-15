@@ -2,6 +2,21 @@
 
 All notable changes to **Dynamic Island for Android** are documented in this file.
 
+## [4.4.5] — 2026-12-15 (Gate 1 — Stability, Bug Fixes & Diagnostic Polish)
+### Fixed
+- **BUG-01 (OPPO Clock Alarm Misclassification)**: Excluded `Notification.CATEGORY_ALARM` and non-chronometer clock notifications from the P2 `TimerKind.STOPWATCH` live-activity branch so ringing/upcoming OPPO Clock alarms are no longer shown as a stopwatch.
+- **BUG-02 (Lyrics Offline Cache Trap)**: Separated transient network/timeout errors (`LyricsUiState.NetworkError`) from true `404 NotFound`; network errors are never cached in RAM and tapping the status line retries immediately once connectivity returns.
+- **BUG-03 (Vietnamese Drizzle Weather Parsing)**: Reordered `"mưa phùn"` (`DRIZZLE`) ahead of `"mưa"` (`RAIN`) in `WeatherProvider` so drizzle notifications classify accurately.
+- **BUG-04 (CI Release Signing)**: Wired `RELEASE_KEYSTORE_BASE64` + `ISLAND_KEYSTORE_*` secrets, fail-fast release signing gate on version tags, and automatic `SHA256SUMS.txt` generation in GitHub Actions CI.
+- **BUG-05 (Thread Safety & Coroutine Cancellation)**: Explicitly bound `MediaSessionManager` and `MediaController` callbacks to `Handler(Looper.getMainLooper())` and ensured `CancellationException` is always rethrown inside coroutine catches.
+- **BUG-06 (Off-Center Cutout `±40dp` Clamp)**: Replaced hardcoded `±40dp` horizontal clamps across `DeviceOemProfile`, `OverlayWindowHost`, `AppearanceTab` (5 sliders), and `SettingsBackupManager` (5 JSON fields) with screen-width-aware dynamic bounds.
+- **BUG-07 (Android 12+ Backup Exclusion Rules)**: Added `data_extraction_rules.xml` and `backup_rules.xml` to prevent local DataStore/private study notes from being silently uploaded by Android Auto Backup.
+
+### Added & Cleaned
+- **Privacy-Safe Diagnostic Logger (`IslandLogger`)**: Added a 100-entry in-memory ring buffer with automatic PII redaction (emails/long digit sequences), Debug-only Logcat output, and a 1-tap **"Copy Diagnostic Log"** button in System settings.
+- **Dynamic Network User-Agent**: Updated `LyricsProvider` and `WeatherProvider` User-Agent headers to use `BuildConfig.VERSION_NAME`.
+- **Repository & Offline Preview Hygiene**: Removed ~6.85 MB of duplicate root `.jpg` assets (canonical copies remain in `docs/assets/`), removed external Google Fonts CDN links from `docs/index.html` for true 100% offline preview, parameterized `scripts/rollback_to_v3.3.0.ps1` via `-ApkPath`, and expanded unit test coverage.
+
 ## [4.4.4] — 2026-12-09 (GitHub Public Flagship Edition)
 ### Added
 - **Quick Calendar Schedule Creator (`+` in Calendar Panel)**: Dedicated 1-tap `+` button right in the Island Calendar header tailored for exam schedules & quick reminders — displays a compact 3-item card (*Start–End Time • Subject/Title • Room/Location*) with native Date/Time pickers (Start → End) + exam start presets (`07:30`, `09:30`, `13:30`, `15:30`) + quick duration presets (`45 / 60 / 90 / 120 / 150m`), compact repeat toggle (*Once* default / *Weekly* / *Daily*), 8 harmonious swatches pulled directly from the active App Color Pack, live AMOLED preview, zero extra permissions, works even without Google Calendar permission, 1-tap edit/delete, and full JSON Backup/Restore support.

@@ -417,7 +417,8 @@ internal fun ExpandedMediaContent(
                 onAdjustOffset = { delta -> coordinator.adjustLyricsOffset(delta) },
                 onResetOffset = { coordinator.resetLyricsOffset() },
                 onToggleTwoLine = { coordinator.toggleLyricsTwoLineMode() },
-                onCopyLine = { line -> coordinator.copyLyricLineToClipboard(line) }
+                onCopyLine = { line -> coordinator.copyLyricLineToClipboard(line) },
+                onRetryLyrics = { coordinator.retryLyricsFetch() }
             )
         }
 
@@ -656,12 +657,14 @@ private fun MediaLyricsStage(
     onAdjustOffset: (Long) -> Unit,
     onResetOffset: () -> Unit,
     onToggleTwoLine: () -> Unit,
-    onCopyLine: (String) -> Unit
+    onCopyLine: (String) -> Unit,
+    onRetryLyrics: () -> Unit
 ) {
     val s = LocalIslandStrings.current
     val linePair: Pair<String, String?> = when (lyricsState) {
         is LyricsUiState.Loading -> s.lyricsLoading to null
         is LyricsUiState.NotFound -> s.lyricsNotFound to null
+        is LyricsUiState.NetworkError -> s.lyricsNetworkError to null
         is LyricsUiState.Idle -> "" to null
         is LyricsUiState.Synced -> {
             val lines = lyricsState.lines
@@ -694,7 +697,10 @@ private fun MediaLyricsStage(
         }
     }
 
-    val isStatusText = lyricsState is LyricsUiState.Loading || lyricsState is LyricsUiState.NotFound
+    val isNetworkError = lyricsState is LyricsUiState.NetworkError
+    val isStatusText = lyricsState is LyricsUiState.Loading ||
+        lyricsState is LyricsUiState.NotFound ||
+        isNetworkError
     val showNotes = !isStatusText && linePair.first.isNotBlank()
     val minStageHeight = if (twoLineMode && !isStatusText) 90.dp else 66.dp
     val maxStageHeight = if (twoLineMode && !isStatusText) 108.dp else 82.dp
@@ -736,8 +742,11 @@ private fun MediaLyricsStage(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
                             .then(
-                                if (copyable) Modifier.clickable { onCopyLine(curLine) }
-                                else Modifier
+                                when {
+                                    isNetworkError -> Modifier.clickable { onRetryLyrics() }
+                                    copyable -> Modifier.clickable { onCopyLine(curLine) }
+                                    else -> Modifier
+                                }
                             ),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center

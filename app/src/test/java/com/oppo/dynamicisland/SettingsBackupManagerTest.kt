@@ -85,7 +85,7 @@ class SettingsBackupManagerTest {
             quickLaunchPackages = listOf("com.spotify.music", "com.zing.zalo"),
             hiddenInAppPackages = setOf("com.garena.game.kgvn"),
             calibration = IslandCalibration(
-                home = ScreenCalibrationProfile(idleOffsetYDp = 12f, idleWidthDp = 126f, expandedHeightDp = 210f),
+                home = ScreenCalibrationProfile(idleOffsetXDp = -112f, idleOffsetYDp = 12f, idleWidthDp = 126f, expandedHeightDp = 210f),
                 lock = ScreenCalibrationProfile(idleOffsetYDp = 18f, splitBubbleOnLeft = true, splitBubbleSizeDp = 38f),
                 springDamping = 0.94f,
                 springStiffness = 520f
@@ -112,6 +112,7 @@ class SettingsBackupManagerTest {
         assertEquals(original.customAlarms, restored.customAlarms)
         assertEquals(original.quickLaunchPackages, restored.quickLaunchPackages)
         assertEquals(original.hiddenInAppPackages, restored.hiddenInAppPackages)
+        assertEquals(original.calibration.home.idleOffsetXDp, restored.calibration.home.idleOffsetXDp, 0.01f)
         assertEquals(original.calibration.home.idleWidthDp, restored.calibration.home.idleWidthDp, 0.01f)
         assertEquals(original.calibration.lock.splitBubbleOnLeft, restored.calibration.lock.splitBubbleOnLeft)
         assertEquals(original.calibration.springDamping, restored.calibration.springDamping, 0.01f)
@@ -130,7 +131,7 @@ class SettingsBackupManagerTest {
               "calibration": {
                 "springDamping": 5.0,
                 "springStiffness": 10.0,
-                "home": { "idleWidthDp": 999.0 }
+                "home": { "idleWidthDp": 999.0, "idleOffsetXDp": -500.0 }
               }
             }
         """.trimIndent()
@@ -143,6 +144,7 @@ class SettingsBackupManagerTest {
         assertEquals(1.0f, restored.calibration.springDamping, 0.001f)
         assertEquals(260f, restored.calibration.springStiffness, 0.001f)
         assertEquals(240f, restored.calibration.home.idleWidthDp, 0.001f)
+        assertEquals(-200f, restored.calibration.home.idleOffsetXDp, 0.001f)
     }
 
     @Test

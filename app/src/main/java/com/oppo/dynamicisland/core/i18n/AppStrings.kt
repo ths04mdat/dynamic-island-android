@@ -277,6 +277,7 @@ interface IslandStrings {
     val lyricsCd: String
     val lyricsLoading: String
     val lyricsNotFound: String
+    val lyricsNetworkError: String
     val queueCd: String
     val queueDefaultTitle: String
     val queueEmpty: String
@@ -568,6 +569,8 @@ interface IslandStrings {
     val toastAlarmDeleted: String
     val toastAlarmDismissed: String
     val toastAlarmSnoozed: (Int) -> String
+    val btnCopyDiagLog: String
+    val toastDiagLogCopied: (Int) -> String
 
     fun powerModeLabel(mode: PowerMode): String = when (mode) {
         PowerMode.ECO -> powerEco
@@ -837,6 +840,7 @@ object EnUsStrings : IslandStrings {
     override val lyricsCd = "Live Lyrics"
     override val lyricsLoading = "Finding synced lyrics..."
     override val lyricsNotFound = "No lyrics found for this track"
+    override val lyricsNetworkError = "Network unavailable • Tap to retry"
     override val queueCd = "Play Queue"
     override val queueDefaultTitle = "Up Next"
     override val queueEmpty = "Queue not shared by this player"
@@ -1124,6 +1128,8 @@ object EnUsStrings : IslandStrings {
     override val toastAlarmDeleted = "Alarm deleted"
     override val toastAlarmDismissed = "Alarm dismissed"
     override val toastAlarmSnoozed: (Int) -> String = { m -> "Snoozed for ${m}m" }
+    override val btnCopyDiagLog = "Copy Diagnostic Log"
+    override val toastDiagLogCopied: (Int) -> String = { n -> "Copied diagnostic log ($n entries)" }
 }
 
 object ViStrings : IslandStrings {
@@ -1387,6 +1393,7 @@ object ViStrings : IslandStrings {
     override val lyricsCd = "Lời bài hát"
     override val lyricsLoading = "Đang tìm lời đồng bộ..."
     override val lyricsNotFound = "Không tìm thấy lời cho bài này"
+    override val lyricsNetworkError = "Mất kết nối mạng • Chạm để thử lại"
     override val queueCd = "Danh sách chờ"
     override val queueDefaultTitle = "Tiếp theo"
     override val queueEmpty = "Ứng dụng này không chia sẻ danh sách chờ"
@@ -1674,6 +1681,8 @@ object ViStrings : IslandStrings {
     override val toastAlarmDeleted = "Đã xóa báo thức"
     override val toastAlarmDismissed = "Đã tắt báo thức"
     override val toastAlarmSnoozed: (Int) -> String = { m -> "Báo lại sau ${m} phút" }
+    override val btnCopyDiagLog = "Sao chép nhật ký lỗi (ẩn dữ liệu riêng)"
+    override val toastDiagLogCopied: (Int) -> String = { n -> "Đã sao chép nhật ký chẩn đoán ($n mục)" }
 }
 
 fun stringsFor(language: AppLanguage): IslandStrings = when (language) {

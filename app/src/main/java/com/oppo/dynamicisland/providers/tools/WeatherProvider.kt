@@ -8,9 +8,11 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import androidx.core.content.ContextCompat
+import com.oppo.dynamicisland.BuildConfig
 import com.oppo.dynamicisland.core.model.WeatherCondition
 import com.oppo.dynamicisland.core.model.WeatherSnapshot
 import com.oppo.dynamicisland.core.model.WeatherSource
+import com.oppo.dynamicisland.core.util.IslandLogger
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.File
@@ -59,6 +61,49 @@ class WeatherProvider(private val context: Context) {
             "com.windyty.android",
             "com.droid27.transparentclockweather"
         )
+
+        /**
+         * Pure JVM-testable parser for temperature (°C) and sky condition from notification text.
+         */
+        internal fun parseTempAndCondition(
+            combined: String,
+            hourOfDay: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        ): Pair<Int, WeatherCondition>? {
+            if (combined.isBlank()) return null
+
+            val tempMatch = Regex("""(-?\d{1,2})\s*°\s*([CFcf])?""").find(combined) ?: return null
+            val rawVal = tempMatch.groupValues[1].toIntOrNull() ?: return null
+            val unit = tempMatch.groupValues[2].uppercase()
+            val tempC = when {
+                unit == "F" -> ((rawVal - 32f) * 5f / 9f).roundToInt()
+                rawVal > 52 -> ((rawVal - 32f) * 5f / 9f).roundToInt()
+                else -> rawVal
+            }.coerceIn(-50, 60)
+
+            val lower = combined.lowercase()
+            val isNight = hourOfDay < 6 || hourOfDay >= 18
+
+            val condition = when {
+                lower.contains("storm") || lower.contains("thunder") || lower.contains("dông") || lower.contains("sấm") || lower.contains("gewitter") ->
+                    WeatherCondition.STORM
+                lower.contains("snow") || lower.contains("sleet") || lower.contains("tuyết") || lower.contains("schnee") ->
+                    WeatherCondition.SNOW
+                lower.contains("drizzle") || lower.contains("mưa phùn") || lower.contains("niesel") ->
+                    WeatherCondition.DRIZZLE
+                lower.contains("rain") || lower.contains("shower") || lower.contains("mưa") || lower.contains("regen") ->
+                    WeatherCondition.RAIN
+                lower.contains("fog") || lower.contains("mist") || lower.contains("haze") || lower.contains("sương") || lower.contains("nebel") ->
+                    WeatherCondition.FOG
+                lower.contains("partly") || lower.contains("mostly clear") || lower.contains("ít mây") || lower.contains("mây rải rác") || lower.contains("heiter") ->
+                    WeatherCondition.PARTLY_CLOUDY
+                lower.contains("cloud") || lower.contains("overcast") || lower.contains("nhiều mây") || lower.contains("u ám") || lower.contains("bewölkt") ->
+                    WeatherCondition.CLOUDY
+                lower.contains("sun") || lower.contains("clear") || lower.contains("nắng") || lower.contains("quang") || lower.contains("sonnig") || lower.contains("klar") ->
+                    if (isNight) WeatherCondition.CLEAR_NIGHT else WeatherCondition.CLEAR_DAY
+                else -> if (isNight) WeatherCondition.CLEAR_NIGHT else WeatherCondition.PARTLY_CLOUDY
+            }
+            return tempC to condition
+        }
     }
 
     private val cacheFile: File by lazy { File(context.cacheDir, "weather_cache.json") }
@@ -93,7 +138,8 @@ class WeatherProvider(private val context: Context) {
                 put("updatedAtMs", snap.updatedAtMs)
             }
             cacheFile.writeText(obj.toString(), Charsets.UTF_8)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            IslandLogger.warn("WeatherProvider", "Failed to save weather cache", e)
         }
     }
 
@@ -120,41 +166,7 @@ class WeatherProvider(private val context: Context) {
     ): WeatherSnapshot? {
         if (!isKnownWeatherPackage(pkg, channelId)) return null
         val combined = "$title $text $subText".trim()
-        if (combined.isBlank()) return null
-
-        // Match Celsius or Fahrenheit temperatures like "28°C", "28°", "82°F", "-3 °C"
-        val tempMatch = Regex("""(-?\d{1,2})\s*°\s*([CFcf])?""").find(combined) ?: return null
-        val rawVal = tempMatch.groupValues[1].toIntOrNull() ?: return null
-        val unit = tempMatch.groupValues[2].uppercase()
-        val tempC = when {
-            unit == "F" -> ((rawVal - 32f) * 5f / 9f).roundToInt()
-            rawVal > 52 -> ((rawVal - 32f) * 5f / 9f).roundToInt() // Clearly Fahrenheit without F letter
-            else -> rawVal
-        }.coerceIn(-50, 60)
-
-        val lower = combined.lowercase()
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val isNight = hour < 6 || hour >= 18
-
-        val condition = when {
-            lower.contains("storm") || lower.contains("thunder") || lower.contains("dông") || lower.contains("sấm") || lower.contains("gewitter") ->
-                WeatherCondition.STORM
-            lower.contains("snow") || lower.contains("sleet") || lower.contains("tuyết") || lower.contains("schnee") ->
-                WeatherCondition.SNOW
-            lower.contains("rain") || lower.contains("shower") || lower.contains("mưa") || lower.contains("regen") ->
-                WeatherCondition.RAIN
-            lower.contains("drizzle") || lower.contains("mưa phùn") || lower.contains("niesel") ->
-                WeatherCondition.DRIZZLE
-            lower.contains("fog") || lower.contains("mist") || lower.contains("haze") || lower.contains("sương") || lower.contains("nebel") ->
-                WeatherCondition.FOG
-            lower.contains("partly") || lower.contains("mostly clear") || lower.contains("ít mây") || lower.contains("mây rải rác") || lower.contains("heiter") ->
-                WeatherCondition.PARTLY_CLOUDY
-            lower.contains("cloud") || lower.contains("overcast") || lower.contains("nhiều mây") || lower.contains("u ám") || lower.contains("bewölkt") ->
-                WeatherCondition.CLOUDY
-            lower.contains("sun") || lower.contains("clear") || lower.contains("nắng") || lower.contains("quang") || lower.contains("sonnig") || lower.contains("klar") ->
-                if (isNight) WeatherCondition.CLEAR_NIGHT else WeatherCondition.CLEAR_DAY
-            else -> if (isNight) WeatherCondition.CLEAR_NIGHT else WeatherCondition.PARTLY_CLOUDY
-        }
+        val (tempC, condition) = parseTempAndCondition(combined) ?: return null
 
         val snap = WeatherSnapshot(
             tempC = tempC,
@@ -297,7 +309,8 @@ class WeatherProvider(private val context: Context) {
                 if (best == null || loc.time > best.time) {
                     best = loc
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                IslandLogger.warn("WeatherProvider", "Failed to read passive location from $p", e)
             }
         }
         return best
@@ -322,12 +335,16 @@ class WeatherProvider(private val context: Context) {
                 requestMethod = "GET"
                 connectTimeout = 4500
                 readTimeout = 4500
-                setRequestProperty("User-Agent", "DynamicIslandOppo/4.1.0 (Android)")
+                setRequestProperty("User-Agent", "DynamicIslandOppo/${BuildConfig.VERSION_NAME} (Android)")
                 setRequestProperty("Accept", "application/json")
             }
-            if (conn.responseCode != HttpURLConnection.HTTP_OK) return null
+            if (conn.responseCode != HttpURLConnection.HTTP_OK) {
+                IslandLogger.warn("WeatherProvider", "Open-Meteo HTTP ${conn.responseCode}")
+                return null
+            }
             BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            IslandLogger.warn("WeatherProvider", "Open-Meteo request failed", e)
             null
         } finally {
             conn?.disconnect()
