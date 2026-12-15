@@ -722,15 +722,15 @@ fun HomeTab(
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    QuickPillChip(Modifier.weight(1f), Icons.Rounded.Timer, s.stopwatch, ZoneTime) {
+                    QuickPillChip(Modifier.weight(1.06f), Icons.Rounded.Timer, s.stopwatch, ZoneTime) {
                         coordinator.startQuickStopwatch()
                     }
-                    QuickPillChip(Modifier.weight(1f), Icons.Rounded.DashboardCustomize, s.quickPanel, ZoneSystem) {
+                    QuickPillChip(Modifier.weight(1.18f), Icons.Rounded.DashboardCustomize, s.quickPanel, ZoneSystem) {
                         coordinator.openQuickActions(0)
                     }
-                    QuickPillChip(Modifier.weight(0.78f), Icons.Rounded.Close, s.stopTimer, ZoneDanger) {
+                    QuickPillChip(Modifier.weight(0.76f), Icons.Rounded.Close, s.stopTimer, ZoneDanger) {
                         coordinator.timerEngine.stopAndClear()
                     }
                 }
@@ -906,19 +906,20 @@ private fun QuickPillChip(
                 shape = shape
             )
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-        Spacer(modifier = Modifier.width(5.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
+        Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = label,
-            fontSize = 11.5.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             color = OppoTextPrimary,
             style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis
         )
     }

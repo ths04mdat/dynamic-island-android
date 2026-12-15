@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -64,6 +65,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -102,14 +104,14 @@ internal fun CompactMediaContent(
     powerMode: PowerMode
 ) {
     val accent = Color(item.accentColor)
-    val artShape = RoundedCornerShape(9.dp)
+    val artShape = RoundedCornerShape(9.5.dp)
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
         horizontalPadDp = hPad,
         left = {
             Box(
                 modifier = Modifier
-                    .size(23.dp)
+                    .size(24.dp)
                     .clip(artShape)
                     .background(
                         when {
@@ -117,6 +119,11 @@ internal fun CompactMediaContent(
                             item.appIcon != null -> Color.White.copy(alpha = 0.08f)
                             else -> accent.copy(alpha = 0.16f)
                         }
+                    )
+                    .border(
+                        width = 0.8.dp,
+                        color = if (item.albumArt != null) accent.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.18f),
+                        shape = artShape
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -217,27 +224,34 @@ internal fun ExpandedMediaContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = topClearance, start = ExpandedHorizontalPadding, end = ExpandedHorizontalPadding, bottom = ExpandedBottomPadding),
+            .padding(top = topClearance, start = 16.dp, end = 16.dp, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // ROW 1 (v4.1.0 Music Studio):
-        // Left: Album Art (54dp)
-        // Right Column:
-        //   Top line: [SPOTIFY ▾][||||]  ...  [🎧 92%][🔋 85%][⚙] (100% album-accent synced, Controls button removed!)
-        //   Middle:   Full-width Marquee Song Title (~70dp wider!)
-        //   Bottom:   Full-width Marquee Artist Name
+        // ROW 1 (v5.0.0 Soft Liquid Glass Music Studio):
+        // Left: Luminous 58dp Album Art with directional specular glass border & subtle outer halo
+        // Right: Unified frosted source + status capsule row, crisp 15sp title & soft artist line
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(54.dp)
+                    .size(58.dp)
                     .clip(artShape)
-                    .background(if (item.albumArt == null && item.appIcon != null) Color.White.copy(alpha = 0.08f) else accent.copy(alpha = 0.20f))
+                    .background(
+                        if (item.albumArt == null && item.appIcon != null) Color.White.copy(alpha = 0.08f)
+                        else accent.copy(alpha = 0.22f)
+                    )
                     .border(
-                        width = 0.85.dp,
-                        color = if (item.albumArt == null && item.appIcon != null) Color.White.copy(alpha = 0.20f) else accent.copy(alpha = 0.34f),
+                        width = 1.dp,
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = 0.40f),
+                                if (item.albumArt == null && item.appIcon != null) Color.White.copy(alpha = 0.18f)
+                                else accent.copy(alpha = 0.52f),
+                                Color.White.copy(alpha = 0.08f)
+                            )
+                        ),
                         shape = artShape
                     )
                     .clickable { coordinator.openCurrentMediaAppFromPanel() },
@@ -259,24 +273,24 @@ internal fun ExpandedMediaContent(
                             contentScale = ContentScale.Crop,
                             colorFilter = MediaFallbackGrayscaleFilter,
                             modifier = Modifier
-                                .size(38.dp)
+                                .size(40.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .alpha(0.88f)
                         )
                     }
                     else -> {
-                        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(25.dp))
+                        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(26.dp))
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.width(11.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.5.dp)
+                verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                // Top Status Strip: Source Switcher + Visualizer on left; Earbuds + Phone Battery + Settings on right!
+                // Top Status Strip: Source Switcher + Visualizer on left; Earbuds + Phone Battery + Settings on right
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -289,8 +303,15 @@ internal fun ExpandedMediaContent(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(accent.copy(alpha = if (hasMultiSession) 0.16f else 0.10f))
-                                .border(0.7.dp, accent.copy(alpha = 0.38f), RoundedCornerShape(10.dp))
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            accent.copy(alpha = if (hasMultiSession) 0.24f else 0.16f),
+                                            accent.copy(alpha = if (hasMultiSession) 0.12f else 0.08f)
+                                        )
+                                    )
+                                )
+                                .border(0.75.dp, accent.copy(alpha = 0.42f), RoundedCornerShape(10.dp))
                                 .then(
                                     if (hasMultiSession) {
                                         Modifier.clickable { coordinator.cycleNextMediaSession() }
@@ -298,15 +319,16 @@ internal fun ExpandedMediaContent(
                                         Modifier
                                     }
                                 )
-                                .padding(horizontal = 6.dp, vertical = 1.5.dp)
+                                .padding(horizontal = 7.dp, vertical = 2.dp)
                         ) {
                             Text(
                                 text = if (hasMultiSession) "${item.appName} ▾" else item.appName,
                                 color = accent,
                                 fontSize = 8.8.sp,
                                 fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.4.sp,
-                                maxLines = 1
+                                letterSpacing = 0.45.sp,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                         BatteryFriendlyVisualizerBars(
@@ -330,11 +352,10 @@ internal fun ExpandedMediaContent(
                                 onClick = { coordinator.openAudioOutputSwitcher() }
                             )
                         }
-                        // Album-synced Phone Battery Pill (replaces removed Controls shortcut button!)
                         Row(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(accent.copy(alpha = 0.16f))
+                                .background(accent.copy(alpha = 0.15f))
                                 .border(0.7.dp, accent.copy(alpha = 0.36f), RoundedCornerShape(10.dp))
                                 .padding(horizontal = 5.5.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -345,17 +366,17 @@ internal fun ExpandedMediaContent(
                                 tint = accent,
                                 modifier = Modifier.size(10.5.dp)
                             )
-                            Spacer(modifier = Modifier.width(2.dp))
+                            Spacer(modifier = Modifier.width(1.5.dp))
                             Text(
                                 text = "$batteryPct%",
                                 color = accent,
                                 fontSize = 9.2.sp,
                                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                                 fontWeight = FontWeight.Bold,
-                                maxLines = 1
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
-                        // Album-synced Settings Button
                         FrostedCircleIconButton(
                             icon = Icons.Rounded.Settings,
                             tint = accent,
@@ -368,12 +389,13 @@ internal fun ExpandedMediaContent(
                     }
                 }
 
-                // Full-width Song Title & Artist with customizable Marquee speed!
+                // Full-width Song Title & Artist with crisp hierarchy & customizable Marquee speed
                 Text(
                     text = item.title,
                     color = Color.White,
-                    fontSize = 14.5.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.2).sp,
                     maxLines = 1,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -388,8 +410,9 @@ internal fun ExpandedMediaContent(
                 )
                 Text(
                     text = item.artist.ifBlank { s.nowPlaying },
-                    color = Color.White.copy(alpha = 0.72f),
-                    fontSize = 11.sp,
+                    color = Color.White.copy(alpha = 0.70f),
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -493,7 +516,7 @@ internal fun ExpandedMediaContent(
             )
         }
 
-        // ROW 3: Soft Spotify / YouTube Music Inspired Playback Controls + Close Player Button (right of Loop)
+        // ROW 3: Soft Floating Tactile Playback Deck + Sleek Circular Close Player
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -543,26 +566,30 @@ internal fun ExpandedMediaContent(
                 else coordinator.mediaTransportHandler?.onCycleLoopMode()
             }
 
-            // Close Player button right next to Loop (stops/pauses & closes media player from Island)
+            // Soft circular Close Player button seamlessly integrated beside Repeat
             Box(
                 modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White.copy(alpha = 0.09f))
-                    .border(0.75.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(12.dp))
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.11f), Color.White.copy(alpha = 0.05f))
+                        )
+                    )
+                    .border(0.75.dp, Color.White.copy(alpha = 0.20f), CircleShape)
                     .clickable { coordinator.closeActiveMediaPlayer() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Close,
                     contentDescription = s.closePlayerCd,
-                    tint = Color.White.copy(alpha = 0.80f),
-                    modifier = Modifier.size(17.dp)
+                    tint = Color.White.copy(alpha = 0.78f),
+                    modifier = Modifier.size(15.dp)
                 )
             }
         }
 
-        // ROW 4: Album-Synced Volume Bar + Heart/Like + Sleep Timer + Live Lyrics + Play Queue
+        // ROW 4: Album-Synced Ergonomic Volume Bar + Unified Frosted Utility Dock (Like / Sleep / Lyrics / Queue)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -571,7 +598,7 @@ internal fun ExpandedMediaContent(
             FrostedCircleIconButton(
                 icon = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
                 tint = if (isMuted) CallRed else accent,
-                size = 25.dp,
+                size = 26.dp,
                 iconSize = 13.5.dp,
                 highlighted = !isMuted,
                 accent = accent,
@@ -606,7 +633,7 @@ internal fun ExpandedMediaContent(
 
             Text(
                 text = "${(volumeFrac * 100).roundToInt()}%",
-                color = accent.copy(alpha = 0.90f),
+                color = accent.copy(alpha = 0.92f),
                 fontSize = 9.5.sp,
                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                 fontWeight = FontWeight.Bold,
@@ -614,42 +641,58 @@ internal fun ExpandedMediaContent(
                 modifier = Modifier.width(28.dp)
             )
 
-            Spacer(modifier = Modifier.width(5.dp))
+            Spacer(modifier = Modifier.width(6.dp))
 
-            if (item.hasLikeAction) {
+            // Unified Liquid Glass Utility Capsule (cohesive, soft, zero clutter!)
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.04f))
+                        )
+                    )
+                    .border(
+                        width = 0.75.dp,
+                        brush = Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.08f))
+                        ),
+                        shape = RoundedCornerShape(13.dp)
+                    )
+                    .padding(2.5.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (item.hasLikeAction) {
+                    SoftMediaUtilityIcon(
+                        icon = if (item.isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        active = item.isLiked,
+                        accent = accent,
+                        contentDescription = s.likeTrackCd
+                    ) { coordinator.toggleCurrentMediaLike() }
+                }
+
                 SoftMediaUtilityIcon(
-                    icon = if (item.isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    active = item.isLiked,
+                    icon = Icons.Rounded.Bedtime,
+                    active = isSleepTimerMenuOpen || sleepTimerMode != SleepTimerMode.OFF,
                     accent = accent,
-                    contentDescription = s.likeTrackCd
-                ) { coordinator.toggleCurrentMediaLike() }
-                Spacer(modifier = Modifier.width(4.dp))
+                    contentDescription = s.sleepTimerCd
+                ) { coordinator.toggleSleepTimerMenu() }
+
+                SoftMediaUtilityIcon(
+                    icon = Icons.Rounded.Lyrics,
+                    active = isLyricsEnabled,
+                    accent = accent,
+                    contentDescription = s.lyricsCd
+                ) { coordinator.toggleMediaLyrics() }
+
+                SoftMediaUtilityIcon(
+                    icon = Icons.AutoMirrored.Rounded.QueueMusic,
+                    active = isQueueOpen,
+                    accent = accent,
+                    contentDescription = s.queueCd
+                ) { coordinator.toggleMediaQueue() }
             }
-
-            SoftMediaUtilityIcon(
-                icon = Icons.Rounded.Bedtime,
-                active = isSleepTimerMenuOpen || sleepTimerMode != SleepTimerMode.OFF,
-                accent = accent,
-                contentDescription = s.sleepTimerCd
-            ) { coordinator.toggleSleepTimerMenu() }
-
-            Spacer(modifier = Modifier.width(4.dp))
-
-            SoftMediaUtilityIcon(
-                icon = Icons.Rounded.Lyrics,
-                active = isLyricsEnabled,
-                accent = accent,
-                contentDescription = s.lyricsCd
-            ) { coordinator.toggleMediaLyrics() }
-
-            Spacer(modifier = Modifier.width(4.dp))
-
-            SoftMediaUtilityIcon(
-                icon = Icons.AutoMirrored.Rounded.QueueMusic,
-                active = isQueueOpen,
-                accent = accent,
-                contentDescription = s.queueCd
-            ) { coordinator.toggleMediaQueue() }
         }
     }
 }

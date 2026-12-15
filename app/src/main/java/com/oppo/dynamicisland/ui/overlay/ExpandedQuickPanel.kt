@@ -4,10 +4,12 @@ import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -70,6 +72,7 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -227,10 +230,11 @@ internal fun ExpandedQuickActionsContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = topClearance, start = ExpandedHorizontalPadding, end = ExpandedHorizontalPadding, bottom = ExpandedBottomPadding),
+            .padding(top = topClearance, start = 15.dp, end = 15.dp, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // HEADER BAR: Frosted Page Switcher + Synchronized Weather / NetSpeed / Battery Status Badges
+        // HEADER BAR: Adaptive Liquid Glass Tab Switcher (Active = Icon + Label, Inactive = Crisp Icon)
+        // Guarantees generous breathing room between left tabs and right status/action pills with zero clipping!
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -238,21 +242,21 @@ internal fun ExpandedQuickActionsContent(
         ) {
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(
                         Brush.verticalGradient(
                             listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.06f))
                         )
                     )
                     .border(
-                        width = 0.75.dp,
+                        width = 0.8.dp,
                         brush = Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.08f))
+                            listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.08f))
                         ),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(14.dp)
                     )
-                    .padding(2.5.dp),
-                horizontalArrangement = Arrangement.spacedBy(1.5.dp),
+                    .padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (hasActiveCall) {
@@ -264,15 +268,28 @@ internal fun ExpandedQuickActionsContent(
                         coordinator.returnToExpandedMedia(directionHint = -1)
                     }
                 }
-                QuickPagePill(s.pageControls, item.pageIndex == 0, PastelBlueAccent) { coordinator.setQuickActionsPage(0) }
-                QuickPagePill(s.pageApps, item.pageIndex == 1, PastelBlueAccent) { coordinator.setQuickActionsPage(1) }
                 QuickPagePill(
+                    icon = Icons.Rounded.Tune,
+                    label = s.pageControls,
+                    selected = item.pageIndex == 0,
+                    activeColor = PastelBlueAccent
+                ) { coordinator.setQuickActionsPage(0) }
+                QuickPagePill(
+                    icon = Icons.Rounded.Apps,
+                    label = s.pageApps,
+                    selected = item.pageIndex == 1,
+                    activeColor = PastelBlueAccent
+                ) { coordinator.setQuickActionsPage(1) }
+                QuickPagePill(
+                    icon = Icons.Rounded.CalendarMonth,
                     label = s.pageCalendar,
                     selected = item.pageIndex == 2,
                     activeColor = ZoneTimeAccent,
                     showAlertDot = nextClassSoon != null && item.pageIndex != 2
                 ) { coordinator.setQuickActionsPage(2) }
             }
+
+            Spacer(modifier = Modifier.width(8.dp))
 
             when (item.pageIndex) {
                 0 -> {
@@ -307,14 +324,15 @@ internal fun ExpandedQuickActionsContent(
                                 tint = batteryColor,
                                 modifier = Modifier.size(10.dp)
                             )
-                            Spacer(modifier = Modifier.width(2.dp))
+                            Spacer(modifier = Modifier.width(1.5.dp))
                             Text(
                                 text = "$batteryPct%",
                                 color = batteryColor,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
-                                maxLines = 1
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -322,16 +340,16 @@ internal fun ExpandedQuickActionsContent(
                 1 -> {
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(11.dp))
                             .background(PastelBlueAccent.copy(alpha = 0.18f))
-                            .border(0.7.dp, PastelBlueAccent.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
+                            .border(0.75.dp, PastelBlueAccent.copy(alpha = 0.42f), RoundedCornerShape(11.dp))
                             .clickable { coordinator.openQuickAppsManager() }
-                            .padding(horizontal = 8.dp, vertical = 3.5.dp),
+                            .padding(horizontal = 9.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = s.editApps, tint = PastelBlueAccent, modifier = Modifier.size(12.dp))
-                        Spacer(modifier = Modifier.width(2.dp))
-                        Text(s.editApps, color = PastelBlueAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Rounded.Add, contentDescription = s.editApps, tint = PastelBlueAccent, modifier = Modifier.size(12.5.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(s.editApps, color = PastelBlueAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
                 else -> {
@@ -342,12 +360,12 @@ internal fun ExpandedQuickActionsContent(
                             }
                             Row(
                                 modifier = Modifier
-                                    .height(24.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .height(25.dp)
+                                    .clip(RoundedCornerShape(12.5.dp))
                                     .background(ZoneWeatherAccent.copy(alpha = 0.20f))
-                                    .border(0.7.dp, ZoneWeatherAccent.copy(alpha = 0.48f), RoundedCornerShape(12.dp))
+                                    .border(0.75.dp, ZoneWeatherAccent.copy(alpha = 0.48f), RoundedCornerShape(12.5.dp))
                                     .clickable { coordinator.openAlarmManager() }
-                                    .padding(horizontal = 6.dp),
+                                    .padding(horizontal = 6.5.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
@@ -360,17 +378,18 @@ internal fun ExpandedQuickActionsContent(
                                 Text(
                                     text = nextText,
                                     color = ZoneWeatherAccent,
-                                    fontSize = 9.sp,
+                                    fontSize = 9.2.sp,
                                     fontWeight = FontWeight.Bold,
                                     style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         } else {
                             FrostedCircleIconButton(
                                 icon = Icons.Rounded.Alarm,
                                 tint = if (hasActiveAlarm) ZoneWeatherAccent else Color.White.copy(alpha = 0.85f),
-                                size = 24.dp,
+                                size = 25.dp,
                                 iconSize = 13.5.dp,
                                 highlighted = hasActiveAlarm,
                                 accent = ZoneWeatherAccent,
@@ -380,7 +399,7 @@ internal fun ExpandedQuickActionsContent(
                         FrostedCircleIconButton(
                             icon = Icons.Rounded.Add,
                             tint = ZoneTimeAccent,
-                            size = 24.dp,
+                            size = 25.dp,
                             iconSize = 14.5.dp,
                             highlighted = true,
                             accent = ZoneTimeAccent,
@@ -389,17 +408,10 @@ internal fun ExpandedQuickActionsContent(
                         FrostedCircleIconButton(
                             icon = Icons.Rounded.Refresh,
                             tint = Color.White.copy(alpha = 0.85f),
-                            size = 24.dp,
+                            size = 25.dp,
                             iconSize = 13.dp,
                             contentDescription = "Refresh"
                         ) { coordinator.refreshCalendarToday(force = true) }
-                        FrostedCircleIconButton(
-                            icon = Icons.AutoMirrored.Rounded.OpenInNew,
-                            tint = Color.White.copy(alpha = 0.85f),
-                            size = 24.dp,
-                            iconSize = 13.dp,
-                            contentDescription = s.calendarOpenApp
-                        ) { coordinator.openCalendarApp() }
                     }
                 }
             }
@@ -1002,6 +1014,13 @@ private fun QuickCalendarAgendaPage(
                         }
                     }
                 }
+                Spacer(modifier = Modifier.width(5.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                    contentDescription = s.calendarOpenApp,
+                    tint = Color.White.copy(alpha = 0.56f),
+                    modifier = Modifier.size(11.5.dp)
+                )
             }
 
             // Sleek Day / Week Segmented Toggle (Zone 4 Time — Catppuccin Lavender!)
@@ -1398,40 +1417,61 @@ private fun QuickIconReturnPill(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(tint.copy(alpha = 0.18f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 5.dp, vertical = 3.5.dp),
+            .size(24.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(tint.copy(alpha = 0.20f))
+            .border(0.65.dp, tint.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(12.dp))
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(12.5.dp))
     }
 }
 
 @Composable
 private fun QuickPagePill(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     selected: Boolean,
     activeColor: Color = PastelBlueAccent,
     showAlertDot: Boolean = false,
     onClick: () -> Unit
 ) {
+    val shape = RoundedCornerShape(10.dp)
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (selected) activeColor else Color.Transparent)
+            .height(24.dp)
+            .clip(shape)
+            .background(if (selected) activeColor else Color.White.copy(alpha = 0.05f))
             .clickable(onClick = onClick)
-            .padding(horizontal = 5.5.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = if (selected) 8.dp else 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
     ) {
-        Text(
-            text = label,
-            color = if (selected) OverlayOnAccent else Color.White.copy(alpha = 0.78f),
-            fontSize = 9.5.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (selected) OverlayOnAccent else Color.White.copy(alpha = 0.78f),
+            modifier = Modifier.size(12.5.dp)
         )
-        if (showAlertDot) {
+        AnimatedVisibility(
+            visible = selected,
+            enter = fadeIn(tween(160)) + expandHorizontally(tween(200, easing = FluidSilkEasing)),
+            exit = fadeOut(tween(100)) + shrinkHorizontally(tween(160, easing = FluidSilkEasing))
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = label,
+                    color = OverlayOnAccent,
+                    fontSize = 9.8.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+        if (showAlertDot && !selected) {
             Spacer(modifier = Modifier.width(3.dp))
             Box(
                 modifier = Modifier

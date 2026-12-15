@@ -638,12 +638,22 @@ button {
 
 .ov-idle-txt { font-size: 10px; font-weight: 600; color: rgba(255, 255, 255, 0.80); white-space: nowrap; }
 .ov-compact-title { font-size: 11px; font-weight: 600; color: #FFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-compact-title-full { font-size: 11.2px; font-weight: 700; color: rgba(255, 255, 255, 0.94); white-space: nowrap; flex-shrink: 0; }
+.ov-mini-prog { flex: 1; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.16); overflow: hidden; display: inline-flex; min-width: 18px; }
+.ov-mini-prog i { display: block; height: 100%; border-radius: 99px; transition: width 260ms ease; }
 .ov-compact-sub { font-size: 10.5px; color: rgba(255, 255, 255, 0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 108px; }
-.ov-compact-art { width: 23px; height: 23px; border-radius: 8px; object-fit: cover; flex: none; }
+.ov-compact-art { width: 24px; height: 24px; border-radius: 8px; object-fit: cover; flex: none; border: 0.85px solid rgba(255, 255, 255, 0.25); }
 .ov-dot-icon { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .ov-badge-pill { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 9px; white-space: nowrap; }
 .ov-ring-badge { display: inline-flex; align-items: center; gap: 4px; }
 .ov-call-mini { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.ov-call-mini.glass {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(180deg, var(--cm-c), color-mix(in srgb, var(--cm-c) 82%, #000));
+  border: 0.8px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--cm-c) 38%, transparent);
+}
 
 /* Privacy Glowing Dots */
 .ov-privacy-dots { display: inline-flex; align-items: center; gap: 4px; }
@@ -814,6 +824,7 @@ button {
 .ov-circle-btn:active { transform: scale(0.92); }
 .ov-circle-btn.sm { width: 24px; height: 24px; }
 .ov-circle-btn.lg { width: 34px; height: 34px; }
+.ov-circle-btn.call-mute { width: 40px; height: 40px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06)); border-color: rgba(255, 255, 255, 0.24); }
 .ov-circle-btn.on {
   background: color-mix(in srgb, var(--btn-c) 22%, transparent);
   border-color: color-mix(in srgb, var(--btn-c) 56%, transparent);
@@ -849,21 +860,83 @@ button {
   gap: 5px;
 }
 
-/* Media Studio Panel */
-.ov-media-top { display: flex; gap: 10px; align-items: flex-start; width: 100%; }
-.ov-art-btn { width: 52px; height: 52px; border-radius: 16px; border: 0.85px solid transparent; overflow: hidden; flex: none; }
+/* Media Studio Panel (Refined Liquid Glass) */
+.ov-media-top { display: flex; gap: 11px; align-items: center; width: 100%; }
+.ov-art-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 17px;
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+  flex: none;
+}
 .ov-exp-art { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ov-exp-art.fallback { background: rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: center; }
 .ov-media-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ov-media-strip { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-.ov-source-pill { font-size: 8.5px; font-weight: 800; letter-spacing: 0.4px; padding: 1.5px 6px; border-radius: 9px; border: 0.7px solid transparent; white-space: nowrap; }
+.ov-source-pill { font-size: 8.6px; font-weight: 800; letter-spacing: 0.4px; padding: 2px 6.5px; border-radius: 99px; border: 0.7px solid transparent; white-space: nowrap; }
 .ov-marquee-wrap { overflow: hidden; white-space: nowrap; width: 100%; }
-.ov-media-title { display: inline-block; font-size: 13.5px; font-weight: 700; color: #FFF; animation: marqueeScroll var(--mq-dur, 9s) linear infinite; }
+.ov-media-title { display: inline-block; font-size: 14.5px; font-weight: 700; letter-spacing: -0.015em; color: #FFF; animation: marqueeScroll var(--mq-dur, 9s) linear infinite; }
 @keyframes marqueeScroll {
   0%, 18% { transform: translateX(0); }
   82%, 100% { transform: translateX(-32%); }
 }
-.ov-media-artist { font-size: 10.5px; color: rgba(255, 255, 255, 0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-media-artist { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.74); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Calling Panel (Concentric Luminous Halo & Soft Glass Pills) */
+.ov-call-halo {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--call-c) 34%, transparent) 0%, color-mix(in srgb, var(--call-c) 12%, transparent) 62%, transparent 100%);
+  border: 0.85px solid color-mix(in srgb, var(--call-c) 34%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.ov-call-core {
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--call-c) 34%, transparent), color-mix(in srgb, var(--call-c) 14%, transparent));
+  border: 0.9px solid color-mix(in srgb, var(--call-c) 60%, rgba(255, 255, 255, 0.25));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ov-call-name { color: #FFF; font-size: 15px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.ov-call-solid {
+  height: 40px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--cs-c), color-mix(in srgb, var(--cs-c) 80%, #000));
+  border: 0.85px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--cs-c) 32%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 110ms ease;
+}
+.ov-call-solid:active, .ov-call-pill:active { transform: scale(0.96); }
+.ov-call-pill {
+  height: 40px;
+  border-radius: 20px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--btn-c) 26%, transparent), color-mix(in srgb, var(--btn-c) 14%, transparent));
+  border: 0.85px solid color-mix(in srgb, var(--btn-c) 52%, rgba(255, 255, 255, 0.22));
+  color: #FFF;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 110ms ease;
+}
 
 /* Media Drawers (Lyrics / Queue / Sleep Timer) */
 .ov-lyrics-stage {
@@ -931,38 +1004,68 @@ button {
 .ov-sl-thumb { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #FFF; border: 1.5px solid color-mix(in srgb, var(--sl-c) 65%, transparent); transform: translateX(-50%); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-c) 32%, transparent), 0 2px 6px rgba(0, 0, 0, 0.55); pointer-events: none; transition: transform 110ms ease; }
 .ov-slim-slider:active .ov-sl-thumb { transform: translateX(-50%) scale(1.16); }
 
-/* Soft Media Transport Buttons */
+/* Soft Media Transport Buttons (Luminous Play Halo + Frosted Utility Capsule) */
 .ov-media-controls { display: flex; align-items: center; justify-content: center; gap: 7px; }
 .ov-soft-toggle {
-  width: 36px; height: 36px; border-radius: 13px;
+  width: 35px; height: 35px; border-radius: 13px;
+  border: 0.75px solid transparent;
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
 }
-.ov-soft-toggle.on { background: color-mix(in srgb, var(--btn-c) 14%, transparent); }
+.ov-soft-toggle.on {
+  background: color-mix(in srgb, var(--btn-c) 16%, transparent);
+  border-color: color-mix(in srgb, var(--btn-c) 40%, transparent);
+}
 .ov-active-dot { width: 3.5px; height: 3.5px; border-radius: 50%; opacity: 0; transition: opacity 150ms ease; }
 .ov-soft-toggle.on .ov-active-dot { opacity: 1; }
-.ov-transport-btn { width: 38px; height: 38px; border-radius: 15px; background: rgba(255, 255, 255, 0.06); display: inline-flex; align-items: center; justify-content: center; }
+.ov-transport-btn {
+  width: 40px; height: 40px; border-radius: 15px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+  border: 0.75px solid rgba(255, 255, 255, 0.18);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 110ms ease;
+}
+.ov-transport-btn:active { transform: scale(0.92); }
+.ov-play-halo {
+  width: 54px; height: 54px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--btn-c) 36%, transparent) 0%, transparent 74%);
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none;
+}
 .ov-play-morph {
-  width: 46px; height: 46px; border-radius: 23px;
-  background: linear-gradient(135deg, #FFFFFF, color-mix(in srgb, var(--btn-c) 35%, #FFFFFF));
+  width: 47px; height: 47px; border-radius: 24px;
+  background: linear-gradient(135deg, #FFFFFF, color-mix(in srgb, var(--btn-c) 36%, #FFFFFF));
+  border: 0.9px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--btn-c) 36%, rgba(0, 0, 0, 0.4));
   display: inline-flex; align-items: center; justify-content: center;
   transition: border-radius 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms ease;
 }
-.ov-play-morph.playing { border-radius: 16px; }
+.ov-play-morph.playing { border-radius: 17px; }
 .ov-play-morph:active { transform: scale(0.93); }
 .ov-close-player-btn {
-  width: 33px; height: 33px; border-radius: 11px;
-  background: rgba(255, 255, 255, 0.09);
-  border: 0.75px solid rgba(255, 255, 255, 0.18);
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+  border: 0.75px solid rgba(255, 255, 255, 0.20);
   display: inline-flex; align-items: center; justify-content: center;
 }
+.ov-util-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2.5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.75px solid rgba(255, 255, 255, 0.17);
+  flex: none;
+}
 .ov-util-btn {
-  width: 25px; height: 25px; border-radius: 9px;
-  background: rgba(255, 255, 255, 0.09);
-  border: 0.75px solid rgba(255, 255, 255, 0.16);
+  width: 24px; height: 24px; border-radius: 50%;
+  background: transparent;
+  border: 0.7px solid transparent;
   display: inline-flex; align-items: center; justify-content: center; flex: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 .ov-util-btn.on {
-  background: color-mix(in srgb, var(--btn-c) 24%, transparent);
+  background: color-mix(in srgb, var(--btn-c) 26%, transparent);
   border-color: color-mix(in srgb, var(--btn-c) 56%, transparent);
 }
 
@@ -998,16 +1101,42 @@ button {
 .ov-prog-track { width: 100%; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
 .ov-prog-fill { height: 100%; border-radius: 4px; transition: width 300ms ease; }
 
-/* Quick Panel 3-Page Styles */
+/* Quick Panel 3-Page Adaptive Liquid Glass Tab Switcher */
 .ov-page-switcher {
-  display: inline-flex; align-items: center; gap: 2px;
-  padding: 2px; border-radius: 10px;
-  background: rgba(255, 255, 255, 0.09); border: 0.7px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2.5px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.09); border: 0.75px solid rgba(255, 255, 255, 0.18);
+  flex: none;
 }
-.ov-ret-pill { padding: 3px 5px; border-radius: 7px; display: inline-flex; align-items: center; }
-.ov-page-pill { position: relative; padding: 3px 4.8px; border-radius: 7px; font-size: 8.6px; font-weight: 700; color: rgba(255, 255, 255, 0.78); display: inline-flex; align-items: center; gap: 2.5px; white-space: nowrap; }
-.ov-page-pill.on { background: var(--pg-c); color: #11111B; }
+.ov-ret-pill {
+  width: 24px; height: 24px; border-radius: 8px;
+  background: color-mix(in srgb, var(--ret-c) 20%, transparent);
+  border: 0.7px solid color-mix(in srgb, var(--ret-c) 46%, transparent);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ov-page-pill {
+  position: relative;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 8.5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.80);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: background-color 180ms ease, padding 180ms ease;
+}
+.ov-page-pill.on { background: var(--pg-c); color: #11111B; padding: 0 8.5px; }
 .ov-alert-dot { width: 4.5px; height: 4.5px; border-radius: 50%; }
+.ov-cal-ext-btn {
+  width: 20px; height: 20px; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.65px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
 
 .ov-qp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ov-controls-stack { display: flex; flex-direction: column; justify-content: space-between; height: 100%; gap: 6px; padding-top: 4px; }

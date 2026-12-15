@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
@@ -67,12 +68,19 @@ import com.oppo.dynamicisland.core.coordinator.IslandStateCoordinator
 import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.model.CallIslandItem
 import com.oppo.dynamicisland.core.model.NotificationIslandItem
+import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun CompactCallContent(item: CallIslandItem, cameraGapDp: Dp, hPad: Dp) {
+internal fun CompactCallContent(
+    item: CallIslandItem,
+    cameraGapDp: Dp,
+    hPad: Dp,
+    isScreenOn: Boolean = true,
+    powerMode: PowerMode = PowerMode.BALANCED
+) {
     var elapsedMs by remember(item.startTimeMs) { mutableLongStateOf((System.currentTimeMillis() - item.startTimeMs).coerceAtLeast(0L)) }
     LaunchedEffect(item.id, item.startTimeMs) {
         while (true) {
@@ -80,16 +88,26 @@ internal fun CompactCallContent(item: CallIslandItem, cameraGapDp: Dp, hPad: Dp)
             delay(1000L)
         }
     }
+    val callAccent = if (item.isMuted) CallRed else SuperVoocGreen
 
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
-        horizontalPadDp = hPad,
+        horizontalPadDp = hPad.coerceAtMost(11.dp),
         left = {
             Box(
-                modifier = Modifier.size(20.dp).clip(CircleShape).background(SuperVoocGreen.copy(alpha = 0.22f)),
+                modifier = Modifier
+                    .size(22.dp)
+                    .clip(CircleShape)
+                    .background(callAccent.copy(alpha = 0.22f))
+                    .border(0.75.dp, callAccent.copy(alpha = 0.50f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.Call, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(12.dp))
+                Icon(
+                    imageVector = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Call,
+                    contentDescription = null,
+                    tint = callAccent,
+                    modifier = Modifier.size(12.dp)
+                )
             }
             Spacer(modifier = Modifier.width(5.dp))
             Text(
@@ -102,13 +120,23 @@ internal fun CompactCallContent(item: CallIslandItem, cameraGapDp: Dp, hPad: Dp)
             )
         },
         right = {
+            if (!item.isMuted) {
+                BatteryFriendlyVisualizerBars(
+                    active = isScreenOn,
+                    powerMode = powerMode,
+                    color = SuperVoocGreen,
+                    modifier = Modifier.width(13.dp).height(10.dp)
+                )
+                Spacer(modifier = Modifier.width(5.dp))
+            }
             Text(
                 text = formatTime(elapsedMs),
-                color = SuperVoocGreen,
-                fontSize = 11.5.sp,
+                color = callAccent,
+                fontSize = 11.2.sp,
                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                 fontWeight = FontWeight.Bold,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false
             )
         }
     )
@@ -127,34 +155,60 @@ internal fun TransientCallContent(
         horizontalPadDp = hPad,
         left = {
             Box(
-                modifier = Modifier.size(24.dp).clip(CircleShape).background(SuperVoocGreen.copy(alpha = 0.22f)),
+                modifier = Modifier
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(SuperVoocGreen.copy(alpha = 0.32f), SuperVoocGreen.copy(alpha = 0.14f))
+                        )
+                    )
+                    .border(0.85.dp, SuperVoocGreen.copy(alpha = 0.56f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 if (item.avatarIcon != null) {
                     Image(bitmap = item.avatarIcon.asImageBitmap(), contentDescription = item.callerName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
-                    Icon(Icons.Rounded.Person, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Rounded.Person, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(15.dp))
                 }
             }
             Spacer(modifier = Modifier.width(6.dp))
-            Text(item.callerName, color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.callerName, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         right = {
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (item.hasDeclineAction) {
                     Box(
-                        modifier = Modifier.size(26.dp).clip(CircleShape).background(CallRed).clickable { coordinator.declineCall(item) },
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(CallRed, CallRed.copy(alpha = 0.78f))
+                                )
+                            )
+                            .border(0.75.dp, Color.White.copy(alpha = 0.28f), CircleShape)
+                            .clickable { coordinator.declineCall(item) },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.CallEnd, contentDescription = s.declineCall, tint = Color.White, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.CallEnd, contentDescription = s.declineCall, tint = Color.White, modifier = Modifier.size(14.5.dp))
                     }
                 }
                 if (item.hasAnswerAction && !item.isOngoing) {
                     Box(
-                        modifier = Modifier.size(26.dp).clip(CircleShape).background(SuperVoocGreen).clickable { coordinator.answerCall(item) },
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(SuperVoocGreen, SuperVoocGreen.copy(alpha = 0.80f))
+                                )
+                            )
+                            .border(0.85.dp, Color.White.copy(alpha = 0.42f), CircleShape)
+                            .clickable { coordinator.answerCall(item) },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Call, contentDescription = s.answerCall, tint = OverlayOnAccent, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.Call, contentDescription = s.answerCall, tint = OverlayOnAccent, modifier = Modifier.size(14.5.dp))
                     }
                 }
             }
@@ -166,16 +220,32 @@ internal fun TransientCallContent(
 internal fun ExpandedCallContent(
     item: CallIslandItem,
     coordinator: IslandStateCoordinator,
-    topClearance: Dp
+    topClearance: Dp,
+    isScreenOn: Boolean = true,
+    powerMode: PowerMode = PowerMode.BALANCED
 ) {
     val s = LocalIslandStrings.current
+    var elapsedMs by remember(item.startTimeMs, item.isOngoing) {
+        mutableLongStateOf((System.currentTimeMillis() - item.startTimeMs).coerceAtLeast(0L))
+    }
+    LaunchedEffect(item.id, item.startTimeMs, item.isOngoing) {
+        if (!item.isOngoing) return@LaunchedEffect
+        while (true) {
+            elapsedMs = (System.currentTimeMillis() - item.startTimeMs).coerceAtLeast(0L)
+            delay(1000L)
+        }
+    }
+
+    val callAccent = if (item.isMuted) CallRed else SuperVoocGreen
+    val durationLabel = if (item.isOngoing) formatTime(elapsedMs) else null
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = topClearance, start = ExpandedHorizontalPadding, end = ExpandedHorizontalPadding, bottom = ExpandedBottomPadding),
+            .padding(top = topClearance, start = 16.dp, end = 16.dp, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Row 1: Clickable Call Header (Return to Call!) + Quick Menu & Settings buttons (matching Media Panel!)
+        // Row 1: Luminous Concentric Halo Avatar + Refined Caller Hierarchy + Quick & Settings
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -183,42 +253,127 @@ internal fun ExpandedCallContent(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .clickable { coordinator.openCallApp(item) }
                     .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Soft concentric halo around circular avatar emblem
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(54.dp)
                         .clip(CircleShape)
-                        .background(SuperVoocGreen.copy(alpha = 0.22f))
-                        .border(0.9.dp, SuperVoocGreen.copy(alpha = 0.45f), CircleShape),
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(callAccent.copy(alpha = 0.28f), callAccent.copy(alpha = 0.04f))
+                            )
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (item.avatarIcon != null) {
-                        Image(bitmap = item.avatarIcon.asImageBitmap(), contentDescription = item.callerName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    } else {
-                        Icon(Icons.Rounded.Call, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(22.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(callAccent.copy(alpha = 0.30f), callAccent.copy(alpha = 0.14f))
+                                )
+                            )
+                            .border(
+                                width = 1.dp,
+                                brush = Brush.verticalGradient(
+                                    listOf(Color.White.copy(alpha = 0.42f), callAccent.copy(alpha = 0.55f))
+                                ),
+                                shape = CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (item.avatarIcon != null) {
+                            Image(
+                                bitmap = item.avatarIcon.asImageBitmap(),
+                                contentDescription = item.callerName,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Icon(
+                                imageVector = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Call,
+                                contentDescription = null,
+                                tint = callAccent,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
                     }
                 }
+
                 Spacer(modifier = Modifier.width(11.dp))
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(item.appName, color = SuperVoocGreen, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text(item.callerName, color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(item.statusText, color = Color.White.copy(alpha = 0.72f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.5.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(callAccent.copy(alpha = 0.18f))
+                                .border(0.7.dp, callAccent.copy(alpha = 0.42f), RoundedCornerShape(9.dp))
+                                .padding(horizontal = 6.5.dp, vertical = 1.5.dp)
+                        ) {
+                            Text(
+                                text = item.appName,
+                                color = callAccent,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                        if (item.isOngoing && !item.isMuted) {
+                            BatteryFriendlyVisualizerBars(
+                                active = isScreenOn,
+                                powerMode = powerMode,
+                                color = SuperVoocGreen,
+                                modifier = Modifier.width(14.dp).height(10.dp)
+                            )
+                        } else if (!item.isOngoing) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(SuperVoocGreen)
+                            )
+                        }
+                    }
+                    Text(
+                        text = item.callerName,
+                        color = Color.White,
+                        fontSize = 15.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.2).sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = if (durationLabel != null) "$durationLabel • ${item.statusText}" else item.statusText,
+                        color = if (durationLabel != null) callAccent.copy(alpha = 0.90f) else Color.White.copy(alpha = 0.72f),
+                        fontSize = 11.sp,
+                        fontWeight = if (durationLabel != null) FontWeight.SemiBold else FontWeight.Normal,
+                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(6.dp))
 
-            // Quick Menu + Island Settings frosted buttons (consistent with Media Panel!)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 FrostedCircleIconButton(
                     icon = Icons.Rounded.Widgets,
                     tint = PastelBlueAccent,
-                    size = 30.dp,
-                    iconSize = 15.dp,
+                    size = 28.dp,
+                    iconSize = 14.dp,
                     highlighted = true,
                     accent = PastelBlueAccent,
                     contentDescription = s.openQuickPanelCd
@@ -227,73 +382,150 @@ internal fun ExpandedCallContent(
                 FrostedCircleIconButton(
                     icon = Icons.Rounded.Settings,
                     tint = Color.White.copy(alpha = 0.90f),
-                    size = 30.dp,
-                    iconSize = 15.dp,
+                    size = 28.dp,
+                    iconSize = 14.dp,
                     contentDescription = s.islandSettingsCd
                 ) { coordinator.openIslandAppSettings() }
             }
         }
 
-        // Row 2: Functional Controls (Incoming: Decline / Answer; Ongoing/Meet: Return to Call / Mute / End)
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        // Row 2: Plush Liquid Glass Action Deck (Incoming: Decline / Answer; Ongoing: Return / Mute / End)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             if (item.hasAnswerAction && !item.isOngoing) {
                 if (item.hasDeclineAction) {
+                    val declineShape = RoundedCornerShape(22.dp)
                     Box(
-                        modifier = Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(19.dp)).background(CallRed).clickable { coordinator.declineCall(item) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(42.dp)
+                            .clip(declineShape)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(CallRed.copy(alpha = 0.95f), CallRed.copy(alpha = 0.76f))
+                                )
+                            )
+                            .border(
+                                width = 0.85.dp,
+                                brush = Brush.verticalGradient(
+                                    listOf(Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0.06f))
+                                ),
+                                shape = declineShape
+                            )
+                            .clickable { coordinator.declineCall(item) },
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.CallEnd, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.CallEnd, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.5.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(s.declineCall, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(s.declineCall, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                     }
                 }
+                val answerShape = RoundedCornerShape(22.dp)
                 Box(
-                    modifier = Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(19.dp)).background(SuperVoocGreen).clickable { coordinator.answerCall(item) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(42.dp)
+                        .clip(answerShape)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(SuperVoocGreen, SuperVoocGreen.copy(alpha = 0.82f))
+                            )
+                        )
+                        .border(
+                            width = 0.9.dp,
+                            brush = Brush.verticalGradient(
+                                listOf(Color.White.copy(alpha = 0.52f), Color.White.copy(alpha = 0.10f))
+                            ),
+                            shape = answerShape
+                        )
+                        .clickable { coordinator.answerCall(item) },
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Call, contentDescription = null, tint = OverlayOnAccent, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Call, contentDescription = null, tint = OverlayOnAccent, modifier = Modifier.size(16.5.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(s.answerCall, color = OverlayOnAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(s.answerCall, color = OverlayOnAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
             } else {
-                // Ongoing Call / Google Meet: Working Return-to-Call pill + Mute + End/Leave!
-                NotificationPillAction(
-                    modifier = Modifier.weight(1.25f),
-                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
-                    label = s.returnToCall,
-                    highlighted = true,
-                    accent = SuperVoocGreen,
-                    onClick = { coordinator.openCallApp(item) }
-                )
+                // Ongoing Call / Google Meet: Soft Mint Return Pill + Frosted Mute Circle + Crimson End Pill
+                val returnShape = RoundedCornerShape(21.dp)
+                Row(
+                    modifier = Modifier
+                        .weight(1.3f)
+                        .height(40.dp)
+                        .clip(returnShape)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(SuperVoocGreen.copy(alpha = 0.30f), SuperVoocGreen.copy(alpha = 0.16f))
+                            )
+                        )
+                        .border(
+                            width = 0.85.dp,
+                            brush = Brush.verticalGradient(
+                                listOf(SuperVoocGreen.copy(alpha = 0.68f), SuperVoocGreen.copy(alpha = 0.22f))
+                            ),
+                            shape = returnShape
+                        )
+                        .clickable { coordinator.openCallApp(item) }
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(15.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = s.returnToCall,
+                        color = Color.White,
+                        fontSize = 11.8.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
                 FrostedCircleIconButton(
                     icon = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
                     tint = if (item.isMuted) CallRed else Color.White,
-                    size = 34.dp,
-                    iconSize = 17.dp,
+                    size = 40.dp,
+                    iconSize = 18.dp,
                     highlighted = item.isMuted,
                     accent = CallRed,
                     contentDescription = if (item.isMuted) s.unmuteMic else s.muteMic
                 ) { coordinator.toggleCallMute(item) }
 
                 if (item.hasDeclineAction) {
+                    val endShape = RoundedCornerShape(21.dp)
                     Box(
                         modifier = Modifier
-                            .height(34.dp)
-                            .clip(RoundedCornerShape(17.dp))
-                            .background(CallRed)
+                            .height(40.dp)
+                            .clip(endShape)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(CallRed.copy(alpha = 0.95f), CallRed.copy(alpha = 0.78f))
+                                )
+                            )
+                            .border(
+                                width = 0.85.dp,
+                                brush = Brush.verticalGradient(
+                                    listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.06f))
+                                ),
+                                shape = endShape
+                            )
                             .clickable { coordinator.declineCall(item) }
-                            .padding(horizontal = 13.dp),
+                            .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.CallEnd, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(s.endCall, color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            Icon(Icons.Rounded.CallEnd, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.5.dp))
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(s.endCall, color = Color.White, fontSize = 11.8.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                     }
                 }

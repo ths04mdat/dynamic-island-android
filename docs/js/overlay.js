@@ -69,7 +69,9 @@
           rad = prof.idleCornerRadiusDp;
         } else {
           const maxW = isSplit ? 248 : 350;
-          w = Math.min(maxW, Math.max(84, prof.compactWidthDp));
+          const itemMinW = (!isSplit && disp.primary?.type === 'timer') ? 232
+            : ((!isSplit && disp.primary?.type === 'call') ? 218 : 84);
+          w = Math.min(maxW, Math.max(itemMinW, prof.compactWidthDp));
           h = Math.min(68, Math.max(24, prof.compactHeightDp));
           rad = Math.max(15, h / 2);
           ox = prof.compactOffsetXDp; oy = prof.compactOffsetYDp;
@@ -99,15 +101,15 @@
           const minQ = (hasTorch && hasPin) ? 324 : (hasTorch ? 294 : (hasPin ? 292 : (item.pageIndex === 2 ? (r.calendarWeekMode ? 304 : 278) : 256)));
           h = Math.max(baseH, minQ);
         } else if (item?.type === 'media') {
-          const minM = r.isQueueOpen ? Math.max(baseH + 116, 352)
-            : (r.isLyricsEnabled && p.lyricsTwoLineMode ? Math.max(baseH + 118, 360)
-            : (r.isLyricsEnabled ? Math.max(baseH + 80, 320)
-            : (r.isSleepTimerMenuOpen ? Math.max(baseH + 50, 290) : Math.max(baseH, 246))));
+          const minM = r.isQueueOpen ? Math.max(baseH + 120, 358)
+            : (r.isLyricsEnabled && p.lyricsTwoLineMode ? Math.max(baseH + 122, 366)
+            : (r.isLyricsEnabled ? Math.max(baseH + 84, 326)
+            : (r.isSleepTimerMenuOpen ? Math.max(baseH + 54, 298) : Math.max(baseH, 254))));
           h = minM;
         } else if (item?.type === 'alarm') h = Math.max(baseH, 188);
-        else if (item?.type === 'call') h = Math.max(baseH, 198);
+        else if (item?.type === 'call') h = Math.max(baseH, 208);
         else if (item?.type === 'wallet') h = Math.max(baseH, 174);
-        else if (item?.type === 'timer') h = Math.max(baseH, item.isPomodoro ? 204 : 172);
+        else if (item?.type === 'timer') h = Math.max(baseH, item.isPomodoro ? 206 : 178);
         else if (item?.type === 'nav') h = Math.max(baseH, 174);
         else if (item?.type === 'vn_live') h = Math.max(baseH, 184);
         else if (item?.type === 'download') h = Math.max(baseH, 168);
@@ -248,25 +250,31 @@
 
     // 2. COMPACT SINGLE & SPLIT DUAL (Primary Side)
     if (disp.displayMode === 'COMPACT_SINGLE' || disp.displayMode === 'SPLIT_DUAL') {
+      const isSplitDual = disp.displayMode === 'SPLIT_DUAL' && !!disp.secondary;
       if (item.type === 'media') {
+        const acc = item.accentColor || z.z1;
         const art = item.albumArt
-          ? `<img src="${item.albumArt}" class="ov-compact-art" alt=""/>`
-          : DI.icons.appBadgeHtml(item.sourcePackage, 22, true);
+          ? `<img src="${item.albumArt}" class="ov-compact-art" style="border-color:${DI.themes.hexAlpha(acc, 0.45)};" alt=""/>`
+          : DI.icons.appBadgeHtml(item.sourcePackage, 23, true);
         return `<div class="ov-split-row">
           <div class="ov-side left">${art}</div>
           <div class="ov-cam-gap"></div>
-          <div class="ov-side right">${visualizerHtml(item.isPlaying, item.accentColor, p.powerMode, false)}</div>
+          <div class="ov-side right">${visualizerHtml(item.isPlaying, acc, p.powerMode, false)}</div>
         </div>`;
       }
       if (item.type === 'call') {
         const elapsed = DI.util.formatMMSS(Date.now() - item.startTimeMs);
+        const callCol = item.isMuted ? z.z9 : z.z6;
         return `<div class="ov-split-row">
           <div class="ov-side left">
-            <span class="ov-dot-icon" style="background:${DI.themes.hexAlpha(z.z6, 0.22)};">${DI.icons.icon('call', 12, z.z6)}</span>
+            <span class="ov-dot-icon" style="width:22px;height:22px;background:${DI.themes.hexAlpha(callCol, 0.24)};border:0.8px solid ${DI.themes.hexAlpha(callCol, 0.50)};">${DI.icons.icon(item.isMuted ? 'micOff' : 'call', 11.5, callCol)}</span>
             <span class="ov-compact-title">${esc(item.callerName)}</span>
           </div>
           <div class="ov-cam-gap"></div>
-          <div class="ov-side right"><span class="tnum" data-live="callElapsed" style="color:${z.z6};font-size:11px;font-weight:700;">${elapsed}</span></div>
+          <div class="ov-side right" style="gap:5px;">
+            ${!item.isMuted ? visualizerHtml(true, z.z6, p.powerMode, true) : ''}
+            <span class="tnum" data-live="callElapsed" style="color:${callCol};font-size:11px;font-weight:700;">${elapsed}</span>
+          </div>
         </div>`;
       }
       if (item.type === 'alarm') {
@@ -282,10 +290,13 @@
       if (item.type === 'timer') {
         const col = item.kind === 'POMODORO_BREAK' ? z.z6 : z.z4;
         const ic = ({ COUNTDOWN: 'hourglass', STOPWATCH: 'timer', RECORDER: 'mic', POMODORO_FOCUS: 'pomo', POMODORO_BREAK: 'cafe' })[item.kind] || 'timer';
+        const frac = item.totalDurationMs > 0 ? Math.max(0, Math.min(100, (item.remainingOrElapsedMs / item.totalDurationMs) * 100)) : 55;
         return `<div class="ov-split-row">
-          <div class="ov-side left">
-            ${DI.icons.icon(ic, 14.5, col)}
-            <span class="ov-compact-title">${esc(item.label)}</span>
+          <div class="ov-side left" style="gap:5px;">
+            <span class="ov-dot-icon" style="width:21px;height:21px;background:${DI.themes.hexAlpha(col, 0.22)};border:0.75px solid ${DI.themes.hexAlpha(col, 0.45)};">${DI.icons.icon(ic, 12, col)}</span>
+            ${isSplitDual
+              ? `<span class="ov-mini-prog"><i data-live-width="timerBar" style="width:${frac.toFixed(1)}%;background:${col};"></i></span>`
+              : `<span class="ov-compact-title-full">${esc(item.label)}</span>`}
           </div>
           <div class="ov-cam-gap"></div>
           <div class="ov-side right">
@@ -395,13 +406,13 @@
       if (item.type === 'call') {
         return `<div class="ov-split-row">
           <div class="ov-side left">
-            <span class="ov-dot-icon" style="width:24px;height:24px;background:${DI.themes.hexAlpha(z.z6, 0.22)};">${DI.icons.icon('call', 13, z.z6)}</span>
+            <span class="ov-dot-icon" style="width:26px;height:26px;background:radial-gradient(circle,${DI.themes.hexAlpha(z.z6, 0.34)},${DI.themes.hexAlpha(z.z6, 0.14)});border:0.85px solid ${DI.themes.hexAlpha(z.z6, 0.56)};">${DI.icons.icon('call', 13, z.z6)}</span>
             <span class="ov-compact-title">${esc(item.callerName)}</span>
           </div>
           <div class="ov-cam-gap"></div>
           <div class="ov-side right" style="gap:6px;">
-            <button type="button" class="ov-call-mini" data-action="call-decline" style="background:${z.z9};color:#FFF;">${DI.icons.icon('callEnd', 13, '#FFF')}</button>
-            <button type="button" class="ov-call-mini" data-action="call-answer" style="background:${z.z6};color:${z.onPrimary};">${DI.icons.icon('call', 13, z.onPrimary)}</button>
+            <button type="button" class="ov-call-mini glass" data-action="call-decline" style="--cm-c:${z.z9};color:#FFF;">${DI.icons.icon('callEnd', 13.5, '#FFF')}</button>
+            <button type="button" class="ov-call-mini glass" data-action="call-answer" style="--cm-c:${z.z6};color:${z.onPrimary};">${DI.icons.icon('call', 13.5, z.onPrimary)}</button>
           </div>
         </div>`;
       }
@@ -537,16 +548,18 @@
           <i class="ov-active-dot" style="background:${acc};"></i>
         </button>
         <button type="button" class="ov-transport-btn" data-action="media-prev" title="Previous">${DI.icons.icon('prev', 23, '#FFF')}</button>
-        <button type="button" class="ov-play-morph ${item.isPlaying ? 'playing' : ''}" style="--btn-c:${acc};" data-action="media-play" title="Play/Pause">
-          ${DI.icons.icon(item.isPlaying ? 'pause' : 'play', 25, '#0A1018')}
-        </button>
+        <div class="ov-play-halo" style="--btn-c:${acc};">
+          <button type="button" class="ov-play-morph ${item.isPlaying ? 'playing' : ''}" style="--btn-c:${acc};" data-action="media-play" title="Play/Pause">
+            ${DI.icons.icon(item.isPlaying ? 'pause' : 'play', 25, '#0A1018')}
+          </button>
+        </div>
         <button type="button" class="ov-transport-btn" data-action="media-next" title="Next">${DI.icons.icon('next', 23, '#FFF')}</button>
         <button type="button" class="ov-soft-toggle ${item.loopMode !== 'OFF' ? 'on' : ''}" style="--btn-c:${acc};" data-action="media-loop" title="Repeat (${item.loopMode})">
           ${DI.icons.repeatSvg(item.loopMode !== 'OFF' ? acc : 'rgba(255,255,255,0.68)', item.loopMode === 'ONE')}
           <i class="ov-active-dot" style="background:${acc};"></i>
         </button>
-        <button type="button" class="ov-close-player-btn" data-action="media-close" title="Close Media Player (v4.4.4)">
-          ${DI.icons.icon('close', 16, 'rgba(255,255,255,0.82)')}
+        <button type="button" class="ov-close-player-btn" data-action="media-close" title="Close Media Player">
+          ${DI.icons.icon('close', 15, 'rgba(255,255,255,0.82)')}
         </button>
       </div>
 
@@ -560,24 +573,34 @@
           <div class="ov-sl-thumb" data-live-left="volFill" style="left:${volPct}%;"></div>
         </div>
         <span class="ov-pct-lbl tnum" data-live="volPct" style="color:${acc};">${volPct}%</span>
-        ${item.hasLikeAction ? `<button type="button" class="ov-util-btn ${item.isLiked ? 'on' : ''}" style="--btn-c:${acc};" data-action="media-like" title="Like">${DI.icons.icon(item.isLiked ? 'heart' : 'heartOutline', 13.5, item.isLiked ? acc : 'rgba(255,255,255,0.78)')}</button>` : ''}
-        <button type="button" class="ov-util-btn ${r.isSleepTimerMenuOpen || r.sleepTimerMode !== 'OFF' ? 'on' : ''}" style="--btn-c:${acc};" data-action="media-sleep" title="Sleep Timer">${DI.icons.icon('bedtime', 13.5, (r.isSleepTimerMenuOpen || r.sleepTimerMode !== 'OFF') ? acc : 'rgba(255,255,255,0.78)')}</button>
-        <button type="button" class="ov-util-btn ${r.isLyricsEnabled ? 'on' : ''}" style="--btn-c:${acc};" data-action="media-lyrics" title="Synced Lyrics">${DI.icons.icon('lyrics', 13.5, r.isLyricsEnabled ? acc : 'rgba(255,255,255,0.78)')}</button>
-        <button type="button" class="ov-util-btn ${r.isQueueOpen ? 'on' : ''}" style="--btn-c:${acc};" data-action="media-queue" title="Play Queue">${DI.icons.icon('queue', 13.5, r.isQueueOpen ? acc : 'rgba(255,255,255,0.78)')}</button>
+        <div class="ov-util-capsule" style="--btn-c:${acc};">
+          ${item.hasLikeAction ? `<button type="button" class="ov-util-btn ${item.isLiked ? 'on' : ''}" style="--btn-c:${acc};" data-action="media-like" title="Like">${DI.icons.icon(item.isLiked ? 'heart' : 'heartOutline', 13, item.isLiked ? acc : 'rgba(255,255,255,0.80)')}</button>` : ''}
+          <button type="button" class="ov-util-btn ${r.isSleepTimerMenuOpen || r.sleepTimerMode !== 'OFF' ? 'on' : ''}" style="--btn-c:${acc};" data-action="media-sleep" title="Sleep Timer">${DI.icons.icon('bedtime', 13, (r.isSleepTimerMenuOpen || r.sleepTimerMode !== 'OFF') ? acc : 'rgba(255,255,255,0.80)')}</button>
+          <button type="button" class="ov-util-btn ${r.isLyricsEnabled ? 'on' : ''}" style="--btn-c:${acc};" data-action="media-lyrics" title="Synced Lyrics">${DI.icons.icon('lyrics', 13, r.isLyricsEnabled ? acc : 'rgba(255,255,255,0.80)')}</button>
+          <button type="button" class="ov-util-btn ${r.isQueueOpen ? 'on' : ''}" style="--btn-c:${acc};" data-action="media-queue" title="Play Queue">${DI.icons.icon('queue', 13, r.isQueueOpen ? acc : 'rgba(255,255,255,0.80)')}</button>
+        </div>
       </div>
     </div>`;
   }
 
-  // --- Expanded Call / Google Meet ---
+  // --- Expanded Call / Google Meet (Luminous Concentric Halo & Soft Glass Pills) ---
   function renderExpandedCall(item, z, s) {
+    const p = DI.state.prefs;
     const elapsed = item.isOngoing ? ` • ${DI.util.formatMMSS(Date.now() - item.startTimeMs)}` : '';
+    const callAccent = item.isMuted ? z.z9 : z.z6;
     return `<div class="ov-exp-col">
       <div class="ov-exp-hdr">
         <div class="ov-row gap10 flex1 minw0" data-action="open-call-app" style="cursor:pointer;">
-          <div class="ov-avatar-lg" style="background:${DI.themes.hexAlpha(z.z6, 0.22)};border-color:${DI.themes.hexAlpha(z.z6, 0.48)};">${DI.icons.icon('call', 21, z.z6)}</div>
+          <div class="ov-call-halo" style="--call-c:${callAccent};">
+            <span class="ov-call-core">${DI.icons.icon(item.isMuted ? 'micOff' : 'call', 21, callAccent)}</span>
+          </div>
           <div class="minw0 flex1">
-            <div style="color:${z.z6};font-size:10px;font-weight:700;">${esc(item.appName)}</div>
-            <div class="ov-h-title">${esc(item.callerName)}</div>
+            <div class="ov-row gap6">
+              <span class="ov-source-pill" style="color:${callAccent};background:${DI.themes.hexAlpha(callAccent, 0.16)};border-color:${DI.themes.hexAlpha(callAccent, 0.36)};">${esc(item.appName)}</span>
+              ${item.isOngoing && !item.isMuted ? visualizerHtml(true, z.z6, p.powerMode, true)
+                : `<span class="ov-glow-dot" style="--dot-c:${callAccent};width:6px;height:6px;"></span>`}
+            </div>
+            <div class="ov-call-name">${esc(item.callerName)}</div>
             <div class="ov-h-sub tnum" data-live="callStatus">${esc(item.statusText)}${elapsed}</div>
           </div>
         </div>
@@ -588,12 +611,12 @@
       </div>
       <div class="ov-btn-row">
         ${(!item.isOngoing && item.hasAnswerAction) ? `
-          <button type="button" class="ov-solid-btn flex1" style="background:${z.z9};color:#FFF;" data-action="call-decline">${DI.icons.icon('callEnd', 15, '#FFF')}<span>${esc(s.declineCall)}</span></button>
-          <button type="button" class="ov-solid-btn flex1" style="background:${z.z6};color:${z.onPrimary};" data-action="call-answer">${DI.icons.icon('call', 15, z.onPrimary)}<span>${esc(s.answerCall)}</span></button>
+          <button type="button" class="ov-call-solid flex1" style="--cs-c:${z.z9};color:#FFF;" data-action="call-decline">${DI.icons.icon('callEnd', 16, '#FFF')}<span>${esc(s.declineCall)}</span></button>
+          <button type="button" class="ov-call-solid flex1" style="--cs-c:${z.z6};color:${z.onPrimary};" data-action="call-answer">${DI.icons.icon('call', 16, z.onPrimary)}<span>${esc(s.answerCall)}</span></button>
         ` : `
-          <button type="button" class="ov-pill-btn on flex1" style="--btn-c:${z.z6};" data-action="open-call-app">${DI.icons.icon('openNew', 14, z.z6)}<span>${esc(s.returnToCall)}</span></button>
-          <button type="button" class="ov-circle-btn lg ${item.isMuted ? 'on' : ''}" style="--btn-c:${z.z9};" data-action="call-mute">${DI.icons.icon(item.isMuted ? 'micOff' : 'mic', 16, item.isMuted ? z.z9 : '#FFF')}</button>
-          <button type="button" class="ov-solid-btn" style="background:${z.z9};color:#FFF;padding:0 13px;" data-action="call-decline">${DI.icons.icon('callEnd', 14.5, '#FFF')}<span>${esc(s.endCall)}</span></button>
+          <button type="button" class="ov-call-pill flex1" style="--btn-c:${z.z6};" data-action="open-call-app">${DI.icons.icon('openNew', 14.5, z.z6)}<span>${esc(s.returnToCall)}</span></button>
+          <button type="button" class="ov-circle-btn call-mute ${item.isMuted ? 'on' : ''}" style="--btn-c:${z.z9};" data-action="call-mute" title="Mute">${DI.icons.icon(item.isMuted ? 'micOff' : 'mic', 17, item.isMuted ? z.z9 : '#FFF')}</button>
+          <button type="button" class="ov-call-solid" style="--cs-c:${z.z9};color:#FFF;padding:0 15px;" data-action="call-decline">${DI.icons.icon('callEnd', 15, '#FFF')}<span>${esc(s.endCall)}</span></button>
         `}
       </div>
     </div>`;
@@ -677,10 +700,12 @@
       ? `${item.isRunning ? s.timerRunning : s.timerPaused} • ${s.dailyFocusShort(p.dailyFocusSessions, p.dailyFocusMinutes)}`
       : (item.isRunning ? s.timerRunning : s.timerPaused);
 
+    const frac = item.totalDurationMs > 0 ? Math.max(0, Math.min(100, (item.remainingOrElapsedMs / item.totalDurationMs) * 100)) : null;
+
     return `<div class="ov-exp-col">
       <div class="ov-exp-hdr">
         <div class="ov-row gap10 flex1 minw0">
-          <div class="ov-avatar-lg" style="background:${DI.themes.hexAlpha(acc, 0.20)};">${DI.icons.icon(ic, 20, acc)}</div>
+          <div class="ov-avatar-lg" style="background:${DI.themes.hexAlpha(acc, 0.22)};border-color:${DI.themes.hexAlpha(acc, 0.45)};">${DI.icons.icon(ic, 20, acc)}</div>
           <div class="minw0 flex1">
             <div class="ov-h-title">${esc(item.label)}</div>
             <div class="ov-h-sub tnum">${esc(sub)}</div>
@@ -688,6 +713,7 @@
         </div>
         <div class="tnum" data-live="timerClock" style="color:${acc};font-size:23px;font-weight:800;">${DI.util.formatMMSS(item.remainingOrElapsedMs)}</div>
       </div>
+      ${frac != null ? `<div class="ov-prog-track"><div class="ov-prog-fill" data-live-width="timerBar" style="width:${frac.toFixed(1)}%;background:linear-gradient(90deg,${DI.themes.hexAlpha(acc, 0.72)},${acc});"></div></div>` : ''}
       ${item.isPomodoro ? `<div class="ov-row between gap6">
         <button type="button" class="ov-focus-mute-pill ${item.focusMuteActive ? 'on' : ''}" style="--fm-c:${z.z7};" data-action="pomo-mute">
           ${DI.icons.icon(item.focusMuteActive ? 'notifOff' : 'notifActive', 12, item.focusMuteActive ? z.z7 : 'rgba(255,255,255,0.65)')}
@@ -698,8 +724,8 @@
       <div class="ov-btn-row">
         <button type="button" class="ov-pill-btn on flex1" style="--btn-c:${acc};" data-action="timer-toggle">${DI.icons.icon(item.isRunning ? 'pause' : 'play', 14, acc)}<span>${esc(item.isRunning ? s.pause : s.resume)}</span></button>
         ${item.isPomodoro ? `<button type="button" class="ov-pill-btn flex1" style="--btn-c:${item.kind === 'POMODORO_FOCUS' ? z.z6 : z.z4};" data-action="pomo-skip">${DI.icons.icon('next', 14, '#FFF')}<span>${esc(item.kind === 'POMODORO_FOCUS' ? s.pomodoroSkipToBreak : s.pomodoroSkipToFocus)}</span></button>` : ''}
-        ${!item.isPomodoro && item.kind === 'COUNTDOWN' ? `<button type="button" class="ov-pill-btn" style="padding:0 12px;" data-action="timer-add1m">${DI.icons.icon('add', 14, acc)}<span>+1m</span></button>` : ''}
-        <button type="button" class="ov-pill-btn" style="--btn-c:${z.z9};padding:0 12px;" data-action="timer-stop">${DI.icons.icon('close', 14, z.z9)}<span>${esc(s.stop)}</span></button>
+        ${!item.isPomodoro && item.kind === 'COUNTDOWN' ? `<button type="button" class="ov-pill-btn" style="padding:0 11px;" data-action="timer-add1m">${DI.icons.icon('add', 14, acc)}<span>+1m</span></button>` : ''}
+        <button type="button" class="ov-pill-btn" style="--btn-c:${z.z9};padding:0 11px;" data-action="timer-stop">${DI.icons.icon('close', 14, z.z9)}<span>${esc(s.stop)}</span></button>
       </div>
     </div>`;
   }
@@ -856,11 +882,10 @@
       rightHeader = `<button type="button" class="ov-mini-chip" style="--chip-c:${z.z1};padding:3px 7px;" data-action="open-quick-apps">${DI.icons.icon('add', 11, z.z1)}<span>${esc(s.editApps)}</span></button>`;
     } else {
       const hasAlarm = p.customAlarms.some(a => a.enabled);
-      rightHeader = `<div class="ov-row gap4">
+      rightHeader = `<div class="ov-row gap6">
         <button type="button" class="ov-circle-btn sm ${hasAlarm ? 'on' : ''}" style="--btn-c:${z.z8};" data-action="open-alarm-mgr" title="${esc(s.alarmManagerTitle)}">${DI.icons.icon('alarm', 13, hasAlarm ? z.z8 : 'rgba(255,255,255,0.85)')}</button>
         <button type="button" class="ov-circle-btn sm on" style="--btn-c:${z.z4};" data-action="open-cal-add" title="${esc(s.calendarAddDialogTitle)}">${DI.icons.icon('add', 14, z.z4)}</button>
         <button type="button" class="ov-circle-btn sm" data-action="cal-refresh" title="Refresh">${DI.icons.icon('refresh', 12.5, 'rgba(255,255,255,0.85)')}</button>
-        <button type="button" class="ov-circle-btn sm" data-action="cal-open" title="Calendar">${DI.icons.icon('openNew', 12.5, 'rgba(255,255,255,0.85)')}</button>
       </div>`;
     }
 
@@ -870,13 +895,23 @@
     else bodyHtml = renderQuickCalendarPage(nextSoon, z, s);
 
     return `<div class="ov-exp-col">
-      <div class="ov-row between gap4">
+      <div class="ov-row between gap8">
         <div class="ov-page-switcher">
-          ${hasCall ? `<button type="button" class="ov-ret-pill" style="color:${z.z6};background:${DI.themes.hexAlpha(z.z6, 0.18)};" data-action="ret-call">${DI.icons.icon('call', 11.5, z.z6)}</button>`
-            : (hasMedia ? `<button type="button" class="ov-ret-pill" style="color:${z.z1};background:${DI.themes.hexAlpha(z.z1, 0.18)};" data-action="ret-media">${DI.icons.icon('music', 11.5, z.z1)}</button>` : '')}
-          <button type="button" class="ov-page-pill ${page === 0 ? 'on' : ''}" style="--pg-c:${z.z1};" data-action="qp-page" data-val="0">${esc(s.pageControls)}</button>
-          <button type="button" class="ov-page-pill ${page === 1 ? 'on' : ''}" style="--pg-c:${z.z1};" data-action="qp-page" data-val="1">${esc(s.pageApps)}</button>
-          <button type="button" class="ov-page-pill ${page === 2 ? 'on' : ''}" style="--pg-c:${z.z4};" data-action="qp-page" data-val="2">${esc(s.pageCalendar)}${nextSoon && page !== 2 ? `<i class="ov-alert-dot" style="background:${z.z4};"></i>` : ''}</button>
+          ${hasCall ? `<button type="button" class="ov-ret-pill" style="--ret-c:${z.z6};" data-action="ret-call" title="Return to Call">${DI.icons.icon('call', 12, z.z6)}</button>`
+            : (hasMedia ? `<button type="button" class="ov-ret-pill" style="--ret-c:${z.z1};" data-action="ret-media" title="Return to Music">${DI.icons.icon('music', 12, z.z1)}</button>` : '')}
+          <button type="button" class="ov-page-pill ${page === 0 ? 'on' : ''}" style="--pg-c:${z.z1};" data-action="qp-page" data-val="0" title="${esc(s.pageControls)}">
+            ${DI.icons.icon('tune', 12, page === 0 ? '#11111B' : 'rgba(255,255,255,0.78)')}
+            ${page === 0 ? `<span>${esc(s.pageControls)}</span>` : ''}
+          </button>
+          <button type="button" class="ov-page-pill ${page === 1 ? 'on' : ''}" style="--pg-c:${z.z1};" data-action="qp-page" data-val="1" title="${esc(s.pageApps)}">
+            ${DI.icons.icon('apps', 12, page === 1 ? '#11111B' : 'rgba(255,255,255,0.78)')}
+            ${page === 1 ? `<span>${esc(s.pageApps)}</span>` : ''}
+          </button>
+          <button type="button" class="ov-page-pill ${page === 2 ? 'on' : ''}" style="--pg-c:${z.z4};" data-action="qp-page" data-val="2" title="${esc(s.pageCalendar)}">
+            ${DI.icons.icon('calendar', 12, page === 2 ? '#11111B' : 'rgba(255,255,255,0.78)')}
+            ${page === 2 ? `<span>${esc(s.pageCalendar)}</span>` : ''}
+            ${nextSoon && page !== 2 ? `<i class="ov-alert-dot" style="background:${z.z4};"></i>` : ''}
+          </button>
         </div>
         ${rightHeader}
       </div>
@@ -1078,6 +1113,9 @@
             ${r.calendarWeekMode && weekOffset === 1 ? DI.icons.icon('chevLeft', 10.5, z.z4) : ''}
             <span>${weekBadge}</span>
             ${r.calendarWeekMode && weekOffset === 0 ? DI.icons.icon('chevRight', 10.5, z.z4) : ''}
+          </button>
+          <button type="button" class="ov-cal-ext-btn" data-action="cal-open" title="Open Calendar App">
+            ${DI.icons.icon('openNew', 11, 'rgba(255,255,255,0.72)')}
           </button>
         </div>
         <div class="ov-cal-seg">
@@ -1308,7 +1346,13 @@
     }
 
     const tm = r.activeItems.timer;
-    if (tm) setTxt('timerClock', DI.util.formatMMSS(tm.remainingOrElapsedMs));
+    if (tm) {
+      setTxt('timerClock', DI.util.formatMMSS(tm.remainingOrElapsedMs));
+      if (tm.totalDurationMs > 0) {
+        const tf = Math.max(0, Math.min(100, (tm.remainingOrElapsedMs / tm.totalDurationMs) * 100));
+        setW('timerBar', tf.toFixed(1) + '%');
+      }
+    }
 
     const c = r.activeItems.call;
     if (c && c.isOngoing) {

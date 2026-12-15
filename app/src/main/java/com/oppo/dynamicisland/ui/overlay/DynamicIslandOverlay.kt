@@ -161,7 +161,13 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                     targetCorner = activeIdleCorner.dp
                 } else {
                     val maxSplitPrimaryW = if (isSplitDual) 248f else 356f
-                    targetWidth = profile.compactWidthDp.coerceIn(84f, maxSplitPrimaryW).dp
+                    val minItemCompactW = when {
+                        isSplitDual -> 84f
+                        state.primaryItem is TimerIslandItem -> 232f
+                        state.primaryItem is CallIslandItem -> 218f
+                        else -> 84f
+                    }
+                    targetWidth = max(profile.compactWidthDp, minItemCompactW).coerceIn(84f, maxSplitPrimaryW).dp
                     targetHeight = profile.compactHeightDp.coerceIn(24f, 68f).dp
                     targetCorner = (targetHeight.value / 2f).coerceAtLeast(15f).dp
                 }
@@ -197,18 +203,18 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                     }
                     is MediaIslandItem -> {
                         val minMediaH = when {
-                            state.isQueueOpen -> max(userExpandedH + 116f, 350f)
-                            state.isLyricsEnabled && prefs.lyricsTwoLineMode -> max(userExpandedH + 118f, 358f)
-                            state.isLyricsEnabled -> max(userExpandedH + 80f, 318f)
-                            state.isSleepTimerMenuOpen -> max(userExpandedH + 50f, 290f)
-                            else -> max(userExpandedH, 246f)
+                            state.isQueueOpen -> max(userExpandedH + 122f, 356f)
+                            state.isLyricsEnabled && prefs.lyricsTwoLineMode -> max(userExpandedH + 124f, 364f)
+                            state.isLyricsEnabled -> max(userExpandedH + 86f, 324f)
+                            state.isSleepTimerMenuOpen -> max(userExpandedH + 56f, 296f)
+                            else -> max(userExpandedH, 254f)
                         }
                         minMediaH.dp
                     }
                     is AlarmRingingIslandItem -> max(userExpandedH, 186f).dp
-                    is CallIslandItem -> max(userExpandedH, 198f).dp
+                    is CallIslandItem -> max(userExpandedH, 208f).dp
                     is WalletPaymentIslandItem -> max(userExpandedH, 174f).dp
-                    is TimerIslandItem -> max(userExpandedH, if (p.isPomodoro) 202f else 172f).dp
+                    is TimerIslandItem -> max(userExpandedH, if (p.isPomodoro) 206f else 178f).dp
                     is NavigationIslandItem -> max(userExpandedH, 172f).dp
                     is DownloadProgressIslandItem -> max(userExpandedH, 168f).dp
                     is ChargingIslandItem, is BluetoothIslandItem -> max(userExpandedH, 156f).dp
@@ -551,9 +557,9 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                             isScreenOn = isScreenOn,
                                             powerMode = prefs.powerMode
                                         )
-                                        is CallIslandItem -> CompactCallContent(item, cameraGapDp, pillHorizontalPad)
+                                        is CallIslandItem -> CompactCallContent(item, cameraGapDp, pillHorizontalPad, isScreenOn, prefs.powerMode)
                                         is AlarmRingingIslandItem -> CompactAlarmRingingContent(item, cameraGapDp, pillHorizontalPad)
-                                        is TimerIslandItem -> CompactTimerContent(item, cameraGapDp, pillHorizontalPad)
+                                        is TimerIslandItem -> CompactTimerContent(item, cameraGapDp, pillHorizontalPad, isSplitDual)
                                         is NavigationIslandItem -> CompactNavigationContent(item, cameraGapDp, pillHorizontalPad)
                                         is DownloadProgressIslandItem -> CompactDownloadContent(item, cameraGapDp, pillHorizontalPad, isScreenOn, prefs.powerMode)
                                         is VnLiveActivityIslandItem -> CompactVnLiveActivityContent(item, cameraGapDp, pillHorizontalPad)
@@ -576,7 +582,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                             }
                             IslandDisplayMode.EXPANDED -> {
                                 when (item) {
-                                    is CallIslandItem -> ExpandedCallContent(item, coordinator, expandedTopClearance)
+                                    is CallIslandItem -> ExpandedCallContent(item, coordinator, expandedTopClearance, isScreenOn, prefs.powerMode)
                                     is AlarmRingingIslandItem -> ExpandedAlarmRingingContent(item, coordinator, expandedTopClearance)
                                     is NotificationIslandItem -> ExpandedNotificationContent(
                                         item = item,

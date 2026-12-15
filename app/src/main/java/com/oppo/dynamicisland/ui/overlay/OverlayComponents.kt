@@ -452,9 +452,13 @@ internal fun SoftSpotifyShuffleButton(
     )
     Column(
         modifier = Modifier
-            .size(width = 38.dp, height = 38.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (active) accent.copy(alpha = 0.12f) else Color.Transparent)
+            .size(width = 36.dp, height = 36.dp)
+            .clip(RoundedCornerShape(13.dp))
+            .background(if (active) accent.copy(alpha = 0.16f) else Color.Transparent)
+            .then(
+                if (active) Modifier.border(0.75.dp, accent.copy(alpha = 0.36f), RoundedCornerShape(13.dp))
+                else Modifier
+            )
             .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -519,9 +523,13 @@ internal fun SoftSpotifyRepeatButton(
     )
     Column(
         modifier = Modifier
-            .size(width = 38.dp, height = 38.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (active) accent.copy(alpha = 0.12f) else Color.Transparent)
+            .size(width = 36.dp, height = 36.dp)
+            .clip(RoundedCornerShape(13.dp))
+            .background(if (active) accent.copy(alpha = 0.16f) else Color.Transparent)
+            .then(
+                if (active) Modifier.border(0.75.dp, accent.copy(alpha = 0.36f), RoundedCornerShape(13.dp))
+                else Modifier
+            )
             .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -589,25 +597,38 @@ internal fun SoftMediaTransportButton(
     contentDescription: String,
     onClick: () -> Unit
 ) {
+    val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = Modifier
-            .size(40.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.06f))
+            .size(42.dp)
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.05f))
+                )
+            )
+            .border(
+                width = 0.75.dp,
+                brush = Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.06f))
+                ),
+                shape = shape
+            )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = Color.White.copy(alpha = 0.95f),
-            modifier = Modifier.size(25.dp)
+            tint = Color.White.copy(alpha = 0.96f),
+            modifier = Modifier.size(24.dp)
         )
     }
 }
 
 /**
- * Lush Play/Pause button that softly morphs corner radius between Circle (Paused) & Soft Squircle (Playing).
+ * Lush Play/Pause button that softly morphs corner radius between Circle (Paused) & Soft Squircle (Playing)
+ * with a subtle album-synced luminous halo ring.
  */
 @Composable
 internal fun SoftMorphPlayPauseButton(
@@ -617,32 +638,48 @@ internal fun SoftMorphPlayPauseButton(
     onClick: () -> Unit
 ) {
     val cornerDp by animateDpAsState(
-        targetValue = if (isPlaying) 17.dp else 24.dp,
+        targetValue = if (isPlaying) 18.dp else 25.dp,
         animationSpec = tween(240, easing = FluidSilkEasing),
         label = "playCorner"
     )
     val shape = RoundedCornerShape(cornerDp)
+    val outerShape = RoundedCornerShape(cornerDp + 3.dp)
     Box(
         modifier = Modifier
-            .size(48.dp)
-            .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.95f),
-                        accent.copy(alpha = 0.34f).compositeOverSafe(Color.White.copy(alpha = 0.90f))
-                    )
-                )
-            )
-            .clickable(onClick = onClick),
+            .size(54.dp)
+            .clip(outerShape)
+            .background(accent.copy(alpha = if (isPlaying) 0.16f else 0.10f)),
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            contentDescription = contentDescription,
-            tint = Color(0xFF0A1018),
-            modifier = Modifier.size(27.dp)
-        )
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(shape)
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.98f),
+                            accent.copy(alpha = 0.36f).compositeOverSafe(Color.White.copy(alpha = 0.92f))
+                        )
+                    )
+                )
+                .border(
+                    width = 0.9.dp,
+                    brush = Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = 0.92f), accent.copy(alpha = 0.42f))
+                    ),
+                    shape = shape
+                )
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                contentDescription = contentDescription,
+                tint = Color(0xFF0A1018),
+                modifier = Modifier.size(28.dp)
+            )
+        }
     }
 }
 
@@ -1054,13 +1091,21 @@ internal fun NotificationPillAction(
                 shape = RoundedCornerShape(17.5.dp)
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 11.dp),
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
         Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(14.dp))
-        Spacer(modifier = Modifier.width(5.dp))
-        Text(label, color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(modifier = Modifier.width(4.5.dp))
+        Text(
+            text = label,
+            color = Color.White,
+            fontSize = 11.2.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

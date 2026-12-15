@@ -55,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
@@ -77,7 +78,12 @@ import kotlin.math.roundToInt
 
 // --- Live Activities ---
 @Composable
-internal fun CompactTimerContent(item: TimerIslandItem, cameraGapDp: Dp, hPad: Dp) {
+internal fun CompactTimerContent(
+    item: TimerIslandItem,
+    cameraGapDp: Dp,
+    hPad: Dp,
+    isSplitDual: Boolean = false
+) {
     val accent = if (item.kind == TimerKind.POMODORO_BREAK) SuperVoocGreen else ZoneTimeAccent
     val icon = when (item.kind) {
         TimerKind.COUNTDOWN -> Icons.Rounded.HourglassTop
@@ -86,23 +92,63 @@ internal fun CompactTimerContent(item: TimerIslandItem, cameraGapDp: Dp, hPad: D
         TimerKind.POMODORO_FOCUS -> Icons.Rounded.SelfImprovement
         TimerKind.POMODORO_BREAK -> Icons.Rounded.LocalCafe
     }
+    val progressFrac = if (item.totalDurationMs > 0L) {
+        (item.remainingOrElapsedMs.toFloat() / item.totalDurationMs.toFloat()).coerceIn(0f, 1f)
+    } else null
+
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
-        horizontalPadDp = hPad,
+        horizontalPadDp = if (isSplitDual) 10.dp else hPad.coerceAtMost(11.dp),
         left = {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(15.dp))
-            Spacer(modifier = Modifier.width(5.dp))
-            Text(item.label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(
+                modifier = Modifier
+                    .size(21.dp)
+                    .clip(CircleShape)
+                    .background(accent.copy(alpha = 0.20f))
+                    .border(0.7.dp, accent.copy(alpha = 0.45f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = item.label, tint = accent, modifier = Modifier.size(12.5.dp))
+            }
+            if (!isSplitDual) {
+                Spacer(modifier = Modifier.width(5.dp))
+                Text(
+                    text = item.label,
+                    color = Color.White.copy(alpha = 0.94f),
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
+                )
+            } else if (progressFrac != null) {
+                Spacer(modifier = Modifier.width(5.dp))
+                Box(
+                    modifier = Modifier
+                        .width(24.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(Color.White.copy(alpha = 0.20f))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(progressFrac)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(99.dp))
+                            .background(accent)
+                    )
+                }
+            }
         },
         right = {
             if (item.focusMuteActive) {
                 Icon(
                     imageVector = Icons.Rounded.NotificationsOff,
                     contentDescription = null,
-                    tint = ZoneStyleAccent.copy(alpha = 0.86f),
-                    modifier = Modifier.size(11.5.dp)
+                    tint = ZoneStyleAccent.copy(alpha = 0.88f),
+                    modifier = Modifier.size(11.dp)
                 )
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(3.5.dp))
             }
             Text(
                 text = formatTime(item.remainingOrElapsedMs),
@@ -110,7 +156,8 @@ internal fun CompactTimerContent(item: TimerIslandItem, cameraGapDp: Dp, hPad: D
                 fontSize = 11.5.sp,
                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                 fontWeight = FontWeight.Bold,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false
             )
         }
     )
@@ -261,10 +308,29 @@ internal fun ExpandedTimerContent(
             }
         }
 
+        if (item.totalDurationMs > 0L && !item.isPomodoro) {
+            val prog = (item.remainingOrElapsedMs.toFloat() / item.totalDurationMs.toFloat()).coerceIn(0f, 1f)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(Color.White.copy(alpha = 0.14f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(prog)
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.72f), accent)))
+                )
+            }
+        }
+
         if (item.isInternal) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 NotificationPillAction(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1.08f),
                     icon = if (item.isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     label = if (item.isRunning) s.pause else s.resume,
                     highlighted = true,
@@ -273,7 +339,7 @@ internal fun ExpandedTimerContent(
                 )
                 if (item.isPomodoro) {
                     NotificationPillAction(
-                        modifier = Modifier.weight(0.95f),
+                        modifier = Modifier.weight(0.96f),
                         icon = Icons.Rounded.SkipNext,
                         label = if (item.kind == TimerKind.POMODORO_FOCUS) s.pomodoroSkipToBreak else s.pomodoroSkipToFocus,
                         highlighted = false,
@@ -282,7 +348,7 @@ internal fun ExpandedTimerContent(
                     )
                 } else if (item.kind == TimerKind.COUNTDOWN) {
                     NotificationPillAction(
-                        modifier = Modifier.weight(0.75f),
+                        modifier = Modifier.weight(0.76f),
                         icon = Icons.Rounded.Add,
                         label = "+1m",
                         highlighted = false,
@@ -291,7 +357,7 @@ internal fun ExpandedTimerContent(
                     )
                 }
                 NotificationPillAction(
-                    modifier = Modifier.weight(0.72f),
+                    modifier = Modifier.weight(0.86f),
                     icon = Icons.Rounded.Close,
                     label = s.stop,
                     highlighted = false,
