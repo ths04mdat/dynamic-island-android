@@ -13,6 +13,7 @@ object IslandOverlayLayoutPolicy {
     const val MAX_COMPACT_SPLIT_PRIMARY_WIDTH_DP = 248f
     const val NARROW_CALL_THRESHOLD_DP = 180f
     const val NARROW_TIMER_THRESHOLD_DP = 185f
+    const val NARROW_DOWNLOAD_THRESHOLD_DP = 185f
     const val MINIMAL_NOTIF_THRESHOLD_DP = 190f
 
     /**
@@ -44,6 +45,10 @@ object IslandOverlayLayoutPolicy {
 
     fun isCompactTimerNarrow(pillWidthDp: Float, isSplitDual: Boolean): Boolean {
         return isSplitDual || pillWidthDp < NARROW_TIMER_THRESHOLD_DP
+    }
+
+    fun isCompactDownloadNarrow(pillWidthDp: Float, isSplitDual: Boolean): Boolean {
+        return isSplitDual || pillWidthDp < NARROW_DOWNLOAD_THRESHOLD_DP
     }
 
     fun isCompactNotificationMinimal(pillWidthDp: Float): Boolean {

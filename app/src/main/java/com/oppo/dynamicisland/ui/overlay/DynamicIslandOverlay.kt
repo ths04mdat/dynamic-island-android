@@ -668,7 +668,15 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                             pillWidthDp = targetWidth
                                         )
                                         is NavigationIslandItem -> CompactNavigationContent(item, cameraGapDp, pillHorizontalPad)
-                                        is DownloadProgressIslandItem -> CompactDownloadContent(item, cameraGapDp, pillHorizontalPad, isScreenOn, prefs.powerMode)
+                                        is DownloadProgressIslandItem -> CompactDownloadContent(
+                                            item = item,
+                                            cameraGapDp = cameraGapDp,
+                                            hPad = pillHorizontalPad,
+                                            isScreenOn = isScreenOn,
+                                            powerMode = prefs.powerMode,
+                                            pillWidthDp = targetWidth,
+                                            isSplitDual = isSplitDual
+                                        )
                                         is VnLiveActivityIslandItem -> CompactVnLiveActivityContent(item, cameraGapDp, pillHorizontalPad)
                                         else -> Box(modifier = Modifier.fillMaxSize())
                                     }

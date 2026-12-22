@@ -34,6 +34,9 @@ class V51StabilizationTest {
         assertFalse(IslandOverlayLayoutPolicy.isCompactCallNarrow(210f, isSplitDual = false))
         assertTrue(IslandOverlayLayoutPolicy.isCompactCallNarrow(220f, isSplitDual = true))
         assertTrue(IslandOverlayLayoutPolicy.isCompactTimerNarrow(170f, isSplitDual = false))
+        assertTrue(IslandOverlayLayoutPolicy.isCompactDownloadNarrow(170f, isSplitDual = false))
+        assertFalse(IslandOverlayLayoutPolicy.isCompactDownloadNarrow(200f, isSplitDual = false))
+        assertTrue(IslandOverlayLayoutPolicy.isCompactDownloadNarrow(210f, isSplitDual = true))
         assertTrue(IslandOverlayLayoutPolicy.isCompactNotificationMinimal(175f))
         assertFalse(IslandOverlayLayoutPolicy.isCompactNotificationMinimal(220f))
     }

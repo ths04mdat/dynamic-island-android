@@ -2,6 +2,7 @@ package com.oppo.dynamicisland.ui.overlay
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,6 +56,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -420,10 +423,16 @@ internal fun CompactDownloadContent(
     cameraGapDp: Dp,
     hPad: Dp,
     isScreenOn: Boolean,
-    powerMode: PowerMode
+    powerMode: PowerMode,
+    pillWidthDp: Dp = 190.dp,
+    isSplitDual: Boolean = false
 ) {
     val accent = if (item.isUploading) SuperVoocGreen else ZoneAudioAccent
-    val pct = (item.progressFraction * 100f).roundToInt()
+    val pct = (item.progressFraction * 100f).roundToInt().coerceIn(0, 100)
+    val isNarrow = IslandOverlayLayoutPolicy.isCompactDownloadNarrow(pillWidthDp.value, isSplitDual)
+    val adaptivePad = minOf(hPad.value, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(pillWidthDp.value)).dp
+    val tightPctText = pillWidthDp.value < 145f
+    val ringProgress = if (item.indeterminate) 0.35f else item.progressFraction.coerceIn(0f, 1f)
 
     var bobUp by remember { mutableStateOf(false) }
     LaunchedEffect(isScreenOn, powerMode) {
@@ -446,25 +455,66 @@ internal fun CompactDownloadContent(
 
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
-        horizontalPadDp = hPad,
+        horizontalPadDp = adaptivePad,
         left = {
-            Box(modifier = Modifier.offset(y = bobOffsetY)) {
-                PastelIconBadge(
-                    icon = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
-                    accent = accent,
-                    size = 22.dp,
-                    iconSize = 13.5.dp,
-                    cornerRadius = 8.dp
-                )
+            if (isNarrow) {
+                // Draw circular progress ring around the left upload/download icon so the right side has 100% room for "30%" / "100%"!
+                Box(modifier = Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+                    Canvas(modifier = Modifier.fillMaxSize().padding(1.dp)) {
+                        val sw = 2.dp.toPx()
+                        drawArc(
+                            color = accent.copy(alpha = 0.24f),
+                            startAngle = 0f,
+                            sweepAngle = 360f,
+                            useCenter = false,
+                            style = Stroke(width = sw)
+                        )
+                        drawArc(
+                            color = accent,
+                            startAngle = -90f,
+                            sweepAngle = 360f * ringProgress,
+                            useCenter = false,
+                            style = Stroke(width = sw, cap = StrokeCap.Round)
+                        )
+                    }
+                    Icon(
+                        imageVector = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(11.5.dp).offset(y = bobOffsetY * 0.6f)
+                    )
+                }
+            } else {
+                Box(modifier = Modifier.offset(y = bobOffsetY)) {
+                    PastelIconBadge(
+                        icon = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
+                        accent = accent,
+                        size = 22.dp,
+                        iconSize = 13.5.dp,
+                        cornerRadius = 8.dp
+                    )
+                }
             }
         },
         right = {
-            MiniCircularRingBadge(
-                progress = if (item.indeterminate) 0.35f else item.progressFraction,
-                color = accent,
-                label = if (item.indeterminate) "..." else "$pct%",
-                ringSize = 18.dp
-            )
+            if (isNarrow) {
+                Text(
+                    text = if (item.indeterminate) "..." else "$pct%",
+                    color = accent,
+                    fontSize = if (tightPctText) 10.sp else 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            } else {
+                MiniCircularRingBadge(
+                    progress = ringProgress,
+                    color = accent,
+                    label = if (item.indeterminate) "..." else "$pct%",
+                    ringSize = 18.dp
+                )
+            }
         }
     )
 }
