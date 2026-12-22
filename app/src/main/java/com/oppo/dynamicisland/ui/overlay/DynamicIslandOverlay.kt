@@ -568,7 +568,13 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                             isSplitDual = isSplitDual
                                         )
                                         is AlarmRingingIslandItem -> CompactAlarmRingingContent(item, cameraGapDp, pillHorizontalPad)
-                                        is TimerIslandItem -> CompactTimerContent(item, cameraGapDp, pillHorizontalPad, isSplitDual)
+                                        is TimerIslandItem -> CompactTimerContent(
+                                            item = item,
+                                            cameraGapDp = cameraGapDp,
+                                            hPad = pillHorizontalPad,
+                                            isSplitDual = isSplitDual,
+                                            pillWidthDp = targetWidth
+                                        )
                                         is NavigationIslandItem -> CompactNavigationContent(item, cameraGapDp, pillHorizontalPad)
                                         is DownloadProgressIslandItem -> CompactDownloadContent(item, cameraGapDp, pillHorizontalPad, isScreenOn, prefs.powerMode)
                                         is VnLiveActivityIslandItem -> CompactVnLiveActivityContent(item, cameraGapDp, pillHorizontalPad)

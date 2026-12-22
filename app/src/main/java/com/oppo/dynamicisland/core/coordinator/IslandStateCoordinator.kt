@@ -2411,7 +2411,10 @@ class IslandStateCoordinator(
                 isSuperVooc = true,
                 isFastCharging = true,
                 estimatedWatts = 80f,
-                isPlugged = true
+                isPlugged = true,
+                voltageVolts = 4.32f,
+                temperatureC = 34.8f,
+                currentAmps = 7.40f
             ),
             durationMs = 4500L,
             forceImmediate = true

@@ -41,9 +41,7 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.TurnLeft
 import androidx.compose.material.icons.rounded.TurnRight
 import androidx.compose.material.icons.rounded.UTurnLeft
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy
 import com.oppo.dynamicisland.core.coordinator.IslandStateCoordinator
 import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.model.DownloadProgressIslandItem
@@ -82,7 +81,8 @@ internal fun CompactTimerContent(
     item: TimerIslandItem,
     cameraGapDp: Dp,
     hPad: Dp,
-    isSplitDual: Boolean = false
+    isSplitDual: Boolean = false,
+    pillWidthDp: Dp = 190.dp
 ) {
     val accent = if (item.kind == TimerKind.POMODORO_BREAK) SuperVoocGreen else ZoneTimeAccent
     val icon = when (item.kind) {
@@ -92,26 +92,22 @@ internal fun CompactTimerContent(
         TimerKind.POMODORO_FOCUS -> Icons.Rounded.SelfImprovement
         TimerKind.POMODORO_BREAK -> Icons.Rounded.LocalCafe
     }
-    val progressFrac = if (item.totalDurationMs > 0L) {
-        (item.remainingOrElapsedMs.toFloat() / item.totalDurationMs.toFloat()).coerceIn(0f, 1f)
-    } else null
+    val isNarrow = IslandOverlayLayoutPolicy.isCompactTimerNarrow(pillWidthDp.value, isSplitDual)
 
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
-        horizontalPadDp = if (isSplitDual) 10.dp else hPad.coerceAtMost(11.dp),
+        horizontalPadDp = if (isNarrow) 10.dp else hPad.coerceAtMost(11.dp),
         left = {
-            Box(
-                modifier = Modifier
-                    .size(21.dp)
-                    .clip(CircleShape)
-                    .background(accent.copy(alpha = 0.20f))
-                    .border(0.7.dp, accent.copy(alpha = 0.45f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(icon, contentDescription = item.label, tint = accent, modifier = Modifier.size(12.5.dp))
-            }
-            if (!isSplitDual) {
-                Spacer(modifier = Modifier.width(5.dp))
+            PastelIconBadge(
+                icon = icon,
+                accent = accent,
+                size = 21.dp,
+                iconSize = 12.5.dp,
+                cornerRadius = 10.5.dp,
+                contentDescription = item.label
+            )
+            if (!isNarrow) {
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = item.label,
                     color = Color.White.copy(alpha = 0.94f),
@@ -119,29 +115,12 @@ internal fun CompactTimerContent(
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     softWrap = false,
-                    overflow = TextOverflow.Clip
+                    overflow = TextOverflow.Ellipsis
                 )
-            } else if (progressFrac != null) {
-                Spacer(modifier = Modifier.width(5.dp))
-                Box(
-                    modifier = Modifier
-                        .width(24.dp)
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(99.dp))
-                        .background(Color.White.copy(alpha = 0.20f))
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(progressFrac)
-                            .height(4.dp)
-                            .clip(RoundedCornerShape(99.dp))
-                            .background(accent)
-                    )
-                }
             }
         },
         right = {
-            if (item.focusMuteActive) {
+            if (!isNarrow && item.focusMuteActive) {
                 Icon(
                     imageVector = Icons.Rounded.NotificationsOff,
                     contentDescription = null,
@@ -310,58 +289,48 @@ internal fun ExpandedTimerContent(
 
         if (item.totalDurationMs > 0L && !item.isPomodoro) {
             val prog = (item.remainingOrElapsedMs.toFloat() / item.totalDurationMs.toFloat()).coerceIn(0f, 1f)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(99.dp))
-                    .background(Color.White.copy(alpha = 0.14f))
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(prog)
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(99.dp))
-                        .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.72f), accent)))
-                )
-            }
+            SmoothCapsuleProgressBar(
+                progress = prog,
+                accent = accent,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         if (item.isInternal) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                NotificationPillAction(
-                    modifier = Modifier.weight(1.08f),
-                    icon = if (item.isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ExpressivePillButton(
                     label = if (item.isRunning) s.pause else s.resume,
-                    highlighted = true,
                     accent = accent,
+                    icon = if (item.isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    filled = true,
+                    modifier = Modifier.weight(1.08f),
                     onClick = { coordinator.timerEngine.togglePauseResume() }
                 )
                 if (item.isPomodoro) {
-                    NotificationPillAction(
-                        modifier = Modifier.weight(0.96f),
-                        icon = Icons.Rounded.SkipNext,
+                    ExpressivePillButton(
                         label = if (item.kind == TimerKind.POMODORO_FOCUS) s.pomodoroSkipToBreak else s.pomodoroSkipToFocus,
-                        highlighted = false,
                         accent = if (item.kind == TimerKind.POMODORO_FOCUS) SuperVoocGreen else ZoneTimeAccent,
+                        icon = Icons.Rounded.SkipNext,
+                        filled = false,
+                        modifier = Modifier.weight(0.96f),
                         onClick = { coordinator.timerEngine.skipPomodoroPhase() }
                     )
                 } else if (item.kind == TimerKind.COUNTDOWN) {
-                    NotificationPillAction(
-                        modifier = Modifier.weight(0.76f),
-                        icon = Icons.Rounded.Add,
+                    ExpressivePillButton(
                         label = "+1m",
-                        highlighted = false,
                         accent = accent,
+                        icon = Icons.Rounded.Add,
+                        filled = false,
+                        modifier = Modifier.weight(0.76f),
                         onClick = { coordinator.timerEngine.addOneMinute() }
                     )
                 }
-                NotificationPillAction(
-                    modifier = Modifier.weight(0.86f),
-                    icon = Icons.Rounded.Close,
+                ExpressivePillButton(
                     label = s.stop,
-                    highlighted = false,
                     accent = CallRed,
+                    icon = Icons.Rounded.Close,
+                    filled = false,
+                    modifier = Modifier.weight(0.86f),
                     onClick = { coordinator.timerEngine.stopAndClear() }
                 )
             }
@@ -415,24 +384,24 @@ internal fun ExpandedNavigationContent(
         }
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            NotificationPillAction(
-                modifier = Modifier.weight(1f),
-                icon = Icons.Rounded.Navigation,
+            ExpressivePillButton(
                 label = s.openGoogleMaps,
-                highlighted = true,
                 accent = accent,
+                icon = Icons.Rounded.Navigation,
+                filled = true,
+                modifier = Modifier.weight(1f),
                 onClick = {
                     coordinator.launchPackageFromOverlay(item.sourcePackage)
                     coordinator.collapse(force = true)
                 }
             )
             if (item.isDemo) {
-                NotificationPillAction(
-                    modifier = Modifier.weight(0.60f),
-                    icon = Icons.Rounded.Close,
+                ExpressivePillButton(
                     label = s.close,
-                    highlighted = false,
                     accent = CallRed,
+                    icon = Icons.Rounded.Close,
+                    filled = false,
+                    modifier = Modifier.weight(0.60f),
                     onClick = { coordinator.removeItem(item.id) }
                 )
             }
@@ -477,12 +446,15 @@ internal fun CompactDownloadContent(
         cameraGapDp = cameraGapDp,
         horizontalPadDp = hPad,
         left = {
-            Icon(
-                imageVector = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(17.dp).offset(y = bobOffsetY)
-            )
+            Box(modifier = Modifier.offset(y = bobOffsetY)) {
+                PastelIconBadge(
+                    icon = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
+                    accent = accent,
+                    size = 22.dp,
+                    iconSize = 13.5.dp,
+                    cornerRadius = 8.dp
+                )
+            }
         },
         right = {
             MiniCircularRingBadge(
@@ -504,53 +476,66 @@ internal fun ExpandedDownloadContent(
     val s = LocalIslandStrings.current
     val accent = if (item.isUploading) SuperVoocGreen else ZoneAudioAccent
     val pct = (item.progressFraction * 100f).roundToInt()
+    val headerLabel = if (item.indeterminate) {
+        item.appName
+    } else {
+        "${item.appName} · $pct%"
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(top = topClearance, start = ExpandedHorizontalPadding, end = ExpandedHorizontalPadding, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Box(
-                    modifier = Modifier.size(38.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
-                        contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                PastelIconBadge(
+                    icon = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
+                    accent = accent,
+                    size = 40.dp,
+                    iconSize = 20.dp,
+                    cornerRadius = 13.dp
+                )
                 Spacer(modifier = Modifier.width(12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(item.title, color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = if (item.isUploading) s.sendingFrom(item.appName) else s.downloadingFrom(item.appName),
-                        color = Color.White.copy(alpha = 0.68f),
-                        fontSize = 11.5.sp
+                        text = headerLabel,
+                        color = Color.White,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                    if (item.title.isNotBlank() && !item.title.equals(item.appName, ignoreCase = true)) {
+                        Text(
+                            text = item.title,
+                            color = Color.White.copy(alpha = 0.66f),
+                            fontSize = 11.2.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.width(8.dp))
-            Text("$pct%", color = accent, fontSize = 17.sp, style = TextStyle(fontFeatureSettings = TABULAR_NUMS), fontWeight = FontWeight.ExtraBold)
-            Spacer(modifier = Modifier.width(8.dp))
-            FrostedCircleIconButton(
-                icon = Icons.Rounded.Widgets,
-                tint = PastelBlueAccent,
-                size = 28.dp,
-                iconSize = 14.dp,
-                highlighted = true,
-                accent = PastelBlueAccent,
-                contentDescription = s.openQuickPanelCd
+            ToneMatchedControlsButton(
+                accent = accent,
+                contentDescription = s.openQuickPanelCd,
+                size = 30.dp
             ) { coordinator.openQuickActions(0) }
         }
-        LinearProgressIndicator(
-            progress = { item.progressFraction },
-            color = accent,
-            trackColor = Color.White.copy(alpha = 0.16f),
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
+
+        // Smooth flat rounded horizontal progress bar (trơn ngang per user preference)
+        SmoothCapsuleProgressBar(
+            progress = item.progressFraction,
+            accent = accent,
+            indeterminate = item.indeterminate,
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
