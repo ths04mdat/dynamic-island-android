@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,16 +23,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BrightnessAuto
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
+import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
+import com.oppo.dynamicisland.ui.theme.chalkDustOverlay
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -94,6 +93,7 @@ import com.oppo.dynamicisland.ui.theme.ZoneEnergy
 import com.oppo.dynamicisland.ui.theme.ZoneStyle
 import com.oppo.dynamicisland.ui.theme.ZoneSystem
 import com.oppo.dynamicisland.ui.theme.ZoneTime
+import com.oppo.dynamicisland.ui.theme.ZoneWeather
 import com.oppo.dynamicisland.ui.theme.blendColor
 import com.oppo.dynamicisland.ui.util.PermissionChecker
 import kotlinx.coroutines.launch
@@ -458,13 +458,15 @@ private fun TactileTopHeader(
             ) {
                 Row(
                     modifier = Modifier
-                        .height(25.dp)
+                        .height(26.dp)
                         .clip(CircleShape)
                         .background(Color(0xFF000000))
-                        .border(
-                            width = 0.75.dp,
-                            color = blendColor(Color(0xFF000000), accent, 0.36f),
-                            shape = CircleShape
+                        .chalkDashedBorder(
+                            color = accent.copy(alpha = 0.62f),
+                            cornerRadius = 999.dp,
+                            strokeWidth = 1.25.dp,
+                            dashOn = 4.5.dp,
+                            dashOff = 3.dp
                         )
                         .padding(horizontal = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -483,8 +485,10 @@ private fun TactileTopHeader(
 
                 Text(
                     text = title,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontFamily = LocalIslandDisplayFontFamily.current,
+                    fontSize = 21.sp,
+                    lineHeight = 26.sp,
+                    letterSpacing = 0.25.sp,
                     color = OppoTextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -541,9 +545,9 @@ private fun TactileTopHeader(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     listOf(
-                        Triple(AppThemeMode.DARK, Icons.Rounded.DarkMode, s.themeDark),
-                        Triple(AppThemeMode.LIGHT, Icons.Rounded.LightMode, s.themeLight),
-                        Triple(AppThemeMode.SYSTEM, Icons.Rounded.BrightnessAuto, s.themeSystem)
+                        Triple(AppThemeMode.DARK, ChalkIcons.DarkMode, s.themeDark),
+                        Triple(AppThemeMode.LIGHT, ChalkIcons.LightMode, s.themeLight),
+                        Triple(AppThemeMode.SYSTEM, ChalkIcons.BrightnessAuto, s.themeSystem)
                     ).forEach { (mode, icon, cd) ->
                         val selected = themeMode == mode
                         Box(
@@ -611,74 +615,105 @@ private fun TactileBottomDock(
     val s = LocalIslandStrings.current
     val palette = LocalIslandZoneColors.current
     val tabs = listOf(
-        DockTabSpec(0, Icons.Rounded.Home, s.tabHome, ZoneSystem),
-        DockTabSpec(1, Icons.Rounded.Widgets, s.tabFeatures, ZoneComms),
-        DockTabSpec(2, Icons.Rounded.Tune, s.tabAppearance, ZoneStyle),
-        DockTabSpec(3, Icons.Rounded.PhoneAndroid, s.tabSystem, ZoneEnergy)
+        DockTabSpec(0, ChalkIcons.Home, s.tabHome, ZoneSystem),
+        DockTabSpec(1, ChalkIcons.Widgets, s.tabFeatures, ZoneEnergy),
+        DockTabSpec(2, ChalkIcons.Tune, s.tabAppearance, ZoneComms),
+        DockTabSpec(3, ChalkIcons.PhoneAndroid, s.tabSystem, ZoneWeather)
     )
     val activeAccent = tabs.getOrNull(selectedTab)?.accent ?: ZoneSystem
     val dockTokens = TactileSurfaceTokens.resolve(palette, activeAccent)
-    val dockShape = CircleShape
+    val dockCorner = 28.dp
+    val dockShape = RoundedCornerShape(dockCorner)
+    val railDash = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f) }
 
-    Row(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(dockShape)
             .background(dockTokens.dockSurface)
-            .then(
-                if (!palette.isDark) {
-                    Modifier.border(width = 0.6.dp, color = dockTokens.hairlineBorder, shape = dockShape)
-                } else {
-                    Modifier
-                }
+            .chalkDustOverlay(alpha = dockTokens.chalkDustAlpha, tint = palette.textPrimary)
+            .chalkDashedBorder(
+                color = dockTokens.chalkBorder,
+                cornerRadius = dockCorner,
+                strokeWidth = 1.5.dp
             )
-            .padding(horizontal = 6.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 6.dp, vertical = 6.dp)
     ) {
-        tabs.forEach { tab ->
-            val isSelected = selectedTab == tab.index
-            val tabTokens = TactileSurfaceTokens.resolve(palette, tab.accent)
-            val pillBg by animateColorAsState(
-                targetValue = if (isSelected) tabTokens.tileSelected else Color.Transparent,
-                animationSpec = tween(220),
-                label = "dockPill_${tab.index}"
+        // Subtle dashed railway track connecting the 4 ToQGer stations
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(2.dp)
+                .align(Alignment.TopCenter)
+                .padding(horizontal = 28.dp)
+                .padding(top = 18.dp)
+        ) {
+            drawLine(
+                color = dockTokens.chalkDivider,
+                start = Offset(0f, 0f),
+                end = Offset(size.width, 0f),
+                strokeWidth = 1.4.dp.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = railDash
             )
-            val contentTint by animateColorAsState(
-                targetValue = if (isSelected) tab.accent else OppoTextSecondary,
-                animationSpec = tween(220),
-                label = "dockTint_${tab.index}"
-            )
+        }
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(52.dp)
-                    .clip(CircleShape)
-                    .background(pillBg)
-                    .semantics {
-                        selected = isSelected
-                        contentDescription = tab.label
-                    }
-                    .tactilePressClickable(pressedScale = 0.94f, role = Role.Tab) { onSelectTab(tab.index) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = tab.icon,
-                    contentDescription = null,
-                    tint = contentTint,
-                    modifier = Modifier.size(20.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            tabs.forEach { tab ->
+                val isSelected = selectedTab == tab.index
+                val tabTokens = TactileSurfaceTokens.resolve(palette, tab.accent)
+                val pillBg by animateColorAsState(
+                    targetValue = if (isSelected) tabTokens.tileSelected else Color.Transparent,
+                    animationSpec = tween(200),
+                    label = "dockPill_${tab.index}"
                 )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = tab.label,
-                    fontSize = 10.sp,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    color = contentTint,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                val contentTint by animateColorAsState(
+                    targetValue = if (isSelected) tab.accent else OppoTextSecondary,
+                    animationSpec = tween(200),
+                    label = "dockTint_${tab.index}"
                 )
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(54.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(pillBg)
+                        .semantics {
+                            selected = isSelected
+                            contentDescription = tab.label
+                        }
+                        .tactilePressClickable(pressedScale = 0.95f, role = Role.Tab) { onSelectTab(tab.index) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = null,
+                        tint = contentTint,
+                        modifier = Modifier.size(21.dp)
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = tab.label,
+                        fontSize = 10.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = contentTint,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(width = 20.dp, height = 2.5.dp)
+                            .clip(CircleShape)
+                            .background(if (isSelected) tab.accent else Color.Transparent)
+                    )
+                }
             }
         }
     }

@@ -23,9 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -39,10 +36,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +55,96 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
+private data class DustSpeck(val fx: Float, val fy: Float, val rDp: Float)
+
+// Precomputed deterministic chalk dust specks (zero per-frame allocations, strictly <= 4.5% alpha)
+private val ChalkDustSpecks = listOf(
+    DustSpeck(0.08f, 0.14f, 0.75f), DustSpeck(0.19f, 0.28f, 0.60f), DustSpeck(0.31f, 0.11f, 0.85f),
+    DustSpeck(0.46f, 0.22f, 0.65f), DustSpeck(0.62f, 0.15f, 0.80f), DustSpeck(0.78f, 0.26f, 0.55f),
+    DustSpeck(0.91f, 0.18f, 0.70f), DustSpeck(0.12f, 0.52f, 0.65f), DustSpeck(0.27f, 0.64f, 0.80f),
+    DustSpeck(0.41f, 0.48f, 0.55f), DustSpeck(0.56f, 0.59f, 0.75f), DustSpeck(0.73f, 0.46f, 0.65f),
+    DustSpeck(0.86f, 0.61f, 0.80f), DustSpeck(0.06f, 0.84f, 0.70f), DustSpeck(0.22f, 0.89f, 0.60f),
+    DustSpeck(0.38f, 0.79f, 0.75f), DustSpeck(0.52f, 0.91f, 0.65f), DustSpeck(0.69f, 0.83f, 0.85f),
+    DustSpeck(0.84f, 0.88f, 0.60f), DustSpeck(0.94f, 0.74f, 0.70f)
+)
+
+/**
+ * Hand-drawn dashed chalk border + optional subtle inner double-chalk seam (cached PathEffect).
+ */
+fun Modifier.chalkDashedBorder(
+    color: Color,
+    cornerRadius: Dp,
+    strokeWidth: Dp = TactileSurfaceTokens.CHALK_STROKE_DP.dp,
+    dashOn: Dp = TactileSurfaceTokens.CHALK_DASH_ON_DP.dp,
+    dashOff: Dp = TactileSurfaceTokens.CHALK_DASH_OFF_DP.dp,
+    innerSeamColor: Color? = null
+): Modifier = composed {
+    val density = LocalDensity.current
+    val outerStroke = remember(density, strokeWidth, dashOn, dashOff) {
+        with(density) {
+            Stroke(
+                width = strokeWidth.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashOn.toPx(), dashOff.toPx()), 0f)
+            )
+        }
+    }
+    val innerStroke = remember(density, dashOn, dashOff) {
+        with(density) {
+            Stroke(
+                width = 0.9.dp.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashOn.toPx() * 0.75f, dashOff.toPx() * 1.2f), 3f)
+            )
+        }
+    }
+    this.drawBehind {
+        val half = outerStroke.width / 2f
+        val r = (cornerRadius.toPx() - half).coerceAtLeast(0f)
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(half, half),
+            size = Size((size.width - outerStroke.width).coerceAtLeast(0f), (size.height - outerStroke.width).coerceAtLeast(0f)),
+            cornerRadius = CornerRadius(r, r),
+            style = outerStroke
+        )
+        if (innerSeamColor != null && innerSeamColor.alpha > 0f) {
+            val inset = 3.5.dp.toPx()
+            val ir = (cornerRadius.toPx() - inset).coerceAtLeast(0f)
+            drawRoundRect(
+                color = innerSeamColor,
+                topLeft = Offset(inset, inset),
+                size = Size((size.width - inset * 2f).coerceAtLeast(0f), (size.height - inset * 2f).coerceAtLeast(0f)),
+                cornerRadius = CornerRadius(ir, ir),
+                style = innerStroke
+            )
+        }
+    }
+}
+
+/**
+ * Deterministic ultra-subtle chalk dust speckle (strictly clamped <= 4.5% alpha).
+ * Applied ONLY to Bento card shells, dialogs, and expanded Island shell — never over small text blocks.
+ */
+fun Modifier.chalkDustOverlay(
+    alpha: Float = 0.04f,
+    tint: Color = Color(0xFFF2EFE9)
+): Modifier {
+    val clamped = alpha.coerceIn(0f, TactileSurfaceTokens.MAX_CHALK_DUST_ALPHA)
+    if (clamped <= 0.001f) return this
+    val dustColor = tint.copy(alpha = clamped)
+    return this.drawBehind {
+        for (s in ChalkDustSpecks) {
+            drawCircle(
+                color = dustColor,
+                radius = s.rDp.dp.toPx(),
+                center = Offset(size.width * s.fx, size.height * s.fy)
+            )
+        }
+    }
+}
 
 /**
  * Lightweight 120Hz tactile "mochi" press feedback modifier (0 idle loops, 0% battery overhead).
@@ -116,18 +211,19 @@ fun TactileBentoCard(
     val tokens = remember(palette, zoneAccent) { TactileSurfaceTokens.resolve(palette, zoneAccent) }
     val shape: Shape = RoundedCornerShape(cornerRadius)
     val fill = if (elevated) tokens.cardElevated else tokens.cardSurface
-    val borderMod = when {
-        focused -> Modifier.border(width = 0.9.dp, color = tokens.focusBorder, shape = shape)
-        !palette.isDark -> Modifier.border(width = 0.6.dp, color = tokens.hairlineBorder, shape = shape)
-        else -> Modifier
-    }
+    val borderColor = if (focused) tokens.chalkBorderActive else tokens.chalkBorder
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(fill)
-            .then(borderMod)
+            .chalkDustOverlay(alpha = tokens.chalkDustAlpha, tint = palette.textPrimary)
+            .chalkDashedBorder(
+                color = borderColor,
+                cornerRadius = cornerRadius,
+                innerSeamColor = if (elevated || focused) tokens.chalkInnerSeam else null
+            )
             .padding(contentPadding),
         content = content
     )
@@ -150,12 +246,20 @@ fun TactileBentoDialogSurface(
     Surface(
         modifier = modifier
             .clip(shape)
-            .border(width = 0.75.dp, color = tokens.focusBorder, shape = shape),
+            .chalkDashedBorder(
+                color = tokens.chalkBorderActive,
+                cornerRadius = cornerRadius,
+                innerSeamColor = tokens.chalkInnerSeam
+            ),
         shape = shape,
         color = tokens.dialogSurface,
         shadowElevation = if (palette.isDark) 6.dp else 10.dp
     ) {
-        Box(modifier = Modifier.background(tokens.dialogSurface)) {
+        Box(
+            modifier = Modifier
+                .background(tokens.dialogSurface)
+                .chalkDustOverlay(alpha = tokens.chalkDustAlpha, tint = palette.textPrimary)
+        ) {
             content()
         }
     }
@@ -211,6 +315,7 @@ fun TactileZoneBadge(
         modifier = modifier
             .clip(CircleShape)
             .background(tokens.zoneBadgeBg)
+            .chalkDashedBorder(color = tint.copy(alpha = 0.45f), cornerRadius = 999.dp, strokeWidth = 1.dp, dashOn = 4.dp, dashOff = 3.dp)
             .padding(horizontal = 9.dp, vertical = 3.5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -273,9 +378,22 @@ fun TactileActionButton(
 
     Row(
         modifier = modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .clip(CircleShape)
             .background(bgColor)
+            .then(
+                if (!filled) {
+                    Modifier.chalkDashedBorder(
+                        color = if (enabled) effectiveAccent.copy(alpha = 0.50f) else tokens.chalkDivider,
+                        cornerRadius = 999.dp,
+                        strokeWidth = 1.3.dp,
+                        dashOn = 5.dp,
+                        dashOff = 3.5.dp
+                    )
+                } else {
+                    Modifier
+                }
+            )
             .tactilePressClickable(enabled = enabled, pressedScale = 0.96f, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.Center,
@@ -329,7 +447,7 @@ fun TactileSearchField(
         },
         leadingIcon = {
             Icon(
-                imageVector = Icons.Rounded.Search,
+                imageVector = ChalkIcons.Search,
                 contentDescription = null,
                 tint = accent,
                 modifier = Modifier.size(18.dp)
@@ -342,7 +460,7 @@ fun TactileSearchField(
                     modifier = Modifier.size(32.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Close,
+                        imageVector = ChalkIcons.Close,
                         contentDescription = null,
                         tint = palette.textSecondary,
                         modifier = Modifier.size(16.dp)
