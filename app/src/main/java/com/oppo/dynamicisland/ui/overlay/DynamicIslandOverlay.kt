@@ -92,6 +92,7 @@ import com.oppo.dynamicisland.core.model.isSystemConfigAlert
 import com.oppo.dynamicisland.ui.theme.IslandZonePalette
 import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
+import com.oppo.dynamicisland.ui.theme.blendColor
 import com.oppo.dynamicisland.ui.theme.deriveZoneAmbientPair
 import com.oppo.dynamicisland.ui.theme.rainbowSpectrum
 import com.oppo.dynamicisland.ui.theme.resolveFontFamily
@@ -472,34 +473,17 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                         state.primaryItem is CallIslandItem ||
                                         state.primaryItem is AlarmRingingIslandItem ||
                                         state.primaryItem is WalletPaymentIslandItem ||
-                                        isExpandedNow -> 1.15.dp
-                                    else -> 0.9.dp
+                                        isExpandedNow -> 1.05.dp
+                                    else -> 0.85.dp
                                 }
-                                val idleHighlightWhite = (0.14f + idleBorderBrightness * 0.36f).coerceIn(0.14f, 0.50f)
+                                val matteBorderColor = when {
+                                    isExpandedNow -> blendColor(overlayZones.overlayExpandedBg, borderColor, 0.44f)
+                                    isPureIdleVisual -> borderColor.copy(alpha = idleBorderBrightness.coerceIn(0.18f, 1f))
+                                    else -> blendColor(AmoledBlack, borderColor, 0.56f)
+                                }
                                 Modifier.border(
                                     width = resolvedWidth,
-                                    brush = Brush.linearGradient(
-                                        colors = when {
-                                            isExpandedNow -> listOf(
-                                                Color.White.copy(alpha = 0.28f),
-                                                borderColor.copy(alpha = 0.72f),
-                                                Color.White.copy(alpha = 0.08f),
-                                                borderColor.copy(alpha = 0.42f)
-                                            )
-                                            isPureIdleVisual -> listOf(
-                                                borderColor,
-                                                Color.White.copy(alpha = idleHighlightWhite),
-                                                borderColor.copy(alpha = (idleBorderBrightness * 0.65f).coerceIn(0.10f, 1f)),
-                                                borderColor
-                                            )
-                                            else -> listOf(
-                                                borderColor,
-                                                Color.White.copy(alpha = 0.16f),
-                                                borderColor.copy(alpha = 0.34f),
-                                                borderColor
-                                            )
-                                        }
-                                    ),
+                                    color = matteBorderColor,
                                     shape = shape
                                 )
                             }

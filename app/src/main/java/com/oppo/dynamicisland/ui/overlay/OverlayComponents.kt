@@ -95,6 +95,8 @@ import com.oppo.dynamicisland.core.model.WeatherSnapshot
 import com.oppo.dynamicisland.providers.tools.QuickControlsHelper
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.blendColor
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.time.LocalDate
@@ -158,8 +160,8 @@ internal fun CutoutSafeSplitRow(
 }
 
 /**
- * Static GPU Ambient Glow backdrop used across Media & Expanded Panels.
- * Zero animation loops -> 0% extra battery drain on AMOLED 120Hz!
+ * Static Obsidian Matte OLED Backdrop used across Media & Expanded Panels.
+ * Zero white glass horizon glare and zero animation loops -> 0% extra battery drain on AMOLED 120Hz.
  */
 @Composable
 internal fun AmbientPanelBackdrop(
@@ -170,45 +172,37 @@ internal fun AmbientPanelBackdrop(
     blendTopCutout: Boolean = true
 ) {
     val scale = intensity.coerceIn(0.25f, 1.50f)
+    val opaqueBase = baseColor.copy(alpha = 1f)
     Canvas(modifier = Modifier.fillMaxSize()) {
-        drawRect(color = baseColor)
+        drawRect(color = opaqueBase)
+        // Restrained matte tonal wash (keeps album-art & 9-Zone identity without milky glass glare)
         drawRect(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    primaryGlow.copy(alpha = (0.56f * scale).coerceIn(0.08f, 0.90f)),
-                    secondaryGlow.copy(alpha = (0.30f * scale).coerceIn(0.05f, 0.70f)),
+                    primaryGlow.copy(alpha = (0.18f * scale).coerceIn(0.03f, 0.28f)),
+                    secondaryGlow.copy(alpha = (0.09f * scale).coerceIn(0.02f, 0.16f)),
                     Color.Transparent
                 ),
-                center = Offset(size.width * 0.20f, size.height * 0.34f),
-                radius = size.width * 0.88f
+                center = Offset(size.width * 0.22f, size.height * 0.36f),
+                radius = size.width * 0.84f
             )
         )
         drawRect(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    secondaryGlow.copy(alpha = (0.50f * scale).coerceIn(0.08f, 0.85f)),
-                    primaryGlow.copy(alpha = (0.16f * scale).coerceIn(0.04f, 0.50f)),
+                    secondaryGlow.copy(alpha = (0.14f * scale).coerceIn(0.02f, 0.22f)),
                     Color.Transparent
                 ),
                 center = Offset(size.width * 0.84f, size.height * 0.84f),
-                radius = size.width * 0.78f
-            )
-        )
-        // Subtle optical Liquid Glass internal sheen near upper horizon (0% extra battery static draw)
-        drawRect(
-            brush = Brush.verticalGradient(
-                0.0f to Color.White.copy(alpha = if (blendTopCutout) 0.0f else 0.07f),
-                0.22f to Color.White.copy(alpha = 0.045f),
-                0.55f to Color.Transparent,
-                1.0f to primaryGlow.copy(alpha = (0.10f * scale).coerceIn(0.02f, 0.18f))
+                radius = size.width * 0.72f
             )
         )
         if (blendTopCutout) {
             drawRect(
                 brush = Brush.verticalGradient(
-                    0.0f to AmoledBlack.copy(alpha = 0.94f),
-                    0.14f to AmoledBlack.copy(alpha = 0.52f),
-                    0.28f to Color.Transparent
+                    0.0f to AmoledBlack,
+                    0.12f to AmoledBlack.copy(alpha = 0.60f),
+                    0.24f to Color.Transparent
                 )
             )
         }
@@ -404,35 +398,30 @@ internal fun FrostedCircleIconButton(
     iconSize: Dp,
     highlighted: Boolean = false,
     accent: Color = PastelBlueAccent,
-    fillAlpha: Float = 0.11f,
-    borderAlpha: Float = 0.26f,
+    @Suppress("UNUSED_PARAMETER") fillAlpha: Float = 0.11f,
+    @Suppress("UNUSED_PARAMETER") borderAlpha: Float = 0.26f,
     contentDescription: String,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
+    val fill = if (highlighted) {
+        TactileSurfaceTokens.resolveMediaTonalSurface(palette.overlayExpandedBg, accent, 0.22f)
+    } else {
+        tokens.matteOverlayTile
+    }
+    val rim = if (highlighted) {
+        blendColor(palette.overlayExpandedBg, accent, 0.52f)
+    } else {
+        tokens.matteOverlayBorder
+    }
+
     Box(
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(
-                Brush.verticalGradient(
-                    colors = if (highlighted) {
-                        listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.15f))
-                    } else {
-                        listOf(Color.White.copy(alpha = fillAlpha + 0.05f), Color.White.copy(alpha = (fillAlpha - 0.03f).coerceAtLeast(0.04f)))
-                    }
-                )
-            )
-            .border(
-                width = 0.85.dp,
-                brush = Brush.verticalGradient(
-                    colors = if (highlighted) {
-                        listOf(accent.copy(alpha = 0.72f), accent.copy(alpha = 0.24f))
-                    } else {
-                        listOf(Color.White.copy(alpha = (borderAlpha + 0.10f).coerceAtMost(0.45f)), Color.White.copy(alpha = 0.10f))
-                    }
-                ),
-                shape = CircleShape
-            )
+            .background(fill)
+            .border(width = 0.85.dp, color = rim, shape = CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -603,23 +592,15 @@ internal fun SoftMediaTransportButton(
     contentDescription: String,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette)
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = Modifier
             .size(42.dp)
             .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.05f))
-                )
-            )
-            .border(
-                width = 0.75.dp,
-                brush = Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.06f))
-                ),
-                shape = shape
-            )
+            .background(tokens.matteOverlayTile)
+            .border(width = 0.75.dp, color = tokens.matteOverlayBorder, shape = shape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -633,8 +614,8 @@ internal fun SoftMediaTransportButton(
 }
 
 /**
- * Lush Play/Pause button that softly morphs corner radius between Circle (Paused) & Soft Squircle (Playing)
- * with a subtle album-synced luminous halo ring.
+ * Tactile Play/Pause button that morphs corner radius between Circle (Paused) & Soft Squircle (Playing)
+ * inside a crisp Matte OLED album-tinted tonal ring.
  */
 @Composable
 internal fun SoftMorphPlayPauseButton(
@@ -643,6 +624,7 @@ internal fun SoftMorphPlayPauseButton(
     contentDescription: String,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
     val cornerDp by animateDpAsState(
         targetValue = if (isPlaying) 18.dp else 25.dp,
         animationSpec = tween(240, easing = FluidSilkEasing),
@@ -650,32 +632,25 @@ internal fun SoftMorphPlayPauseButton(
     )
     val shape = RoundedCornerShape(cornerDp)
     val outerShape = RoundedCornerShape(cornerDp + 3.dp)
+    val outerRingBg = TactileSurfaceTokens.resolveMediaTonalSurface(
+        overlayBase = palette.overlayExpandedBg,
+        albumAccent = accent,
+        ratio = if (isPlaying) 0.22f else 0.12f
+    )
+    val buttonFill = blendColor(Color.White, accent, 0.14f)
+
     Box(
         modifier = Modifier
             .size(54.dp)
             .clip(outerShape)
-            .background(accent.copy(alpha = if (isPlaying) 0.16f else 0.10f)),
+            .background(outerRingBg),
         contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
                 .size(48.dp)
                 .clip(shape)
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.98f),
-                            accent.copy(alpha = 0.36f).compositeOverSafe(Color.White.copy(alpha = 0.92f))
-                        )
-                    )
-                )
-                .border(
-                    width = 0.9.dp,
-                    brush = Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.92f), accent.copy(alpha = 0.42f))
-                    ),
-                    shape = shape
-                )
+                .background(buttonFill)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
@@ -708,39 +683,34 @@ internal fun SoftMediaUtilityIcon(
     contentDescription: String,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
+    val targetBg = if (active) {
+        TactileSurfaceTokens.resolveMediaTonalSurface(palette.overlayExpandedBg, accent, 0.24f)
+    } else {
+        tokens.matteOverlayTile
+    }
     val bg by animateColorAsState(
-        targetValue = if (active) accent.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.09f),
+        targetValue = targetBg,
         animationSpec = tween(180),
         label = "utilBg"
     )
     val tint by animateColorAsState(
-        targetValue = if (active) accent else Color.White.copy(alpha = 0.78f),
+        targetValue = if (active) accent else Color.White.copy(alpha = 0.80f),
         animationSpec = tween(180),
         label = "utilTint"
     )
+    val borderColor = if (active) {
+        blendColor(palette.overlayExpandedBg, accent, 0.54f)
+    } else {
+        tokens.matteOverlayBorder
+    }
     Box(
         modifier = Modifier
             .size(26.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        bg.copy(alpha = (bg.alpha + 0.06f).coerceAtMost(0.40f)),
-                        bg
-                    )
-                )
-            )
-            .border(
-                width = 0.75.dp,
-                brush = Brush.verticalGradient(
-                    colors = if (active) {
-                        listOf(accent.copy(alpha = 0.68f), accent.copy(alpha = 0.22f))
-                    } else {
-                        listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.08f))
-                    }
-                ),
-                shape = RoundedCornerShape(10.dp)
-            )
+            .background(bg)
+            .border(width = 0.75.dp, color = borderColor, shape = RoundedCornerShape(10.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -760,6 +730,8 @@ internal fun SlimDraggableBar(
     onDragStateChange: ((Boolean) -> Unit)? = null,
     onFractionChange: (Float) -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val matteTrackColor = TactileSurfaceTokens.resolve(palette, activeColor).matteOverlayTile
     var widthPx by remember { mutableFloatStateOf(1f) }
     var isDragging by remember { mutableStateOf(false) }
     val latestOnChange by rememberUpdatedState(onFractionChange)
@@ -816,29 +788,17 @@ internal fun SlimDraggableBar(
             val usableW = (size.width - padX * 2f).coerceAtLeast(1f)
             val thumbX = padX + usableW * clamped
 
-            // Inactive frosted trough track (thicker, pill-shaped like Companion App sliders)
+            // Opaque stepped Matte OLED trough track (crisp legibility in dark & sunlight)
             drawLine(
-                color = Color.White.copy(alpha = trackAlpha),
+                color = matteTrackColor,
                 start = Offset(padX, cy),
                 end = Offset(size.width - padX, cy),
                 strokeWidth = trackH,
                 cap = StrokeCap.Round
             )
-            // Subtle inner specular highlight along top of track
-            drawLine(
-                color = Color.White.copy(alpha = 0.12f),
-                start = Offset(padX, cy - trackH * 0.24f),
-                end = Offset(size.width - padX, cy - trackH * 0.24f),
-                strokeWidth = 1.dp.toPx(),
-                cap = StrokeCap.Round
-            )
             if (clamped > 0.005f) {
                 drawLine(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(activeColor.copy(alpha = 0.80f), activeColor),
-                        startX = padX,
-                        endX = thumbX.coerceAtLeast(padX + 1f)
-                    ),
+                    color = activeColor,
                     start = Offset(padX, cy),
                     end = Offset(thumbX, cy),
                     strokeWidth = trackH,
@@ -1072,30 +1032,16 @@ internal fun NotificationPillAction(
     accent: Color,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
+    val fill = if (highlighted) tokens.matteOverlayTileActive else tokens.matteOverlayTile
+    val border = if (highlighted) tokens.matteOverlayBorderActive else tokens.matteOverlayBorder
     Row(
         modifier = modifier
             .height(35.dp)
             .clip(RoundedCornerShape(17.5.dp))
-            .background(
-                Brush.verticalGradient(
-                    colors = if (highlighted) {
-                        listOf(accent.copy(alpha = 0.34f), accent.copy(alpha = 0.19f))
-                    } else {
-                        listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.08f))
-                    }
-                )
-            )
-            .border(
-                width = 0.85.dp,
-                brush = Brush.verticalGradient(
-                    colors = if (highlighted) {
-                        listOf(accent.copy(alpha = 0.68f), accent.copy(alpha = 0.24f))
-                    } else {
-                        listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.10f))
-                    }
-                ),
-                shape = RoundedCornerShape(17.5.dp)
-            )
+            .background(fill)
+            .border(width = 0.85.dp, color = border, shape = RoundedCornerShape(17.5.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1126,6 +1072,11 @@ internal fun FrostedQuickTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, highlightAccent)
+    val fill = if (highlighted) tokens.matteOverlayTileActive else tokens.matteOverlayTile
+    val border = if (highlighted) tokens.matteOverlayBorderActive else tokens.matteOverlayBorder
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -1137,26 +1088,8 @@ internal fun FrostedQuickTile(
             modifier = Modifier
                 .size(circleSize)
                 .clip(CircleShape)
-                .background(
-                    Brush.verticalGradient(
-                        colors = if (highlighted) {
-                            listOf(highlightAccent.copy(alpha = 0.34f), highlightAccent.copy(alpha = 0.18f))
-                        } else {
-                            listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.07f))
-                        }
-                    )
-                )
-                .border(
-                    width = 0.9.dp,
-                    brush = Brush.verticalGradient(
-                        colors = if (highlighted) {
-                            listOf(highlightAccent.copy(alpha = 0.78f), highlightAccent.copy(alpha = 0.28f))
-                        } else {
-                            listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.10f))
-                        }
-                    ),
-                    shape = CircleShape
-                ),
+                .background(fill)
+                .border(width = 0.9.dp, color = border, shape = CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -1401,13 +1334,15 @@ internal fun SmoothCapsuleProgressBar(
     modifier: Modifier = Modifier,
     indeterminate: Boolean = false
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
     val fillFraction = if (indeterminate) 0.36f else progress.coerceIn(0.03f, 1f)
     val barShape = RoundedCornerShape(99.dp)
     Box(
         modifier = modifier
             .height(6.5.dp)
             .clip(barShape)
-            .background(Color.White.copy(alpha = 0.14f))
+            .background(tokens.matteOverlayTile)
     ) {
         Box(
             modifier = Modifier
@@ -1431,8 +1366,10 @@ internal fun ExpressivePillButton(
     filled: Boolean = false,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
     val shape = RoundedCornerShape(19.dp)
-    val bgColor = if (filled) accent else accent.copy(alpha = 0.18f)
+    val bgColor = if (filled) accent else tokens.matteOverlayTileActive
     val fgColor = if (filled) OverlayOnAccent else Color.White.copy(alpha = 0.94f)
     val iconTint = if (filled) OverlayOnAccent else accent
     Row(
@@ -1442,7 +1379,7 @@ internal fun ExpressivePillButton(
             .background(bgColor)
             .then(
                 if (!filled) {
-                    Modifier.border(0.8.dp, accent.copy(alpha = 0.34f), shape)
+                    Modifier.border(0.85.dp, tokens.matteOverlayBorderActive, shape)
                 } else {
                     Modifier
                 }
