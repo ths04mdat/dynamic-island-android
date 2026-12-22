@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -39,41 +41,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.BatteryStd
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.BrightnessAuto
-import androidx.compose.material.icons.rounded.BrightnessHigh
-import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material.icons.rounded.FlashlightOff
-import androidx.compose.material.icons.rounded.FlashlightOn
-import androidx.compose.material.icons.rounded.HourglassTop
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.PauseCircleOutline
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Screenshot
-import androidx.compose.material.icons.rounded.SelfImprovement
-import androidx.compose.material.icons.rounded.SignalCellularAlt
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -139,7 +106,7 @@ private fun QuickActionsNetSpeedBadge(coordinator: IslandStateCoordinator) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = if (netSpeed.transportLabel == "Wi-Fi") Icons.Rounded.Wifi else Icons.Rounded.SignalCellularAlt,
+            imageVector = if (netSpeed.transportLabel == "Wi-Fi") ChalkIcons.Wifi else ChalkIcons.SignalCellularAlt,
             contentDescription = null,
             tint = PastelBlueAccent,
             modifier = Modifier.size(10.dp)
@@ -253,28 +220,28 @@ internal fun ExpandedQuickActionsContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (hasActiveCall) {
-                    QuickIconReturnPill(Icons.Rounded.Call, SuperVoocGreen, s.pageCall) {
+                    QuickIconReturnPill(ChalkIcons.Call, SuperVoocGreen, s.pageCall) {
                         coordinator.returnToExpandedCall(directionHint = -1)
                     }
                 } else if (hasActiveMedia) {
-                    QuickIconReturnPill(Icons.Rounded.MusicNote, PastelBlueAccent, s.pageMedia) {
+                    QuickIconReturnPill(ChalkIcons.MusicNote, PastelBlueAccent, s.pageMedia) {
                         coordinator.returnToExpandedMedia(directionHint = -1)
                     }
                 }
                 QuickPagePill(
-                    icon = Icons.Rounded.Tune,
+                    icon = ChalkIcons.Tune,
                     label = s.pageControls,
                     selected = item.pageIndex == 0,
                     activeColor = PastelBlueAccent
                 ) { coordinator.setQuickActionsPage(0) }
                 QuickPagePill(
-                    icon = Icons.Rounded.Apps,
+                    icon = ChalkIcons.Apps,
                     label = s.pageApps,
                     selected = item.pageIndex == 1,
                     activeColor = PastelBlueAccent
                 ) { coordinator.setQuickActionsPage(1) }
                 QuickPagePill(
-                    icon = Icons.Rounded.CalendarMonth,
+                    icon = ChalkIcons.CalendarMonth,
                     label = s.pageCalendar,
                     selected = item.pageIndex == 2,
                     activeColor = ZoneTimeAccent,
@@ -311,7 +278,7 @@ internal fun ExpandedQuickActionsContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = if (isCharging) Icons.Rounded.Bolt else Icons.Rounded.BatteryStd,
+                                imageVector = if (isCharging) ChalkIcons.Bolt else ChalkIcons.BatteryStd,
                                 contentDescription = null,
                                 tint = batteryColor,
                                 modifier = Modifier.size(10.dp)
@@ -338,7 +305,7 @@ internal fun ExpandedQuickActionsContent(
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = s.editApps, tint = PastelBlueAccent, modifier = Modifier.size(12.5.dp))
+                        Icon(ChalkIcons.Add, contentDescription = s.editApps, tint = PastelBlueAccent, modifier = Modifier.size(12.5.dp))
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(s.editApps, color = PastelBlueAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
@@ -361,7 +328,7 @@ internal fun ExpandedQuickActionsContent(
                                 horizontalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Alarm,
+                                    imageVector = ChalkIcons.Alarm,
                                     contentDescription = s.alarmManagerTitle,
                                     tint = ZoneWeatherAccent,
                                     modifier = Modifier.size(11.5.dp)
@@ -378,7 +345,7 @@ internal fun ExpandedQuickActionsContent(
                             }
                         } else {
                             FrostedCircleIconButton(
-                                icon = Icons.Rounded.Alarm,
+                                icon = ChalkIcons.Alarm,
                                 tint = if (hasActiveAlarm) ZoneWeatherAccent else Color.White.copy(alpha = 0.85f),
                                 size = 25.dp,
                                 iconSize = 13.5.dp,
@@ -388,7 +355,7 @@ internal fun ExpandedQuickActionsContent(
                             ) { coordinator.openAlarmManager() }
                         }
                         FrostedCircleIconButton(
-                            icon = Icons.Rounded.Add,
+                            icon = ChalkIcons.Add,
                             tint = ZoneTimeAccent,
                             size = 25.dp,
                             iconSize = 14.5.dp,
@@ -397,7 +364,7 @@ internal fun ExpandedQuickActionsContent(
                             contentDescription = s.calendarAddEventCd
                         ) { coordinator.openQuickCalendarAdd() }
                         FrostedCircleIconButton(
-                            icon = Icons.Rounded.Refresh,
+                            icon = ChalkIcons.Refresh,
                             tint = Color.White.copy(alpha = 0.85f),
                             size = 25.dp,
                             iconSize = 13.dp,
@@ -579,7 +546,7 @@ private fun QuickControlsPage(
             effectiveSlots.forEach { action ->
                 when (action) {
                     QuickControlAction.TORCH -> FrostedQuickTile(
-                        icon = if (isTorchOn) Icons.Rounded.FlashlightOn else Icons.Rounded.FlashlightOff,
+                        icon = if (isTorchOn) ChalkIcons.FlashlightOn else ChalkIcons.FlashlightOff,
                         label = if (isTorchOn) s.torchOn else s.torchOff,
                         highlighted = isTorchOn,
                         highlightAccent = TorchGold,
@@ -587,7 +554,7 @@ private fun QuickControlsPage(
                     ) { coordinator.triggerQuickControlAction(action) }
 
                     QuickControlAction.POMODORO -> FrostedQuickTile(
-                        icon = Icons.Rounded.SelfImprovement,
+                        icon = ChalkIcons.SelfImprovement,
                         label = s.pomodoroShort,
                         highlighted = false,
                         highlightAccent = ZoneTimeAccent,
@@ -595,7 +562,7 @@ private fun QuickControlsPage(
                     ) { coordinator.triggerQuickControlAction(action) }
 
                     QuickControlAction.TIMER_5M -> FrostedQuickTile(
-                        icon = Icons.Rounded.HourglassTop,
+                        icon = ChalkIcons.HourglassTop,
                         label = s.timer5mShort,
                         highlighted = false,
                         highlightAccent = ZoneTimeAccent,
@@ -603,7 +570,7 @@ private fun QuickControlsPage(
                     ) { coordinator.triggerQuickControlAction(action) }
 
                     QuickControlAction.CALCULATOR -> FrostedQuickTile(
-                        icon = Icons.Rounded.Calculate,
+                        icon = ChalkIcons.Calculate,
                         label = s.calculatorShort,
                         highlighted = false,
                         modifier = Modifier.weight(1f)
@@ -614,7 +581,7 @@ private fun QuickControlsPage(
                             nextSystemAlarmTriggerMs?.let { SystemAlarmBridge.formatNextAlarmBadge(it) } ?: s.alarmShort
                         }
                         FrostedQuickTile(
-                            icon = Icons.Rounded.Alarm,
+                            icon = ChalkIcons.Alarm,
                             label = alarmLabel,
                             highlighted = hasActiveAlarm,
                             highlightAccent = ZoneWeatherAccent,
@@ -623,7 +590,7 @@ private fun QuickControlsPage(
                     }
 
                     QuickControlAction.BANKING_PAUSE -> FrostedQuickTile(
-                        icon = Icons.Rounded.PauseCircleOutline,
+                        icon = ChalkIcons.PauseCircleOutline,
                         label = s.bankingPauseShort,
                         highlighted = false,
                         highlightAccent = SuperVoocGreen,
@@ -631,7 +598,7 @@ private fun QuickControlsPage(
                     ) { coordinator.triggerQuickControlAction(action) }
 
                     QuickControlAction.SLEEP_TIMER -> FrostedQuickTile(
-                        icon = Icons.Rounded.Bedtime,
+                        icon = ChalkIcons.Bedtime,
                         label = s.sleepTileShort,
                         highlighted = sleepTimerActive,
                         highlightAccent = ZoneStyleAccent,
@@ -639,14 +606,14 @@ private fun QuickControlsPage(
                     ) { coordinator.triggerQuickControlAction(action) }
 
                     QuickControlAction.SCREENSHOT -> FrostedQuickTile(
-                        icon = Icons.Rounded.Screenshot,
+                        icon = ChalkIcons.Screenshot,
                         label = s.screenshot,
                         highlighted = false,
                         modifier = Modifier.weight(1f)
                     ) { coordinator.triggerQuickControlAction(action) }
 
                     QuickControlAction.LOCK_SCREEN -> FrostedQuickTile(
-                        icon = Icons.Rounded.Lock,
+                        icon = ChalkIcons.Lock,
                         label = s.lockScreenBtn,
                         highlighted = false,
                         modifier = Modifier.weight(1f)
@@ -667,7 +634,7 @@ private fun QuickControlsPage(
                     .padding(start = 11.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Rounded.PushPin, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(12.5.dp))
+                Icon(ChalkIcons.PushPin, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(12.5.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (pinDraft.isEmpty()) {
@@ -698,7 +665,7 @@ private fun QuickControlsPage(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = s.done, tint = OverlayOnAccent, modifier = Modifier.size(13.dp))
+                    Icon(ChalkIcons.Check, contentDescription = s.done, tint = OverlayOnAccent, modifier = Modifier.size(13.dp))
                 }
             }
         } else if (quickStudyPinEnabled && quickStudyPinText.isNotBlank()) {
@@ -715,7 +682,7 @@ private fun QuickControlsPage(
                     .padding(start = 9.dp, end = 5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Rounded.PushPin, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(12.dp))
+                Icon(ChalkIcons.PushPin, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(12.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = quickStudyPinText,
@@ -743,7 +710,7 @@ private fun QuickControlsPage(
                         .clickable { coordinator.clearQuickStudyPin() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = s.studyPinDoneCd, tint = SuperVoocGreen, modifier = Modifier.size(12.dp))
+                    Icon(ChalkIcons.Check, contentDescription = s.studyPinDoneCd, tint = SuperVoocGreen, modifier = Modifier.size(12.dp))
                 }
             }
         } else if (quickStudyPinEnabled) {
@@ -760,7 +727,7 @@ private fun QuickControlsPage(
                     .padding(horizontal = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Rounded.PushPin, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(11.5.dp))
+                Icon(ChalkIcons.PushPin, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(11.5.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = s.studyPinHint,
@@ -788,7 +755,7 @@ private fun QuickControlsPage(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.FlashlightOn,
+                    imageVector = ChalkIcons.FlashlightOn,
                     contentDescription = s.torchBrightness,
                     tint = TorchGold,
                     modifier = Modifier.size(14.dp)
@@ -821,7 +788,7 @@ private fun QuickControlsPage(
         val isMuted = volumeFrac <= 0.01f
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             FrostedCircleIconButton(
-                icon = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                icon = if (isMuted) ChalkIcons.VolumeOff else ChalkIcons.VolumeUp,
                 tint = if (isMuted) CallRed else ZoneAudioAccent,
                 size = 26.dp,
                 iconSize = 14.dp,
@@ -854,7 +821,7 @@ private fun QuickControlsPage(
         // Row 3: Frosted Ergonomic Brightness Bar + Auto-Brightness Toggle Icon (Zone 3 Bright!)
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             FrostedCircleIconButton(
-                icon = if (isAutoBrightness) Icons.Rounded.BrightnessAuto else Icons.Rounded.BrightnessHigh,
+                icon = if (isAutoBrightness) ChalkIcons.BrightnessAuto else ChalkIcons.BrightnessHigh,
                 tint = WarmAmber,
                 size = 26.dp,
                 iconSize = 14.5.dp,
@@ -955,7 +922,7 @@ private fun QuickCalendarAgendaPage(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.CalendarMonth,
+                    imageVector = ChalkIcons.CalendarMonth,
                     contentDescription = null,
                     tint = ZoneTimeAccent,
                     modifier = Modifier.size(13.5.dp)
@@ -988,7 +955,7 @@ private fun QuickCalendarAgendaPage(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (weekMode && weekOffset == 1) {
-                            Icon(Icons.Rounded.ChevronLeft, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(11.dp))
+                            Icon(ChalkIcons.ChevronLeft, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(11.dp))
                         }
                         Text(
                             text = isoWeekBadge,
@@ -999,13 +966,13 @@ private fun QuickCalendarAgendaPage(
                             maxLines = 1
                         )
                         if (weekMode && weekOffset == 0) {
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(11.dp))
+                            Icon(ChalkIcons.ChevronRight, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(11.dp))
                         }
                     }
                 }
                 Spacer(modifier = Modifier.width(5.dp))
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                    imageVector = ChalkIcons.OpenInNew,
                     contentDescription = s.calendarOpenApp,
                     tint = Color.White.copy(alpha = 0.56f),
                     modifier = Modifier.size(11.5.dp)
@@ -1049,7 +1016,7 @@ private fun QuickCalendarAgendaPage(
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Rounded.Schedule, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(12.dp))
+                Icon(ChalkIcons.Schedule, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(12.dp))
                 Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = statusBadge,
@@ -1267,7 +1234,7 @@ private fun CalendarEmptyBox(text: String, onClick: () -> Unit) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
-                imageVector = Icons.Rounded.EventAvailable,
+                imageVector = ChalkIcons.EventAvailable,
                 contentDescription = null,
                 tint = ZoneTimeAccent.copy(alpha = 0.85f),
                 modifier = Modifier.size(24.dp)
@@ -1360,7 +1327,7 @@ private fun CalendarEventRow(
             if (ev.location.isNotBlank()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Rounded.LocationOn,
+                        imageVector = ChalkIcons.LocationOn,
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.55f),
                         modifier = Modifier.size(10.dp)
@@ -1387,7 +1354,7 @@ private fun CalendarEventRow(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Close,
+                    imageVector = ChalkIcons.Close,
                     contentDescription = s.calendarDeleteCustomCd,
                     tint = Color.White.copy(alpha = 0.58f),
                     modifier = Modifier.size(11.dp)
@@ -1508,7 +1475,7 @@ private fun QuickAppsDockPage(
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(14.dp)) {
-                Icon(Icons.Rounded.Apps, contentDescription = null, tint = PastelBlueAccent, modifier = Modifier.size(28.dp))
+                Icon(ChalkIcons.Apps, contentDescription = null, tint = PastelBlueAccent, modifier = Modifier.size(28.dp))
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(s.noQuickAppsTitle, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(2.dp))
@@ -1559,7 +1526,7 @@ private fun QuickAppsDockPage(
                             if (app.icon != null) {
                                 Image(bitmap = app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(29.dp))
                             } else {
-                                Icon(Icons.Rounded.Apps, contentDescription = null, tint = PastelBlueAccent, modifier = Modifier.size(18.dp))
+                                Icon(ChalkIcons.Apps, contentDescription = null, tint = PastelBlueAccent, modifier = Modifier.size(18.dp))
                             }
                         }
                         Spacer(modifier = Modifier.height(4.dp))

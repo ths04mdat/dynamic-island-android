@@ -1,5 +1,9 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
+import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,18 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.automirrored.rounded.Reply
-import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CallEnd
-import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.MicOff
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -102,7 +94,7 @@ internal fun CompactCallContent(
         horizontalPadDp = adaptivePad,
         left = {
             PastelIconBadge(
-                icon = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Call,
+                icon = if (item.isMuted) ChalkIcons.MicOff else ChalkIcons.Call,
                 accent = callAccent,
                 size = if (tightTimerText) 20.dp else 22.dp,
                 iconSize = if (tightTimerText) 11.dp else 12.dp,
@@ -168,7 +160,7 @@ internal fun TransientCallContent(
                 if (item.avatarIcon != null) {
                     Image(bitmap = item.avatarIcon.asImageBitmap(), contentDescription = item.callerName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
-                    Icon(Icons.Rounded.Person, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(15.dp))
+                    Icon(ChalkIcons.Person, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(15.dp))
                 }
             }
             Spacer(modifier = Modifier.width(6.dp))
@@ -185,7 +177,7 @@ internal fun TransientCallContent(
                             .clickable { coordinator.declineCall(item) },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.CallEnd, contentDescription = s.declineCall, tint = Color.White, modifier = Modifier.size(14.5.dp))
+                        Icon(ChalkIcons.CallEnd, contentDescription = s.declineCall, tint = Color.White, modifier = Modifier.size(14.5.dp))
                     }
                 }
                 if (item.hasAnswerAction && !item.isOngoing) {
@@ -197,7 +189,7 @@ internal fun TransientCallContent(
                             .clickable { coordinator.answerCall(item) },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Call, contentDescription = s.answerCall, tint = OverlayOnAccent, modifier = Modifier.size(14.5.dp))
+                        Icon(ChalkIcons.Call, contentDescription = s.answerCall, tint = OverlayOnAccent, modifier = Modifier.size(14.5.dp))
                     }
                 }
             }
@@ -271,7 +263,7 @@ internal fun ExpandedCallContent(
                         )
                     } else {
                         Icon(
-                            imageVector = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Call,
+                            imageVector = if (item.isMuted) ChalkIcons.MicOff else ChalkIcons.Call,
                             contentDescription = null,
                             tint = callAccent,
                             modifier = Modifier.size(21.dp)
@@ -336,7 +328,7 @@ internal fun ExpandedCallContent(
                     ExpressivePillButton(
                         label = s.declineCall,
                         accent = CallRed,
-                        icon = Icons.Rounded.CallEnd,
+                        icon = ChalkIcons.CallEnd,
                         filled = true,
                         modifier = Modifier.weight(1f),
                         onClick = { coordinator.declineCall(item) }
@@ -345,7 +337,7 @@ internal fun ExpandedCallContent(
                 ExpressivePillButton(
                     label = s.answerCall,
                     accent = SuperVoocGreen,
-                    icon = Icons.Rounded.Call,
+                    icon = ChalkIcons.Call,
                     filled = true,
                     modifier = Modifier.weight(1f),
                     onClick = { coordinator.answerCall(item) }
@@ -354,7 +346,7 @@ internal fun ExpandedCallContent(
                 ExpressivePillButton(
                     label = s.returnToCall,
                     accent = SuperVoocGreen,
-                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    icon = ChalkIcons.OpenInNew,
                     filled = false,
                     modifier = Modifier.weight(1.3f),
                     onClick = { coordinator.openCallApp(item) }
@@ -362,7 +354,7 @@ internal fun ExpandedCallContent(
 
                 if (item.hasMuteAction || item.isDemo) {
                     FrostedCircleIconButton(
-                        icon = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
+                        icon = if (item.isMuted) ChalkIcons.MicOff else ChalkIcons.Mic,
                         tint = if (item.isMuted) CallRed else Color.White,
                         size = 38.dp,
                         iconSize = 17.dp,
@@ -376,7 +368,7 @@ internal fun ExpandedCallContent(
                     ExpressivePillButton(
                         label = s.endCall,
                         accent = CallRed,
-                        icon = Icons.Rounded.CallEnd,
+                        icon = ChalkIcons.CallEnd,
                         filled = true,
                         onClick = { coordinator.declineCall(item) }
                     )
@@ -412,7 +404,7 @@ internal fun TransientNotificationContent(
                 if (leftBmp != null) {
                     Image(bitmap = leftBmp.asImageBitmap(), contentDescription = item.appName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
-                    Icon(Icons.Rounded.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(13.5.dp))
+                    Icon(ChalkIcons.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(13.5.dp))
                 }
             }
             if (!isMinimal) {
@@ -431,7 +423,7 @@ internal fun TransientNotificationContent(
             if (isMinimal) {
                 if (hidden) {
                     PastelIconBadge(
-                        icon = Icons.Rounded.Lock,
+                        icon = ChalkIcons.Lock,
                         accent = ZoneCommsAccent,
                         size = 24.dp,
                         iconSize = 13.dp,
@@ -459,7 +451,7 @@ internal fun TransientNotificationContent(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 if (hidden) {
-                    Icon(Icons.Rounded.Lock, contentDescription = null, tint = ZoneCommsAccent, modifier = Modifier.size(13.dp))
+                    Icon(ChalkIcons.Lock, contentDescription = null, tint = ZoneCommsAccent, modifier = Modifier.size(13.dp))
                 } else {
                     Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(accent))
                 }
@@ -533,7 +525,7 @@ internal fun ExpandedNotificationContent(
                             modifier = Modifier.fillMaxSize()
                         )
                     } else {
-                        Icon(Icons.Rounded.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
+                        Icon(ChalkIcons.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
                     }
                 }
                 if (!hidden && item.avatarIcon != null && item.appIcon != null) {
@@ -566,9 +558,11 @@ internal fun ExpandedNotificationContent(
                 ) {
                     Text(
                         text = if (hidden) item.appName else item.senderTitle,
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontFamily = LocalIslandDisplayFontFamily.current,
+                        color = Color(0xFFF2EFE9),
+                        fontSize = 17.sp,
+                        lineHeight = 22.sp,
+                        letterSpacing = 0.25.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -576,25 +570,33 @@ internal fun ExpandedNotificationContent(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = timeLabel,
-                        color = Color.White.copy(alpha = 0.56f),
+                        color = Color(0xFFB8B4AC),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         softWrap = false
                     )
                 }
-                Text(
-                    text = when {
-                        item.forceMaskAlways -> s.sensitiveNotifAppLockBody
-                        hidden -> s.sensitiveNotifLockedBody
-                        else -> item.messageText
-                    },
-                    color = Color.White.copy(alpha = 0.84f),
-                    fontSize = 12.2.sp,
-                    lineHeight = 16.5.sp,
-                    maxLines = if (showReplyInput) 2 else 3,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF12151B))
+                        .padding(horizontal = 10.dp, vertical = 7.dp)
+                ) {
+                    Text(
+                        text = when {
+                            item.forceMaskAlways -> s.sensitiveNotifAppLockBody
+                            hidden -> s.sensitiveNotifLockedBody
+                            else -> item.messageText
+                        },
+                        color = Color(0xFFF2EFE9),
+                        fontSize = 12.2.sp,
+                        lineHeight = 16.5.sp,
+                        maxLines = if (showReplyInput) 2 else 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
 
@@ -605,9 +607,16 @@ internal fun ExpandedNotificationContent(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.12f))
+                                .background(Color(0xFF1A1F29))
+                                .chalkDashedBorder(
+                                    color = ZoneCommsAccent.copy(alpha = 0.45f),
+                                    cornerRadius = 12.dp,
+                                    strokeWidth = 1.dp,
+                                    dashOn = 4.dp,
+                                    dashOff = 3.dp
+                                )
                                 .clickable { coordinator.sendNotificationReply(item, preset) }
-                                .padding(horizontal = 9.dp, vertical = 4.dp)
+                                .padding(horizontal = 9.dp, vertical = 5.dp)
                         ) {
                             Text(preset, color = Color.White, fontSize = 10.5.sp, maxLines = 1)
                         }
@@ -638,7 +647,7 @@ internal fun ExpandedNotificationContent(
                         modifier = Modifier.size(26.dp).clip(CircleShape).background(if (replyDraft.isNotBlank()) ZoneCommsAccent else Color.White.copy(alpha = 0.2f)).clickable { coordinator.sendNotificationReply(item, replyDraft) },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, tint = OverlayOnAccent, modifier = Modifier.size(14.dp))
+                        Icon(ChalkIcons.Send, contentDescription = null, tint = OverlayOnAccent, modifier = Modifier.size(14.dp))
                     }
                 }
             }
@@ -648,7 +657,7 @@ internal fun ExpandedNotificationContent(
                     ExpressivePillButton(
                         label = s.quickReply,
                         accent = ZoneCommsAccent,
-                        icon = Icons.AutoMirrored.Rounded.Reply,
+                        icon = ChalkIcons.Reply,
                         filled = true,
                         modifier = Modifier.weight(1f),
                         onClick = { showReplyInput = true }
@@ -657,7 +666,7 @@ internal fun ExpandedNotificationContent(
                 ExpressivePillButton(
                     label = s.markRead,
                     accent = ZoneCommsAccent,
-                    icon = Icons.Rounded.DoneAll,
+                    icon = ChalkIcons.DoneAll,
                     filled = false,
                     modifier = Modifier.weight(1f),
                     onClick = { coordinator.markNotificationRead(item) }

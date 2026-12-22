@@ -1,17 +1,9 @@
 package com.oppo.dynamicisland.ui.theme
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.BrightnessHigh
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.MarkChatUnread
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -32,15 +24,15 @@ enum class SemanticZone(
     val code: String,
     val icon: ImageVector
 ) {
-    Z1_SYSTEM(0, "Z1", Icons.Rounded.Tune),
-    Z2_AUDIO(1, "Z2", Icons.Rounded.GraphicEq),
-    Z3_BRIGHT(2, "Z3", Icons.Rounded.BrightnessHigh),
-    Z4_TIME(3, "Z4", Icons.Rounded.Schedule),
-    Z5_COMMS(4, "Z5", Icons.Rounded.MarkChatUnread),
-    Z6_ENERGY(5, "Z6", Icons.Rounded.Bolt),
-    Z7_STYLE(6, "Z7", Icons.Rounded.AutoAwesome),
-    Z8_WEATHER(7, "Z8", Icons.Rounded.WbSunny),
-    Z9_DANGER(8, "Z9", Icons.Rounded.Shield);
+    Z1_SYSTEM(0, "Z1", ChalkIcons.Tune),
+    Z2_AUDIO(1, "Z2", ChalkIcons.GraphicEq),
+    Z3_BRIGHT(2, "Z3", ChalkIcons.BrightnessHigh),
+    Z4_TIME(3, "Z4", ChalkIcons.Schedule),
+    Z5_COMMS(4, "Z5", ChalkIcons.MarkChatUnread),
+    Z6_ENERGY(5, "Z6", ChalkIcons.Bolt),
+    Z7_STYLE(6, "Z7", ChalkIcons.AutoAwesome),
+    Z8_WEATHER(7, "Z8", ChalkIcons.WbSunny),
+    Z9_DANGER(8, "Z9", ChalkIcons.Shield);
 
     fun color(palette: IslandZonePalette): Color = when (this) {
         Z1_SYSTEM -> palette.z1System

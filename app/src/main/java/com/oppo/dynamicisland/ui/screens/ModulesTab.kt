@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.screens
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,37 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.AppBlocking
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CleaningServices
-import androidx.compose.material.icons.rounded.Contactless
-import androidx.compose.material.icons.rounded.DashboardCustomize
-import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.FilterList
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MarkChatUnread
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Password
-import androidx.compose.material.icons.rounded.PictureInPictureAlt
-import androidx.compose.material.icons.rounded.PrivacyTip
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.ScreenRotation
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -243,7 +214,7 @@ fun ModulesTab(
                 Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.BatteryChargingFull,
+                            icon = ChalkIcons.BatteryChargingFull,
                             tint = ZoneEnergy,
                             size = 32.dp,
                             iconSize = 17.dp,
@@ -303,7 +274,7 @@ fun ModulesTab(
                 GroupDivider()
                 val cacheKb = ((uiState.lyricsCacheBytes + 1023L) / 1024L).coerceAtLeast(if (uiState.lyricsCacheCount > 0) 1L else 0L)
                 SettingActionRow(
-                    icon = Icons.Rounded.CleaningServices,
+                    icon = ChalkIcons.CleaningServices,
                     iconTint = ZoneAudio,
                     title = s.lyricsCacheTitle,
                     subtitle = s.lyricsCacheDesc(uiState.lyricsCacheCount, cacheKb),
@@ -318,7 +289,7 @@ fun ModulesTab(
             SectionLabel(text = s.secNotifCalls, zoneColor = ZoneComms)
             SettingsGroupCard(zoneAccent = ZoneComms) {
                 SettingSwitchRow(
-                    icon = Icons.Rounded.MarkChatUnread,
+                    icon = ChalkIcons.MarkChatUnread,
                     iconTint = ZoneComms,
                     title = s.notifReplyTitle,
                     subtitle = s.notifReplyDesc,
@@ -329,7 +300,7 @@ fun ModulesTab(
                 Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.Timer,
+                            icon = ChalkIcons.Timer,
                             tint = ZoneComms,
                             size = 28.dp,
                             iconSize = 15.dp,
@@ -353,7 +324,7 @@ fun ModulesTab(
                 }
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.FilterList,
+                    icon = ChalkIcons.FilterList,
                     iconTint = ZoneComms,
                     title = s.notifAllowlistTitle,
                     subtitle = if (prefs.notificationAllowlistOnly) s.notifAllowlistOnDesc else s.notifAllowlistOffDesc,
@@ -363,7 +334,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingActionRow(
-                    icon = Icons.Rounded.NotificationsActive,
+                    icon = ChalkIcons.NotificationsActive,
                     iconTint = ZoneComms,
                     title = s.allowedNotifAppsTitle,
                     subtitle = s.allowedNotifAppsDesc,
@@ -372,7 +343,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.PictureInPictureAlt,
+                    icon = ChalkIcons.PictureInPictureAlt,
                     iconTint = ZoneComms,
                     title = s.floatingNotifTitle,
                     subtitle = s.floatingNotifDesc,
@@ -381,7 +352,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingActionRow(
-                    icon = Icons.Rounded.Apps,
+                    icon = ChalkIcons.Apps,
                     iconTint = ZoneComms,
                     title = s.floatingAppsTitle,
                     subtitle = s.floatingAppsDesc,
@@ -390,7 +361,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.Call,
+                    icon = ChalkIcons.Call,
                     iconTint = ZoneEnergy,
                     title = s.callsP0Title,
                     subtitle = s.callsP0Desc,
@@ -399,7 +370,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.Lock,
+                    icon = ChalkIcons.Lock,
                     iconTint = ZoneBright,
                     title = s.maskLockscreenTitle,
                     subtitle = s.maskLockscreenDesc,
@@ -408,7 +379,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.Password,
+                    icon = ChalkIcons.Password,
                     iconTint = ZoneEnergy,
                     title = s.smartOtpTitle,
                     subtitle = s.smartOtpDesc,
@@ -417,7 +388,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingActionRow(
-                    icon = Icons.Rounded.AppBlocking,
+                    icon = ChalkIcons.AppBlocking,
                     iconTint = ZoneDanger,
                     title = s.appRulesTitle,
                     subtitle = s.appRulesDesc,
@@ -432,7 +403,7 @@ fun ModulesTab(
             SectionLabel(text = s.secLiveMulti, zoneColor = ZoneTime)
             SettingsGroupCard(zoneAccent = ZoneTime) {
                 SettingSwitchRow(
-                    icon = Icons.Rounded.Timer,
+                    icon = ChalkIcons.Timer,
                     iconTint = ZoneTime,
                     title = s.liveActivitiesTitle,
                     subtitle = s.liveActivitiesDesc,
@@ -441,7 +412,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.DirectionsCar,
+                    icon = ChalkIcons.DirectionsCar,
                     iconTint = ZoneEnergy,
                     title = s.vnLiveActivitiesTitle,
                     subtitle = s.vnLiveActivitiesDesc,
@@ -451,7 +422,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.Layers,
+                    icon = ChalkIcons.Layers,
                     iconTint = ZoneStyle,
                     title = s.splitIslandTitle,
                     subtitle = s.splitIslandDesc,
@@ -460,7 +431,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingActionRow(
-                    icon = Icons.Rounded.Apps,
+                    icon = ChalkIcons.Apps,
                     iconTint = ZoneTime,
                     title = s.quickAppsTitle,
                     subtitle = s.quickAppsDesc,
@@ -469,7 +440,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingActionRow(
-                    icon = Icons.Rounded.DashboardCustomize,
+                    icon = ChalkIcons.DashboardCustomize,
                     iconTint = ZoneTime,
                     title = s.quickControlsCustomizeTitle,
                     subtitle = s.quickControlsCustomizeDesc,
@@ -478,7 +449,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingActionRow(
-                    icon = Icons.Rounded.Alarm,
+                    icon = ChalkIcons.Alarm,
                     iconTint = ZoneWeather,
                     title = s.alarmManagerTitle,
                     subtitle = s.alarmFeatureDesc,
@@ -487,7 +458,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.PushPin,
+                    icon = ChalkIcons.PushPin,
                     iconTint = ZoneTime,
                     title = s.quickStudyPinToggleTitle,
                     subtitle = s.quickStudyPinToggleDesc,
@@ -496,7 +467,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.WbSunny,
+                    icon = ChalkIcons.WbSunny,
                     iconTint = ZoneWeather,
                     title = s.weatherToggleTitle,
                     subtitle = s.weatherToggleDesc,
@@ -511,7 +482,7 @@ fun ModulesTab(
                 GroupDivider()
                 val weatherBadge = uiState.weatherSnapshot?.let { "${it.tempC}°C" } ?: prefs.weatherCityName.take(12)
                 SettingActionRow(
-                    icon = Icons.Rounded.LocationOn,
+                    icon = ChalkIcons.LocationOn,
                     iconTint = ZoneWeather,
                     title = s.weatherLocationTitle,
                     subtitle = if (prefs.weatherUseDeviceLocation && hasLocationPermission) {
@@ -530,7 +501,7 @@ fun ModulesTab(
             SectionLabel(text = s.secVisualEffects, zoneColor = ZoneStyle)
             SettingsGroupCard(zoneAccent = ZoneStyle) {
                 SettingSwitchRow(
-                    icon = Icons.Rounded.PrivacyTip,
+                    icon = ChalkIcons.PrivacyTip,
                     iconTint = ZoneEnergy,
                     title = s.privacyDotsTitle,
                     subtitle = s.privacyDotsDesc,
@@ -539,7 +510,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.VisibilityOff,
+                    icon = ChalkIcons.VisibilityOff,
                     iconTint = ZoneStyle,
                     title = s.ghostModeTitle,
                     subtitle = s.ghostModeDesc,
@@ -548,7 +519,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.Contactless,
+                    icon = ChalkIcons.Contactless,
                     iconTint = ZoneEnergy,
                     title = s.walletEffectTitle,
                     subtitle = s.walletEffectDesc,
@@ -557,7 +528,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.BlurOn,
+                    icon = ChalkIcons.BlurOn,
                     iconTint = ZoneStyle,
                     title = s.ambientGlowTitle,
                     subtitle = s.ambientGlowDesc,
@@ -566,7 +537,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.AutoAwesome,
+                    icon = ChalkIcons.AutoAwesome,
                     iconTint = ZoneStyle,
                     title = s.adaptiveGlowTitle,
                     subtitle = s.adaptiveGlowDesc,
@@ -575,7 +546,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.Bolt,
+                    icon = ChalkIcons.Bolt,
                     iconTint = ZoneEnergy,
                     title = s.superVoocTitle,
                     subtitle = s.superVoocDesc,
@@ -584,7 +555,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.LockOpen,
+                    icon = ChalkIcons.LockOpen,
                     iconTint = ZoneSystem,
                     title = s.unlockEffectTitle,
                     subtitle = s.unlockEffectDesc,
@@ -593,7 +564,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.Visibility,
+                    icon = ChalkIcons.Visibility,
                     iconTint = ZoneStyle,
                     title = s.alwaysOnPillTitle,
                     subtitle = s.alwaysOnPillDesc,
@@ -602,7 +573,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.Speed,
+                    icon = ChalkIcons.Speed,
                     iconTint = ZoneSystem,
                     title = s.netSpeedIdleTitle,
                     subtitle = s.netSpeedIdleDesc,
@@ -630,7 +601,7 @@ fun ModulesTab(
             SectionLabel(text = s.secGesturesContext, zoneColor = ZoneBright)
             SettingsGroupCard(zoneAccent = ZoneBright) {
                 SettingSwitchRow(
-                    icon = Icons.Rounded.TouchApp,
+                    icon = ChalkIcons.TouchApp,
                     iconTint = ZoneStyle,
                     title = s.iosGestureTitle,
                     subtitle = if (prefs.iosGestureMode) s.iosGestureOnDesc else s.iosGestureOffDesc,
@@ -639,7 +610,7 @@ fun ModulesTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.ScreenRotation,
+                    icon = ChalkIcons.ScreenRotation,
                     iconTint = ZoneBright,
                     title = s.hideLandscapeTitle,
                     subtitle = s.hideLandscapeDesc,

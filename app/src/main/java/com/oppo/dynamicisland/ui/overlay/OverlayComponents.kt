@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -38,20 +40,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AcUnit
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Cloud
-import androidx.compose.material.icons.rounded.FilterDrama
-import androidx.compose.material.icons.rounded.Grain
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.NightsStay
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Thunderstorm
-import androidx.compose.material.icons.rounded.WaterDrop
-import androidx.compose.material.icons.rounded.WbSunny
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -286,7 +274,7 @@ internal fun EarbudsMiniChip(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = Icons.Rounded.Headphones,
+            imageVector = ChalkIcons.Headphones,
             contentDescription = earbuds.deviceName,
             tint = tint,
             modifier = Modifier.size(10.5.dp)
@@ -313,15 +301,15 @@ internal fun WeatherMiniBadge(
     onClick: () -> Unit
 ) {
     val (icon, tint) = when (weather.condition) {
-        WeatherCondition.CLEAR_DAY -> Icons.Rounded.WbSunny to ZoneWeatherAccent
-        WeatherCondition.CLEAR_NIGHT -> Icons.Rounded.NightsStay to ZoneTimeAccent
-        WeatherCondition.PARTLY_CLOUDY -> Icons.Rounded.FilterDrama to ZoneWeatherAccent
-        WeatherCondition.CLOUDY -> Icons.Rounded.Cloud to Color(0xFFBAC2DE)
-        WeatherCondition.FOG -> Icons.Rounded.Cloud to Color(0xFFA6ADC8)
-        WeatherCondition.DRIZZLE -> Icons.Rounded.Grain to ZoneAudioAccent
-        WeatherCondition.RAIN -> Icons.Rounded.WaterDrop to ZoneAudioAccent
-        WeatherCondition.STORM -> Icons.Rounded.Thunderstorm to WarmAmber
-        WeatherCondition.SNOW -> Icons.Rounded.AcUnit to ZoneAudioAccent
+        WeatherCondition.CLEAR_DAY -> ChalkIcons.WbSunny to ZoneWeatherAccent
+        WeatherCondition.CLEAR_NIGHT -> ChalkIcons.NightsStay to ZoneTimeAccent
+        WeatherCondition.PARTLY_CLOUDY -> ChalkIcons.FilterDrama to ZoneWeatherAccent
+        WeatherCondition.CLOUDY -> ChalkIcons.Cloud to Color(0xFFBAC2DE)
+        WeatherCondition.FOG -> ChalkIcons.Cloud to Color(0xFFA6ADC8)
+        WeatherCondition.DRIZZLE -> ChalkIcons.Grain to ZoneAudioAccent
+        WeatherCondition.RAIN -> ChalkIcons.WaterDrop to ZoneAudioAccent
+        WeatherCondition.STORM -> ChalkIcons.Thunderstorm to WarmAmber
+        WeatherCondition.SNOW -> ChalkIcons.AcUnit to ZoneAudioAccent
     }
 
     Row(
@@ -648,7 +636,7 @@ internal fun SoftMorphPlayPauseButton(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                imageVector = if (isPlaying) ChalkIcons.Pause else ChalkIcons.PlayArrow,
                 contentDescription = contentDescription,
                 tint = Color(0xFF0A1018),
                 modifier = Modifier.size(28.dp)
@@ -1239,7 +1227,7 @@ internal fun ToneMatchedControlsButton(
     onClick: () -> Unit
 ) {
     FrostedCircleIconButton(
-        icon = Icons.Rounded.Widgets,
+        icon = ChalkIcons.Widgets,
         tint = accent,
         size = size,
         iconSize = (size.value * 0.5f).dp,
@@ -1299,7 +1287,7 @@ internal fun ScallopedChargingRing(
             }
         }
         Icon(
-            imageVector = Icons.Rounded.Bolt,
+            imageVector = ChalkIcons.Bolt,
             contentDescription = null,
             tint = accent,
             modifier = Modifier.size((size.value * 0.42f).dp)

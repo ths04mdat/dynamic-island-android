@@ -1,5 +1,10 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+import com.oppo.dynamicisland.ui.screens.ChalkRailwaySlider
+import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
+import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -35,22 +40,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.BatteryStd
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Lyrics
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -154,7 +143,7 @@ internal fun CompactMediaContent(
                         )
                     }
                     else -> {
-                        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(13.dp))
+                        Icon(ChalkIcons.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(13.dp))
                     }
                 }
             }
@@ -251,14 +240,16 @@ internal fun ExpandedMediaContent(
                         if (item.albumArt == null && item.appIcon != null) mediaTokens.matteOverlayTile
                         else mediaChipBg
                     )
-                    .border(
-                        width = 0.65.dp,
+                    .chalkDashedBorder(
                         color = if (item.albumArt == null && item.appIcon != null) {
-                            mediaTokens.matteOverlayBorder
+                            mediaTokens.chalkBorder
                         } else {
-                            blendColor(overlayZones.overlayExpandedBg, accent, 0.30f)
+                            accent.copy(alpha = 0.55f)
                         },
-                        shape = artShape
+                        cornerRadius = 20.dp,
+                        strokeWidth = 1.3.dp,
+                        dashOn = 5.dp,
+                        dashOff = 3.5.dp
                     )
                     .clickable { coordinator.openCurrentMediaAppFromPanel() },
                 contentAlignment = Alignment.Center
@@ -285,7 +276,7 @@ internal fun ExpandedMediaContent(
                         )
                     }
                     else -> {
-                        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(26.dp))
+                        Icon(ChalkIcons.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(26.dp))
                     }
                 }
             }
@@ -358,7 +349,7 @@ internal fun ExpandedMediaContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = if (isCharging) Icons.Rounded.Bolt else Icons.Rounded.BatteryStd,
+                                imageVector = if (isCharging) ChalkIcons.Bolt else ChalkIcons.BatteryStd,
                                 contentDescription = null,
                                 tint = accent,
                                 modifier = Modifier.size(10.5.dp)
@@ -375,7 +366,7 @@ internal fun ExpandedMediaContent(
                             )
                         }
                         FrostedCircleIconButton(
-                            icon = Icons.Rounded.Settings,
+                            icon = ChalkIcons.Settings,
                             tint = accent,
                             size = 24.dp,
                             iconSize = 13.dp,
@@ -386,13 +377,14 @@ internal fun ExpandedMediaContent(
                     }
                 }
 
-                // Full-width Song Title & Artist with crisp hierarchy & customizable Marquee speed
+                // Full-width Song Title (Patrick Hand chalk display) & Artist with customizable Marquee speed
                 Text(
                     text = item.title,
-                    color = Color.White,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.2).sp,
+                    fontFamily = LocalIslandDisplayFontFamily.current,
+                    color = Color(0xFFF2EFE9),
+                    fontSize = 18.sp,
+                    lineHeight = 23.sp,
+                    letterSpacing = 0.25.sp,
                     maxLines = 1,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -488,14 +480,14 @@ internal fun ExpandedMediaContent(
                 fontSize = 10.5.sp,
                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
             )
-            Spacer(modifier = Modifier.width(9.dp))
-            SlimDraggableBar(
-                fraction = seekFraction,
-                activeColor = accent,
-                trackHeightDp = 7.dp,
-                thumbRadiusDp = 7.2.dp,
-                modifier = Modifier.weight(1f).height(26.dp),
-                onFractionChange = { newFrac ->
+            Spacer(modifier = Modifier.width(8.dp))
+            ChalkRailwaySlider(
+                value = seekFraction,
+                valueRange = 0f..1f,
+                accent = accent,
+                rainbowTrack = true,
+                modifier = Modifier.weight(1f).height(28.dp),
+                onValueChange = { newFrac ->
                     coordinator.notifyExpandedUserInteraction()
                     if (durationSafe > 0L) {
                         val targetMs = (newFrac * durationSafe).toLong()
@@ -504,7 +496,7 @@ internal fun ExpandedMediaContent(
                     }
                 }
             )
-            Spacer(modifier = Modifier.width(9.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = formatTime(durationSafe),
                 color = Color.White.copy(alpha = 0.78f),
@@ -529,7 +521,7 @@ internal fun ExpandedMediaContent(
             }
 
             SoftMediaTransportButton(
-                icon = Icons.Rounded.SkipPrevious,
+                icon = ChalkIcons.SkipPrevious,
                 contentDescription = s.prevTrackCd
             ) {
                 coordinator.notifyExpandedUserInteraction()
@@ -547,7 +539,7 @@ internal fun ExpandedMediaContent(
             }
 
             SoftMediaTransportButton(
-                icon = Icons.Rounded.SkipNext,
+                icon = ChalkIcons.SkipNext,
                 contentDescription = s.nextTrackCd
             ) {
                 coordinator.notifyExpandedUserInteraction()
@@ -573,7 +565,7 @@ internal fun ExpandedMediaContent(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Close,
+                    imageVector = ChalkIcons.Close,
                     contentDescription = s.closePlayerCd,
                     tint = Color.White.copy(alpha = 0.78f),
                     modifier = Modifier.size(15.dp)
@@ -588,7 +580,7 @@ internal fun ExpandedMediaContent(
         ) {
             val isMuted = volumeFrac <= 0.01f
             FrostedCircleIconButton(
-                icon = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                icon = if (isMuted) ChalkIcons.VolumeOff else ChalkIcons.VolumeUp,
                 tint = if (isMuted) CallRed else accent,
                 size = 26.dp,
                 iconSize = 13.5.dp,
@@ -646,7 +638,7 @@ internal fun ExpandedMediaContent(
             ) {
                 if (item.hasLikeAction) {
                     SoftMediaUtilityIcon(
-                        icon = if (item.isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        icon = if (item.isLiked) ChalkIcons.Favorite else ChalkIcons.FavoriteBorder,
                         active = item.isLiked,
                         accent = accent,
                         contentDescription = s.likeTrackCd
@@ -654,21 +646,21 @@ internal fun ExpandedMediaContent(
                 }
 
                 SoftMediaUtilityIcon(
-                    icon = Icons.Rounded.Bedtime,
+                    icon = ChalkIcons.Bedtime,
                     active = isSleepTimerMenuOpen || sleepTimerMode != SleepTimerMode.OFF,
                     accent = accent,
                     contentDescription = s.sleepTimerCd
                 ) { coordinator.toggleSleepTimerMenu() }
 
                 SoftMediaUtilityIcon(
-                    icon = Icons.Rounded.Lyrics,
+                    icon = ChalkIcons.Lyrics,
                     active = isLyricsEnabled,
                     accent = accent,
                     contentDescription = s.lyricsCd
                 ) { coordinator.toggleMediaLyrics() }
 
                 SoftMediaUtilityIcon(
-                    icon = Icons.AutoMirrored.Rounded.QueueMusic,
+                    icon = ChalkIcons.QueueMusic,
                     active = isQueueOpen,
                     accent = accent,
                     contentDescription = s.queueCd
@@ -787,7 +779,7 @@ private fun MediaLyricsStage(
                     ) {
                         if (showNotes) {
                             Icon(
-                                imageVector = Icons.Rounded.MusicNote,
+                                imageVector = ChalkIcons.MusicNote,
                                 contentDescription = null,
                                 tint = accent.copy(alpha = 0.82f),
                                 modifier = Modifier.size(12.5.dp)
@@ -812,7 +804,7 @@ private fun MediaLyricsStage(
                         if (showNotes) {
                             Spacer(modifier = Modifier.width(5.dp))
                             Icon(
-                                imageVector = Icons.Rounded.MusicNote,
+                                imageVector = ChalkIcons.MusicNote,
                                 contentDescription = null,
                                 tint = accent.copy(alpha = 0.82f),
                                 modifier = Modifier.size(12.5.dp)
@@ -924,7 +916,7 @@ private fun MediaSleepTimerBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = Icons.Rounded.Bedtime,
+            imageVector = ChalkIcons.Bedtime,
             contentDescription = null,
             tint = accent,
             modifier = Modifier.size(13.dp)
@@ -1004,7 +996,7 @@ private fun MediaPlayQueueDrawer(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
+                    imageVector = ChalkIcons.QueueMusic,
                     contentDescription = null,
                     tint = accent,
                     modifier = Modifier.size(13.dp)
@@ -1079,14 +1071,14 @@ private fun MediaPlayQueueDrawer(
                     ) {
                         if (track.isCurrent) {
                             Icon(
-                                imageVector = Icons.Rounded.GraphicEq,
+                                imageVector = ChalkIcons.GraphicEq,
                                 contentDescription = null,
                                 tint = accent,
                                 modifier = Modifier.size(12.dp)
                             )
                         } else {
                             Icon(
-                                imageVector = Icons.Rounded.MusicNote,
+                                imageVector = ChalkIcons.MusicNote,
                                 contentDescription = null,
                                 tint = Color.White.copy(alpha = 0.42f),
                                 modifier = Modifier.size(11.dp)

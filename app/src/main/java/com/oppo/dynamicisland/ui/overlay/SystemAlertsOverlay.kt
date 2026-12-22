@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -25,28 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.BatteryStd
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Contactless
-import androidx.compose.material.icons.rounded.CreditCard
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.PhotoCamera
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.SignalCellularAlt
-import androidx.compose.material.icons.rounded.Snooze
-import androidx.compose.material.icons.rounded.Swipe
-import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -118,7 +98,7 @@ internal fun AlwaysOnPillContent(
             horizontalPadDp = horizontalPadDp,
             left = {
                 Icon(
-                    imageVector = if (cameraActive) Icons.Rounded.PhotoCamera else Icons.Rounded.Mic,
+                    imageVector = if (cameraActive) ChalkIcons.PhotoCamera else ChalkIcons.Mic,
                     contentDescription = null,
                     tint = if (cameraActive) PrivacyCamGreen else PrivacyMicOrange,
                     modifier = Modifier.size(13.dp)
@@ -152,7 +132,7 @@ internal fun AlwaysOnPillContent(
                     val netSpeed by coordinator.networkSpeedMonitor.speedState.collectAsState()
                     if (pillWidthDp.value >= 148f) {
                         Icon(
-                            imageVector = if (netSpeed.transportLabel == "Wi-Fi") Icons.Rounded.Wifi else Icons.Rounded.SignalCellularAlt,
+                            imageVector = if (netSpeed.transportLabel == "Wi-Fi") ChalkIcons.Wifi else ChalkIcons.SignalCellularAlt,
                             contentDescription = null,
                             tint = PastelBlueAccent.copy(alpha = 0.82f),
                             modifier = Modifier.size(if (tightIdle) 10.5.dp else 11.5.dp)
@@ -174,7 +154,7 @@ internal fun AlwaysOnPillContent(
                         WeatherMiniBadge(weather = weather, onClick = { coordinator.onShortTap() })
                     } else {
                         Icon(
-                            imageVector = Icons.Rounded.Schedule,
+                            imageVector = ChalkIcons.Schedule,
                             contentDescription = null,
                             tint = ZoneWeatherAccent.copy(alpha = 0.82f),
                             modifier = Modifier.size(11.dp)
@@ -204,7 +184,7 @@ internal fun AlwaysOnPillContent(
                     }
                     if (pillWidthDp.value >= 152f) {
                         Icon(
-                            imageVector = Icons.Rounded.Schedule,
+                            imageVector = ChalkIcons.Schedule,
                             contentDescription = null,
                             tint = ZoneTimeAccent.copy(alpha = 0.82f),
                             modifier = Modifier.size(if (tightIdle) 10.5.dp else 11.dp)
@@ -230,7 +210,7 @@ internal fun AlwaysOnPillContent(
             }
             if (!(showPrivacyDots && pillWidthDp.value < 200f) && pillWidthDp.value >= 148f) {
                 Icon(
-                    imageVector = if (isCharging) Icons.Rounded.Bolt else Icons.Rounded.BatteryStd,
+                    imageVector = if (isCharging) ChalkIcons.Bolt else ChalkIcons.BatteryStd,
                     contentDescription = null,
                     tint = batteryTint,
                     modifier = Modifier.size(if (tightIdle) 10.5.dp else 11.5.dp)
@@ -279,7 +259,7 @@ internal fun TransientUnlockContent(cameraGapDp: Dp, hPad: Dp) {
         horizontalPadDp = hPad,
         left = {
             PastelIconBadge(
-                icon = if (unlocked) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
+                icon = if (unlocked) ChalkIcons.LockOpen else ChalkIcons.Lock,
                 accent = tint,
                 size = 22.dp,
                 iconSize = 13.dp,
@@ -288,7 +268,7 @@ internal fun TransientUnlockContent(cameraGapDp: Dp, hPad: Dp) {
         },
         right = {
             Icon(
-                imageVector = Icons.Rounded.CheckCircle,
+                imageVector = ChalkIcons.CheckCircle,
                 contentDescription = null,
                 tint = tint.copy(alpha = if (unlocked) 1f else 0.35f),
                 modifier = Modifier.size(16.dp).scale(if (unlocked) lockScale else 0.76f).rotate(lockTilt * 0.4f)
@@ -323,7 +303,7 @@ internal fun TransientChargingContent(
                         drawArc(accent, -90f, 360f * ringProg, false, style = Stroke(width = sw, cap = StrokeCap.Round))
                     }
                     Icon(
-                        imageVector = if (item.isSuperVooc && superVoocEffectEnabled) Icons.Rounded.Bolt else Icons.Rounded.BatteryChargingFull,
+                        imageVector = if (item.isSuperVooc && superVoocEffectEnabled) ChalkIcons.Bolt else ChalkIcons.BatteryChargingFull,
                         contentDescription = null,
                         tint = accent,
                         modifier = Modifier.size(11.5.dp)
@@ -331,7 +311,7 @@ internal fun TransientChargingContent(
                 }
             } else {
                 PastelIconBadge(
-                    icon = if (item.isSuperVooc && superVoocEffectEnabled) Icons.Rounded.Bolt else Icons.Rounded.BatteryChargingFull,
+                    icon = if (item.isSuperVooc && superVoocEffectEnabled) ChalkIcons.Bolt else ChalkIcons.BatteryChargingFull,
                     accent = accent,
                     size = 22.dp,
                     iconSize = 13.dp,
@@ -505,7 +485,7 @@ internal fun TransientBluetoothContent(
                         drawArc(ringColor, -90f, 360f * (pct / 100f).coerceIn(0f, 1f), false, style = Stroke(width = sw, cap = StrokeCap.Round))
                     }
                     Icon(
-                        imageVector = Icons.Rounded.Headphones,
+                        imageVector = ChalkIcons.Headphones,
                         contentDescription = item.deviceName,
                         tint = tint,
                         modifier = Modifier.size(11.5.dp)
@@ -513,7 +493,7 @@ internal fun TransientBluetoothContent(
                 }
             } else {
                 PastelIconBadge(
-                    icon = Icons.Rounded.Headphones,
+                    icon = ChalkIcons.Headphones,
                     accent = tint,
                     size = 22.dp,
                     iconSize = 13.dp,
@@ -573,7 +553,7 @@ internal fun ExpandedBluetoothContent(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
             PastelIconBadge(
-                icon = Icons.Rounded.Headphones,
+                icon = ChalkIcons.Headphones,
                 accent = tint,
                 size = 44.dp,
                 iconSize = 22.dp,
@@ -672,7 +652,7 @@ internal fun TransientWalletContent(item: WalletPaymentIslandItem, cameraGapDp: 
                     }
                 }
                 Icon(
-                    imageVector = if (item.isProcessing || item.isTransitTap) Icons.Rounded.Contactless else Icons.Rounded.CreditCard,
+                    imageVector = if (item.isProcessing || item.isTransitTap) ChalkIcons.Contactless else ChalkIcons.CreditCard,
                     contentDescription = "Google Wallet NFC",
                     tint = payColor,
                     modifier = Modifier.size(16.dp).scale(iconScale)
@@ -700,7 +680,7 @@ internal fun TransientWalletContent(item: WalletPaymentIslandItem, cameraGapDp: 
             )
             Spacer(modifier = Modifier.width(4.dp))
             Icon(
-                imageVector = if (item.isProcessing || !verified) Icons.Rounded.Contactless else Icons.Rounded.CheckCircle,
+                imageVector = if (item.isProcessing || !verified) ChalkIcons.Contactless else ChalkIcons.CheckCircle,
                 contentDescription = null,
                 tint = payColor,
                 modifier = Modifier.size(15.dp).scale(iconScale)
@@ -739,7 +719,7 @@ internal fun ExpandedWalletContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (item.isTransitTap || item.isProcessing) Icons.Rounded.Contactless else Icons.Rounded.CreditCard,
+                        imageVector = if (item.isTransitTap || item.isProcessing) ChalkIcons.Contactless else ChalkIcons.CreditCard,
                         contentDescription = null,
                         tint = PastelBlueAccent,
                         modifier = Modifier.size(22.dp)
@@ -755,7 +735,7 @@ internal fun ExpandedWalletContent(
                 Text(item.amountText, color = payGreen, fontSize = 15.5.sp, style = TextStyle(fontFeatureSettings = TABULAR_NUMS), fontWeight = FontWeight.ExtraBold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = if (item.isProcessing) Icons.Rounded.Contactless else Icons.Rounded.CheckCircle,
+                        imageVector = if (item.isProcessing) ChalkIcons.Contactless else ChalkIcons.CheckCircle,
                         contentDescription = null,
                         tint = payGreen,
                         modifier = Modifier.size(12.dp)
@@ -778,7 +758,7 @@ internal fun ExpandedWalletContent(
         ExpressivePillButton(
             label = s.openWallet,
             accent = payGreen,
-            icon = Icons.Rounded.Contactless,
+            icon = ChalkIcons.Contactless,
             filled = true,
             modifier = Modifier.fillMaxWidth(),
             onClick = { coordinator.openWalletApp(item) }
@@ -790,9 +770,9 @@ internal fun ExpandedWalletContent(
 internal fun TransientRingerContent(item: RingerIslandItem, cameraGapDp: Dp, hPad: Dp) {
     val s = LocalIslandStrings.current
     val (icon, label, badge, tint) = when (item.mode) {
-        RingerModeType.NORMAL -> Quad(Icons.Rounded.NotificationsActive, s.ringerRing, s.ringerOn, PastelBlueAccent)
-        RingerModeType.VIBRATE -> Quad(Icons.Rounded.Vibration, s.ringerVibrate, s.ringerVibrate, WarmAmber)
-        RingerModeType.SILENT -> Quad(Icons.Rounded.NotificationsOff, s.ringerSilent, s.ringerMuted, CallRed)
+        RingerModeType.NORMAL -> Quad(ChalkIcons.NotificationsActive, s.ringerRing, s.ringerOn, PastelBlueAccent)
+        RingerModeType.VIBRATE -> Quad(ChalkIcons.Vibration, s.ringerVibrate, s.ringerVibrate, WarmAmber)
+        RingerModeType.SILENT -> Quad(ChalkIcons.NotificationsOff, s.ringerSilent, s.ringerMuted, CallRed)
     }
 
     CutoutSafeSplitRow(
@@ -839,7 +819,7 @@ internal fun CompactAlarmRingingContent(
         horizontalPadDp = hPad,
         left = {
             Icon(
-                imageVector = Icons.Rounded.Alarm,
+                imageVector = ChalkIcons.Alarm,
                 contentDescription = item.label,
                 tint = ZoneWeatherAccent,
                 modifier = Modifier.size(16.dp).rotate(bellTilt)
@@ -931,7 +911,7 @@ internal fun ExpandedAlarmRingingContent(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Alarm,
+                            imageVector = ChalkIcons.Alarm,
                             contentDescription = null,
                             tint = alarmColor,
                             modifier = Modifier.size(20.dp).rotate(bellTilt)
@@ -969,7 +949,7 @@ internal fun ExpandedAlarmRingingContent(
                     .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Rounded.Snooze, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+                Icon(ChalkIcons.Snooze, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(s.alarmSnooze5m, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
@@ -989,7 +969,7 @@ internal fun ExpandedAlarmRingingContent(
             horizontalArrangement = Arrangement.Center
         ) {
             Icon(
-                imageVector = Icons.Rounded.Swipe,
+                imageVector = ChalkIcons.Swipe,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(16.dp)

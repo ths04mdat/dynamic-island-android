@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,13 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -119,7 +114,7 @@ fun OnboardingDialog(
                         modifier = Modifier.weight(1f)
                     ) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.AutoAwesome,
+                            icon = ChalkIcons.AutoAwesome,
                             tint = stepAccent,
                             size = 38.dp,
                             iconSize = 20.dp,
@@ -242,7 +237,7 @@ fun OnboardingDialog(
                         Text(s.onboardingStep2Desc, fontSize = 11.5.sp, lineHeight = 15.5.sp, color = OppoTextSecondary)
 
                         OnboardingPermCard(
-                            icon = if (prefs.overlayHostMode == OverlayHostMode.BANKING_SAFE) Icons.Rounded.Layers else Icons.Rounded.Shield,
+                            icon = if (prefs.overlayHostMode == OverlayHostMode.BANKING_SAFE) ChalkIcons.Layers else ChalkIcons.Shield,
                             title = if (prefs.overlayHostMode == OverlayHostMode.BANKING_SAFE) s.permOverlayTitle else s.permAccessibilityTitle,
                             subtitle = if (prefs.overlayHostMode == OverlayHostMode.BANKING_SAFE) s.permOverlayDesc else s.permAccessibilityDesc,
                             done = if (prefs.overlayHostMode == OverlayHostMode.BANKING_SAFE) permSnap.overlay else permSnap.accessibility,
@@ -257,7 +252,7 @@ fun OnboardingDialog(
                         }
 
                         OnboardingPermCard(
-                            icon = Icons.Rounded.NotificationsActive,
+                            icon = ChalkIcons.NotificationsActive,
                             title = s.permNotifTitle,
                             subtitle = s.permNotifDesc,
                             done = permSnap.notification,
@@ -284,7 +279,7 @@ fun OnboardingDialog(
 
                         LiquidGlassActionButton(
                             label = s.onboardingTryLiveBtn,
-                            icon = Icons.Rounded.PlayArrow,
+                            icon = ChalkIcons.PlayArrow,
                             accent = ZoneStyle,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = onTestIslandNow
@@ -346,7 +341,7 @@ private fun OnboardingPermCard(
         verticalAlignment = Alignment.CenterVertically
     ) {
         LiquidGlassIconBadge(
-            icon = if (done) Icons.Rounded.Check else icon,
+            icon = if (done) ChalkIcons.Check else icon,
             tint = if (done) ZoneEnergy else OppoTextSecondary,
             size = 36.dp,
             iconSize = 18.dp,

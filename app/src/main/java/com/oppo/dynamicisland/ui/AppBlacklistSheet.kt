@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,8 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AppBlocking
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -130,7 +130,7 @@ fun AppBlacklistDialog(
                         modifier = Modifier.weight(1f)
                     ) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.AppBlocking,
+                            icon = ChalkIcons.AppBlocking,
                             tint = ZoneDanger,
                             size = 36.dp,
                             iconSize = 19.dp

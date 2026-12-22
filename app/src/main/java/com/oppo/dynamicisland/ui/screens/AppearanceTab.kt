@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.screens
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -22,28 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CameraFront
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Contactless
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.Lyrics
-import androidx.compose.material.icons.rounded.MarkChatUnread
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.OpenInFull
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Sync
-import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -225,7 +205,7 @@ fun AppearanceTab(
                         Spacer(modifier = Modifier.height(10.dp))
                         LiquidGlassActionButton(
                             label = s.copyAllFromHome,
-                            icon = Icons.Rounded.ContentCopy,
+                            icon = ChalkIcons.ContentCopy,
                             accent = ZoneStyle,
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -238,7 +218,7 @@ fun AppearanceTab(
             // 1. IDLE PILL (Zone 1 System)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.CameraFront,
+                    icon = ChalkIcons.CameraFront,
                     iconTint = ZoneSystem,
                     title = s.secIdlePill,
                     summary = "${profile.idleWidthDp.roundToInt()}×${profile.idleHeightDp.roundToInt()} dp",
@@ -248,7 +228,7 @@ fun AppearanceTab(
                     onTestClick = { onToggleAlwaysOn(!prefs.alwaysOnPill) }
                 ) {
                     SettingSwitchRow(
-                        icon = Icons.Rounded.Visibility,
+                        icon = ChalkIcons.Visibility,
                         iconTint = ZoneSystem,
                         title = s.showPillWhileCalibrating,
                         checked = prefs.alwaysOnPill,
@@ -286,7 +266,7 @@ fun AppearanceTab(
             // 2. MEDIA & LIVE ACTIVITIES (Zone 2 Audio)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.MusicNote,
+                    icon = ChalkIcons.MusicNote,
                     iconTint = ZoneAudio,
                     title = s.secCompactState,
                     summary = "${profile.compactWidthDp.roundToInt()}×${profile.compactHeightDp.roundToInt()} dp",
@@ -316,7 +296,7 @@ fun AppearanceTab(
             // 3. NOTIFICATION ALERTS (Zone 5 Comms)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.MarkChatUnread,
+                    icon = ChalkIcons.MarkChatUnread,
                     iconTint = ZoneComms,
                     title = s.secTransientState,
                     summary = "${profile.notifWidthDp.roundToInt()}×${profile.notifHeightDp.roundToInt()} dp",
@@ -346,7 +326,7 @@ fun AppearanceTab(
             // 4. SYSTEM STATUS / CONFIG ISLANDS (Zone 6 Energy)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.Bolt,
+                    icon = ChalkIcons.Bolt,
                     iconTint = ZoneEnergy,
                     title = s.secSystemConfigState,
                     summary = "${profile.systemWidthDp.roundToInt()}×${profile.systemHeightDp.roundToInt()} dp",
@@ -366,10 +346,10 @@ fun AppearanceTab(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        MiniTestChip(Modifier.weight(1f), Icons.Rounded.Contactless, s.demoWallet, ZoneEnergy, onTestWallet)
-                        MiniTestChip(Modifier.weight(1f), Icons.Rounded.LockOpen, s.demoUnlock, ZoneSystem, onTestUnlock)
-                        MiniTestChip(Modifier.weight(1f), Icons.Rounded.Headphones, s.demoEarbuds, ZoneAudio, onTestEarbuds)
-                        MiniTestChip(Modifier.weight(1f), Icons.Rounded.NotificationsOff, s.demoSilent, ZoneDanger, onTestSilent)
+                        MiniTestChip(Modifier.weight(1f), ChalkIcons.Contactless, s.demoWallet, ZoneEnergy, onTestWallet)
+                        MiniTestChip(Modifier.weight(1f), ChalkIcons.LockOpen, s.demoUnlock, ZoneSystem, onTestUnlock)
+                        MiniTestChip(Modifier.weight(1f), ChalkIcons.Headphones, s.demoEarbuds, ZoneAudio, onTestEarbuds)
+                        MiniTestChip(Modifier.weight(1f), ChalkIcons.NotificationsOff, s.demoSilent, ZoneDanger, onTestSilent)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     CompactSliderRow(s.offsetX, "${profile.systemOffsetXDp.roundToInt()} dp", profile.systemOffsetXDp.coerceIn(offsetXRange), offsetXRange, ZoneEnergy) { v ->
@@ -393,7 +373,7 @@ fun AppearanceTab(
             // 5. EXPANDED PANEL (Zone 7 Style)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.OpenInFull,
+                    icon = ChalkIcons.OpenInFull,
                     iconTint = ZoneStyle,
                     title = s.secExpandedState,
                     summary = "${profile.expandedWidthDp.roundToInt()}×${profile.expandedHeightDp.roundToInt()} dp",
@@ -426,7 +406,7 @@ fun AppearanceTab(
             // 6. SPLIT BUBBLE (Zone 7 Style)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.Layers,
+                    icon = ChalkIcons.Layers,
                     iconTint = ZoneStyle,
                     title = s.secSplitBubble,
                     summary = "${profile.splitBubbleSizeDp.roundToInt()} dp • ${if (profile.splitBubbleOnLeft) s.bubbleLeftShort else s.bubbleRightShort}",
@@ -458,7 +438,7 @@ fun AppearanceTab(
             // SUB-TAB 2: Fluid Non-Bouncy Motion & 120Hz Physics
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.Animation,
+                    icon = ChalkIcons.Animation,
                     iconTint = ZoneStyle,
                     title = s.secSpringPresets,
                     summary = "%.2f • %d".format(cal.springDamping, cal.springStiffness.roundToInt()),
@@ -521,7 +501,7 @@ fun AppearanceTab(
             // Music Studio Visuals (Zone 2 Audio)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.MusicNote,
+                    icon = ChalkIcons.MusicNote,
                     iconTint = ZoneAudio,
                     title = s.secMusicStudioVisuals,
                     summary = "${(prefs.ambientGlowIntensity * 100f).roundToInt()}% • ${prefs.marqueeSpeedDp.roundToInt()} dp/s",
@@ -547,7 +527,7 @@ fun AppearanceTab(
                         onChange = onSetMarqueeSpeed
                     )
                     SettingSwitchRow(
-                        icon = Icons.Rounded.Lyrics,
+                        icon = ChalkIcons.Lyrics,
                         iconTint = ZoneAudio,
                         title = s.lyricsTwoLineTitle,
                         subtitle = s.lyricsTwoLineDesc,
@@ -562,7 +542,7 @@ fun AppearanceTab(
         item {
             LiquidGlassActionButton(
                 label = s.resetAllCalibration,
-                icon = Icons.Rounded.Restore,
+                icon = ChalkIcons.Restore,
                 accent = ZoneSystem,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -647,7 +627,7 @@ private fun IslandStyleAccordionCard(
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = iconTint, modifier = Modifier.size(13.5.dp))
+                Icon(ChalkIcons.PlayArrow, contentDescription = null, tint = iconTint, modifier = Modifier.size(13.5.dp))
                 Spacer(modifier = Modifier.width(2.dp))
                 Text(
                     text = testLabel,
@@ -659,7 +639,7 @@ private fun IslandStyleAccordionCard(
             }
             Spacer(modifier = Modifier.width(6.dp))
             Icon(
-                imageVector = Icons.Rounded.ExpandMore,
+                imageVector = ChalkIcons.ExpandMore,
                 contentDescription = null,
                 tint = if (expanded) iconTint else OppoTextSecondary,
                 modifier = Modifier.size(20.dp).rotate(chevronRot)
@@ -686,7 +666,7 @@ private fun SyncPositionWithIdleButton(
     Spacer(modifier = Modifier.height(6.dp))
     LiquidGlassActionButton(
         label = label,
-        icon = Icons.Rounded.Sync,
+        icon = ChalkIcons.Sync,
         accent = accent,
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick
@@ -893,7 +873,7 @@ private fun IdleBorderCustomizerBlock(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Block,
+                    imageVector = ChalkIcons.Block,
                     contentDescription = s.idleBorderOff,
                     tint = if (offSelected) OppoTextPrimary else OppoTextSecondary,
                     modifier = Modifier.size(16.dp)
@@ -918,7 +898,7 @@ private fun IdleBorderCustomizerBlock(
                 ) {
                     if (selected) {
                         Icon(
-                            imageVector = Icons.Rounded.Check,
+                            imageVector = ChalkIcons.Check,
                             contentDescription = null,
                             tint = palette.onPrimary,
                             modifier = Modifier.size(16.dp)
@@ -952,7 +932,7 @@ private fun IdleBorderCustomizerBlock(
                 ) {
                     if (selected) {
                         Icon(
-                            imageVector = Icons.Rounded.Check,
+                            imageVector = ChalkIcons.Check,
                             contentDescription = null,
                             tint = palette.onPrimary,
                             modifier = Modifier.size(16.dp)
@@ -1004,7 +984,7 @@ private fun IdleBorderCustomizerBlock(
 
         AnimatedVisibility(visible = colorMode == IDLE_BORDER_RAINBOW) {
             SettingSwitchRow(
-                icon = Icons.Rounded.AutoAwesome,
+                icon = ChalkIcons.AutoAwesome,
                 iconTint = ZoneStyle,
                 title = s.idleBorderRainbowAnimTitle,
                 subtitle = s.idleBorderRainbowAnimDesc,

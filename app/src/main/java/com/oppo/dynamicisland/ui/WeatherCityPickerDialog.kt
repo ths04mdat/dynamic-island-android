@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,10 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
@@ -107,7 +105,7 @@ fun WeatherCityPickerDialog(
                         modifier = Modifier.weight(1f)
                     ) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.WbSunny,
+                            icon = ChalkIcons.WbSunny,
                             tint = ZoneWeather,
                             size = 36.dp,
                             iconSize = 19.dp
@@ -143,7 +141,7 @@ fun WeatherCityPickerDialog(
                         .padding(horizontal = 12.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.MyLocation, contentDescription = null, tint = ZoneWeather, modifier = Modifier.size(18.dp))
+                    Icon(ChalkIcons.MyLocation, contentDescription = null, tint = ZoneWeather, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(s.weatherUseLocTitle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
@@ -230,7 +228,7 @@ fun WeatherCityPickerDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.LocationOn,
+                                imageVector = ChalkIcons.LocationOn,
                                 contentDescription = null,
                                 tint = if (isCurrent) ZoneWeather else OppoTextSecondary,
                                 modifier = Modifier.size(18.dp)

@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -20,28 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudUpload
-import androidx.compose.material.icons.rounded.Downloading
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.HourglassTop
-import androidx.compose.material.icons.rounded.LocalCafe
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SelfImprovement
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.Straight
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.TurnLeft
-import androidx.compose.material.icons.rounded.TurnRight
-import androidx.compose.material.icons.rounded.UTurnLeft
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -89,11 +69,11 @@ internal fun CompactTimerContent(
 ) {
     val accent = if (item.kind == TimerKind.POMODORO_BREAK) SuperVoocGreen else ZoneTimeAccent
     val icon = when (item.kind) {
-        TimerKind.COUNTDOWN -> Icons.Rounded.HourglassTop
-        TimerKind.STOPWATCH -> Icons.Rounded.Timer
-        TimerKind.RECORDER -> Icons.Rounded.Mic
-        TimerKind.POMODORO_FOCUS -> Icons.Rounded.SelfImprovement
-        TimerKind.POMODORO_BREAK -> Icons.Rounded.LocalCafe
+        TimerKind.COUNTDOWN -> ChalkIcons.HourglassTop
+        TimerKind.STOPWATCH -> ChalkIcons.Timer
+        TimerKind.RECORDER -> ChalkIcons.Mic
+        TimerKind.POMODORO_FOCUS -> ChalkIcons.SelfImprovement
+        TimerKind.POMODORO_BREAK -> ChalkIcons.LocalCafe
     }
     val isNarrow = IslandOverlayLayoutPolicy.isCompactTimerNarrow(pillWidthDp.value, isSplitDual)
     val adaptivePad = minOf(hPad.value, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(pillWidthDp.value)).dp
@@ -127,7 +107,7 @@ internal fun CompactTimerContent(
         right = {
             if (!isNarrow && item.focusMuteActive) {
                 Icon(
-                    imageVector = Icons.Rounded.NotificationsOff,
+                    imageVector = ChalkIcons.NotificationsOff,
                     contentDescription = null,
                     tint = ZoneStyleAccent.copy(alpha = 0.88f),
                     modifier = Modifier.size(11.dp)
@@ -180,11 +160,11 @@ internal fun ExpandedTimerContent(
                 ) {
                     Icon(
                         imageVector = when (item.kind) {
-                            TimerKind.COUNTDOWN -> Icons.Rounded.HourglassTop
-                            TimerKind.STOPWATCH -> Icons.Rounded.Timer
-                            TimerKind.RECORDER -> Icons.Rounded.Mic
-                            TimerKind.POMODORO_FOCUS -> Icons.Rounded.SelfImprovement
-                            TimerKind.POMODORO_BREAK -> Icons.Rounded.LocalCafe
+                            TimerKind.COUNTDOWN -> ChalkIcons.HourglassTop
+                            TimerKind.STOPWATCH -> ChalkIcons.Timer
+                            TimerKind.RECORDER -> ChalkIcons.Mic
+                            TimerKind.POMODORO_FOCUS -> ChalkIcons.SelfImprovement
+                            TimerKind.POMODORO_BREAK -> ChalkIcons.LocalCafe
                         },
                         contentDescription = null,
                         tint = accent,
@@ -245,7 +225,7 @@ internal fun ExpandedTimerContent(
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Icon(
-                        imageVector = if (item.focusMuteActive) Icons.Rounded.NotificationsOff else Icons.Rounded.NotificationsActive,
+                        imageVector = if (item.focusMuteActive) ChalkIcons.NotificationsOff else ChalkIcons.NotificationsActive,
                         contentDescription = null,
                         tint = muteTint,
                         modifier = Modifier.size(12.5.dp)
@@ -280,7 +260,7 @@ internal fun ExpandedTimerContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, tint = accent, modifier = Modifier.size(12.dp))
+                    Icon(ChalkIcons.Add, contentDescription = null, tint = accent, modifier = Modifier.size(12.dp))
                     Text(
                         text = "1m",
                         color = accent,
@@ -306,7 +286,7 @@ internal fun ExpandedTimerContent(
                 ExpressivePillButton(
                     label = if (item.isRunning) s.pause else s.resume,
                     accent = accent,
-                    icon = if (item.isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    icon = if (item.isRunning) ChalkIcons.Pause else ChalkIcons.PlayArrow,
                     filled = true,
                     modifier = Modifier.weight(1.08f),
                     onClick = { coordinator.timerEngine.togglePauseResume() }
@@ -315,7 +295,7 @@ internal fun ExpandedTimerContent(
                     ExpressivePillButton(
                         label = if (item.kind == TimerKind.POMODORO_FOCUS) s.pomodoroSkipToBreak else s.pomodoroSkipToFocus,
                         accent = if (item.kind == TimerKind.POMODORO_FOCUS) SuperVoocGreen else ZoneTimeAccent,
-                        icon = Icons.Rounded.SkipNext,
+                        icon = ChalkIcons.SkipNext,
                         filled = false,
                         modifier = Modifier.weight(0.96f),
                         onClick = { coordinator.timerEngine.skipPomodoroPhase() }
@@ -324,7 +304,7 @@ internal fun ExpandedTimerContent(
                     ExpressivePillButton(
                         label = "+1m",
                         accent = accent,
-                        icon = Icons.Rounded.Add,
+                        icon = ChalkIcons.Add,
                         filled = false,
                         modifier = Modifier.weight(0.76f),
                         onClick = { coordinator.timerEngine.addOneMinute() }
@@ -333,7 +313,7 @@ internal fun ExpandedTimerContent(
                 ExpressivePillButton(
                     label = s.stop,
                     accent = CallRed,
-                    icon = Icons.Rounded.Close,
+                    icon = ChalkIcons.Close,
                     filled = false,
                     modifier = Modifier.weight(0.86f),
                     onClick = { coordinator.timerEngine.stopAndClear() }
@@ -392,7 +372,7 @@ internal fun ExpandedNavigationContent(
             ExpressivePillButton(
                 label = s.openGoogleMaps,
                 accent = accent,
-                icon = Icons.Rounded.Navigation,
+                icon = ChalkIcons.Navigation,
                 filled = true,
                 modifier = Modifier.weight(1f),
                 onClick = {
@@ -404,7 +384,7 @@ internal fun ExpandedNavigationContent(
                 ExpressivePillButton(
                     label = s.close,
                     accent = CallRed,
-                    icon = Icons.Rounded.Close,
+                    icon = ChalkIcons.Close,
                     filled = false,
                     modifier = Modifier.weight(0.60f),
                     onClick = { coordinator.removeItem(item.id) }
@@ -478,7 +458,7 @@ internal fun CompactDownloadContent(
                         )
                     }
                     Icon(
-                        imageVector = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
+                        imageVector = if (item.isUploading) ChalkIcons.CloudUpload else ChalkIcons.Downloading,
                         contentDescription = null,
                         tint = accent,
                         modifier = Modifier.size(11.5.dp).offset(y = bobOffsetY * 0.6f)
@@ -487,7 +467,7 @@ internal fun CompactDownloadContent(
             } else {
                 Box(modifier = Modifier.offset(y = bobOffsetY)) {
                     PastelIconBadge(
-                        icon = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
+                        icon = if (item.isUploading) ChalkIcons.CloudUpload else ChalkIcons.Downloading,
                         accent = accent,
                         size = 22.dp,
                         iconSize = 13.5.dp,
@@ -546,7 +526,7 @@ internal fun ExpandedDownloadContent(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 PastelIconBadge(
-                    icon = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
+                    icon = if (item.isUploading) ChalkIcons.CloudUpload else ChalkIcons.Downloading,
                     accent = accent,
                     size = 40.dp,
                     iconSize = 20.dp,
@@ -593,11 +573,11 @@ internal fun ExpandedDownloadContent(
 }
 
 internal fun navDirectionIcon(dir: NavDirection): ImageVector = when (dir) {
-    NavDirection.LEFT -> Icons.Rounded.TurnLeft
-    NavDirection.RIGHT -> Icons.Rounded.TurnRight
-    NavDirection.UTURN -> Icons.Rounded.UTurnLeft
-    NavDirection.ARRIVE -> Icons.Rounded.Flag
-    NavDirection.STRAIGHT -> Icons.Rounded.Straight
+    NavDirection.LEFT -> ChalkIcons.TurnLeft
+    NavDirection.RIGHT -> ChalkIcons.TurnRight
+    NavDirection.UTURN -> ChalkIcons.UTurnLeft
+    NavDirection.ARRIVE -> ChalkIcons.Flag
+    NavDirection.STRAIGHT -> ChalkIcons.Straight
 }
 
 // --- Calls & Google Meet (Fixed Interactive Call Panel with Quick Menu + Return-to-Call!) ---

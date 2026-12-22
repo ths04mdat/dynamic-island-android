@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,13 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.DeliveryDining
-import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.LocalShipping
-import androidx.compose.material.icons.rounded.Password
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,9 +41,9 @@ import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
 import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
 
 internal fun vnServiceIcon(kind: VnServiceKind): ImageVector = when (kind) {
-    VnServiceKind.RIDE_HAILING -> Icons.Rounded.DirectionsCar
-    VnServiceKind.FOOD_DELIVERY -> Icons.Rounded.DeliveryDining
-    VnServiceKind.PARCEL_DELIVERY -> Icons.Rounded.LocalShipping
+    VnServiceKind.RIDE_HAILING -> ChalkIcons.DirectionsCar
+    VnServiceKind.FOOD_DELIVERY -> ChalkIcons.DeliveryDining
+    VnServiceKind.PARCEL_DELIVERY -> ChalkIcons.LocalShipping
 }
 
 @Composable
@@ -189,7 +184,7 @@ internal fun ExpandedVnLiveActivityContent(
         ExpressivePillButton(
             label = s.openAppCd,
             accent = accent,
-            icon = Icons.AutoMirrored.Rounded.OpenInNew,
+            icon = ChalkIcons.OpenInNew,
             filled = false,
             modifier = Modifier.fillMaxWidth(),
             onClick = { coordinator.openVnLiveActivityApp(item.notificationKey, item.sourcePackage) }
@@ -210,7 +205,7 @@ internal fun TransientOtpContent(
         cameraGapDp = cameraGapDp,
         horizontalPadDp = hPad,
         left = {
-            Icon(Icons.Rounded.Password, contentDescription = null, tint = accent, modifier = Modifier.size(14.5.dp))
+            Icon(ChalkIcons.Password, contentDescription = null, tint = accent, modifier = Modifier.size(14.5.dp))
             Spacer(modifier = Modifier.width(5.dp))
             Text(
                 text = item.senderLabel,
@@ -232,7 +227,7 @@ internal fun TransientOtpContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(3.5.dp)
             ) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = accent, modifier = Modifier.size(11.dp))
+                Icon(ChalkIcons.ContentCopy, contentDescription = null, tint = accent, modifier = Modifier.size(11.dp))
                 Text(
                     text = s.otpCopyBtn(item.otpCode),
                     color = accent,
@@ -267,7 +262,7 @@ internal fun ExpandedOtpContent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Password, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+                Icon(ChalkIcons.Password, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = item.senderLabel,
@@ -298,7 +293,7 @@ internal fun ExpandedOtpContent(
         ExpressivePillButton(
             label = s.otpCopyBtn(item.otpCode),
             accent = accent,
-            icon = Icons.Rounded.ContentCopy,
+            icon = ChalkIcons.ContentCopy,
             filled = true,
             modifier = Modifier.fillMaxWidth(),
             onClick = { coordinator.copyOtpCodeToClipboard(item.otpCode) }

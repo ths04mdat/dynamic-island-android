@@ -92,7 +92,10 @@ import com.oppo.dynamicisland.core.model.isSystemConfigAlert
 import com.oppo.dynamicisland.ui.theme.IslandZonePalette
 import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
 import com.oppo.dynamicisland.ui.theme.blendColor
+import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
+import com.oppo.dynamicisland.ui.theme.chalkDustOverlay
 import com.oppo.dynamicisland.ui.theme.deriveZoneAmbientPair
 import com.oppo.dynamicisland.ui.theme.rainbowSpectrum
 import com.oppo.dynamicisland.ui.theme.resolveFontFamily
@@ -429,13 +432,20 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                 }
             }
 
-            // Primary Dynamic Island Pill / Panel
+            // Primary Dynamic Island Pill / Panel (Matte OLED Blackboard + Chalk Dashed Seam)
             Box(
                 modifier = Modifier
                     .width(animatedWidth)
                     .height(animatedHeight)
                     .clip(shape)
                     .background(if (isVisibleSurface) AmoledBlack else Color.Transparent)
+                    .then(
+                        if (isVisibleSurface && isExpandedNow) {
+                            Modifier.chalkDustOverlay(alpha = 0.04f, tint = Color(0xFFF2EFE9))
+                        } else {
+                            Modifier
+                        }
+                    )
                     .then(
                         if (isVisibleSurface && !idleBorderOff) {
                             if (idleBorderRainbow) {
@@ -468,22 +478,22 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                 }
                             } else {
                                 val resolvedWidth = when {
-                                    isPureIdleVisual -> idleBorderWidth
-                                    (state.primaryItem is ChargingIslandItem && prefs.superVoocEffectEnabled) ||
-                                        state.primaryItem is CallIslandItem ||
-                                        state.primaryItem is AlarmRingingIslandItem ||
-                                        state.primaryItem is WalletPaymentIslandItem -> 0.85.dp
-                                    else -> 0.75.dp
+                                    isExpandedNow -> TactileSurfaceTokens.CHALK_STROKE_DP.dp
+                                    isPureIdleVisual -> idleBorderWidth.coerceAtLeast(1.1.dp)
+                                    else -> 1.25.dp
                                 }
-                                val matteBorderColor = when {
-                                    isExpandedNow -> blendColor(overlayZones.overlayExpandedBg, borderColor, 0.26f)
-                                    isPureIdleVisual -> borderColor.copy(alpha = idleBorderBrightness.coerceIn(0.18f, 1f))
-                                    else -> blendColor(AmoledBlack, borderColor, 0.38f)
+                                val chalkBorderColor = when {
+                                    isExpandedNow -> borderColor.copy(alpha = 0.56f)
+                                    isPureIdleVisual -> borderColor.copy(alpha = idleBorderBrightness.coerceIn(0.24f, 1f))
+                                    else -> borderColor.copy(alpha = 0.52f)
                                 }
-                                Modifier.border(
-                                    width = resolvedWidth,
-                                    color = matteBorderColor,
-                                    shape = shape
+                                Modifier.chalkDashedBorder(
+                                    color = chalkBorderColor,
+                                    cornerRadius = animatedCorner,
+                                    strokeWidth = resolvedWidth,
+                                    dashOn = if (isExpandedNow) 6.dp else 4.5.dp,
+                                    dashOff = if (isExpandedNow) 4.dp else 3.dp,
+                                    innerSeamColor = if (isExpandedNow) Color(0xFFF2EFE9).copy(alpha = 0.10f) else null
                                 )
                             }
                         } else {
