@@ -80,12 +80,13 @@ import com.oppo.dynamicisland.ui.screens.HomeTab
 import com.oppo.dynamicisland.ui.screens.ModulesTab
 import com.oppo.dynamicisland.ui.screens.StatusDot
 import com.oppo.dynamicisland.ui.screens.SystemTab
-import com.oppo.dynamicisland.ui.theme.LiquidGlassBackdrop
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoEmerald
 import com.oppo.dynamicisland.ui.theme.OppoOnPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextSecondary
+import com.oppo.dynamicisland.ui.theme.TactileBentoCanvas
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
 import com.oppo.dynamicisland.ui.theme.ZoneBright
 import com.oppo.dynamicisland.ui.theme.ZoneComms
 import com.oppo.dynamicisland.ui.theme.ZoneEnergy
@@ -93,7 +94,6 @@ import com.oppo.dynamicisland.ui.theme.ZoneStyle
 import com.oppo.dynamicisland.ui.theme.ZoneSystem
 import com.oppo.dynamicisland.ui.theme.ZoneTime
 import com.oppo.dynamicisland.ui.theme.blendColor
-import com.oppo.dynamicisland.ui.theme.liquidGlassBorderBrush
 import com.oppo.dynamicisland.ui.util.PermissionChecker
 import kotlinx.coroutines.launch
 
@@ -270,15 +270,12 @@ fun MainScreen(
         val isIslandRunning = uiState.serviceConnected && prefs.masterEnabled && !uiState.isBankingPaused
 
         Box(modifier = Modifier.fillMaxSize()) {
-            // 1. Atmospheric Liquid Glass Dark / Light Mesh Backdrop (0% battery overhead static GPU draw)
-            LiquidGlassBackdrop(
-                primaryGlow = ZoneSystem,
-                secondaryGlow = backdropSecondaryGlow
-            )
+            // 1. Flat 100% opaque Tactile Bento Canvas (0 radial draws -> 0% GPU overdraw at 120Hz)
+            TactileBentoCanvas()
 
-            // 2. Main Foreground Layout (Glass Command Header + Animated Tab Canvas)
+            // 2. Main Foreground Layout (Tactile Top Header + Animated Tab Canvas)
             Column(modifier = Modifier.fillMaxSize()) {
-                LiquidGlassTopHeader(
+                TactileTopHeader(
                     title = tabTitle,
                     deviceModel = deviceModelLabel,
                     versionHzBadge = versionHzBadge,
@@ -408,8 +405,8 @@ fun MainScreen(
                 }
             }
 
-            // 3. Floating Liquid Glass Bottom Navigation Dock (respects Android system gesture insets)
-            LiquidGlassBottomDock(
+            // 3. Floating Opaque Tactile Bottom Navigation Dock (respects Android system gesture insets)
+            TactileBottomDock(
                 selectedTab = selectedTab,
                 onSelectTab = { selectedTab = it },
                 modifier = Modifier
@@ -422,7 +419,7 @@ fun MainScreen(
 }
 
 @Composable
-private fun LiquidGlassTopHeader(
+private fun TactileTopHeader(
     title: String,
     deviceModel: String,
     versionHzBadge: String,
@@ -436,38 +433,25 @@ private fun LiquidGlassTopHeader(
 ) {
     val s = LocalIslandStrings.current
     val palette = LocalIslandZoneColors.current
-    val headerBg = if (palette.isDark) {
-        Brush.verticalGradient(
-            listOf(
-                palette.bg.copy(alpha = 0.88f),
-                palette.bg.copy(alpha = 0.56f),
-                Color.Transparent
-            )
-        )
-    } else {
-        Brush.verticalGradient(
-            listOf(
-                palette.bg.copy(alpha = 0.94f),
-                palette.bg.copy(alpha = 0.65f),
-                Color.Transparent
-            )
-        )
-    }
-
-    val pillFill = if (palette.isDark) {
-        palette.surface.copy(alpha = 0.76f)
-    } else {
-        Color.White.copy(alpha = 0.88f)
-    }
-    val pillBorder = liquidGlassBorderBrush(palette, ZoneSystem)
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
+    val pillFill = tokens.cardSurface
+    val pillBorder = tokens.hairlineBorder
     val capsuleShape = RoundedCornerShape(13.dp)
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(headerBg)
+            .background(tokens.canvasBg)
+            .drawBehind {
+                drawLine(
+                    color = tokens.hairlineBorder,
+                    start = Offset(0f, size.height),
+                    end = Offset(size.width, size.height),
+                    strokeWidth = 0.75.dp.toPx()
+                )
+            }
             .statusBarsPadding()
-            .padding(start = 16.dp, end = 14.dp, top = 10.dp, bottom = 8.dp),
+            .padding(start = 16.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Row 1: Mini-Island Emblem + Full Tab Title + Compact Version/Hz Badge (0% truncation on 360dp!)
@@ -487,13 +471,7 @@ private fun LiquidGlassTopHeader(
                         .background(Color(0xFF000000))
                         .border(
                             width = 0.9.dp,
-                            brush = Brush.linearGradient(
-                                listOf(
-                                    accent.copy(alpha = 0.72f),
-                                    Color.White.copy(alpha = 0.16f),
-                                    accent.copy(alpha = 0.32f)
-                                )
-                            ),
+                            color = blendColor(Color(0xFF000000), accent, 0.58f),
                             shape = CircleShape
                         )
                         .padding(horizontal = 7.dp),
@@ -504,12 +482,8 @@ private fun LiquidGlassTopHeader(
                         modifier = Modifier
                             .size(9.dp)
                             .clip(CircleShape)
-                            .background(
-                                Brush.radialGradient(
-                                    listOf(Color(0xFF2E3B5C), Color(0xFF080A12))
-                                )
-                            )
-                            .border(0.6.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+                            .background(Color(0xFF121520))
+                            .border(0.6.dp, Color(0xFF2B3144), CircleShape)
                     )
                     StatusDot(active = isIslandRunning, activeColor = liveStatusColor)
                 }
@@ -532,8 +506,8 @@ private fun LiquidGlassTopHeader(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(9.dp))
-                    .background(accent.copy(alpha = if (palette.isDark) 0.16f else 0.12f))
-                    .border(0.75.dp, accent.copy(alpha = 0.36f), RoundedCornerShape(9.dp))
+                    .background(tokens.zoneBadgeBg)
+                    .border(0.75.dp, blendColor(tokens.zoneBadgeBg, accent, 0.28f), RoundedCornerShape(9.dp))
                     .padding(horizontal = 6.dp, vertical = 2.5.dp)
             ) {
                 Text(
@@ -641,7 +615,7 @@ private data class DockTabSpec(
 )
 
 @Composable
-private fun LiquidGlassBottomDock(
+private fun TactileBottomDock(
     selectedTab: Int,
     onSelectTab: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -655,45 +629,17 @@ private fun LiquidGlassBottomDock(
         DockTabSpec(3, Icons.Rounded.PhoneAndroid, s.tabSystem, ZoneEnergy)
     )
     val activeAccent = tabs.getOrNull(selectedTab)?.accent ?: ZoneSystem
-    val dockShape = RoundedCornerShape(28.dp)
-
-    val dockBg = if (palette.isDark) {
-        Brush.verticalGradient(
-            listOf(
-                blendColor(palette.surface, activeAccent, 0.08f).copy(alpha = 0.92f),
-                blendColor(palette.bg, palette.surface, 0.45f).copy(alpha = 0.94f)
-            )
-        )
-    } else {
-        Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = 0.95f),
-                blendColor(Color.White, palette.bg, 0.35f).copy(alpha = 0.93f)
-            )
-        )
-    }
+    val dockTokens = TactileSurfaceTokens.resolve(palette, activeAccent)
+    val dockShape = RoundedCornerShape(TactileSurfaceTokens.DOCK_CORNER_DP.dp)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(dockShape)
-            .background(dockBg)
-            .drawBehind {
-                // Soft inner top catchlight mimicking curved Liquid Glass refraction
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            activeAccent.copy(alpha = if (palette.isDark) 0.16f else 0.10f),
-                            Color.Transparent
-                        ),
-                        center = Offset(size.width * ((selectedTab + 0.5f) / 4f), 0f),
-                        radius = size.width * 0.42f
-                    )
-                )
-            }
+            .background(dockTokens.dockSurface)
             .border(
                 width = 1.dp,
-                brush = liquidGlassBorderBrush(palette, activeAccent, focused = true),
+                color = dockTokens.hairlineBorder,
                 shape = dockShape
             )
             .padding(horizontal = 6.dp, vertical = 6.dp),
@@ -702,12 +648,9 @@ private fun LiquidGlassBottomDock(
     ) {
         tabs.forEach { tab ->
             val isSelected = selectedTab == tab.index
+            val tabTokens = TactileSurfaceTokens.resolve(palette, tab.accent)
             val pillBg by animateColorAsState(
-                targetValue = if (isSelected) {
-                    tab.accent.copy(alpha = if (palette.isDark) 0.22f else 0.16f)
-                } else {
-                    Color.Transparent
-                },
+                targetValue = if (isSelected) tabTokens.tileSelected else Color.Transparent,
                 animationSpec = tween(200),
                 label = "dockPill_${tab.index}"
             )
@@ -716,7 +659,7 @@ private fun LiquidGlassBottomDock(
                 animationSpec = tween(200),
                 label = "dockTint_${tab.index}"
             )
-            val itemShape = RoundedCornerShape(22.dp)
+            val itemShape = RoundedCornerShape(20.dp)
 
             Column(
                 modifier = Modifier
@@ -728,12 +671,7 @@ private fun LiquidGlassBottomDock(
                         if (isSelected) {
                             Modifier.border(
                                 width = 0.85.dp,
-                                brush = Brush.verticalGradient(
-                                    listOf(
-                                        tab.accent.copy(alpha = 0.55f),
-                                        tab.accent.copy(alpha = 0.16f)
-                                    )
-                                ),
+                                color = blendColor(tabTokens.tileSelected, tab.accent, 0.42f),
                                 shape = itemShape
                             )
                         } else {

@@ -86,6 +86,8 @@ import com.oppo.dynamicisland.core.model.IslandUiState
 import com.oppo.dynamicisland.core.model.OverlayHostMode
 import com.oppo.dynamicisland.core.model.RingerModeType
 import com.oppo.dynamicisland.ui.PermissionSnapshot
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.blendColor
 import com.oppo.dynamicisland.ui.theme.LiquidGlassActionButton
 import com.oppo.dynamicisland.ui.theme.LiquidGlassCard
 import com.oppo.dynamicisland.ui.theme.LiquidGlassDialogSurface
@@ -248,11 +250,11 @@ fun HomeTab(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = FloatingDockBottomClearance),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 1. Hero Liquid Glass Mission Control Card
+        // 1. Hero Tactile Bento Mission Control Card
         item {
             LiquidGlassCard(
                 zoneAccent = modeBadgeColor,
-                cornerRadius = 26.dp,
+                cornerRadius = 24.dp,
                 elevated = true,
                 focused = isLiveActive,
                 contentPadding = PaddingValues(16.dp)
@@ -269,12 +271,10 @@ fun HomeTab(
                             .background(Color(0xFF000000))
                             .border(
                                 width = 1.dp,
-                                brush = Brush.linearGradient(
-                                    listOf(
-                                        modeBadgeColor.copy(alpha = if (isLiveActive) 0.78f else 0.35f),
-                                        Color.White.copy(alpha = 0.14f),
-                                        ZoneSystem.copy(alpha = 0.40f)
-                                    )
+                                color = blendColor(
+                                    Color(0xFF000000),
+                                    modeBadgeColor,
+                                    if (isLiveActive) 0.58f else 0.30f
                                 ),
                                 shape = CircleShape
                             )
@@ -300,12 +300,8 @@ fun HomeTab(
                             modifier = Modifier
                                 .size(13.dp)
                                 .clip(CircleShape)
-                                .background(
-                                    Brush.radialGradient(
-                                        listOf(Color(0xFF314066), Color(0xFF0A0D18), Color(0xFF020306))
-                                    )
-                                )
-                                .border(0.75.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+                                .background(Color(0xFF10131C))
+                                .border(0.75.dp, Color(0xFF2A3042), CircleShape)
                         )
                         Text(
                             text = if (uiState.isBankingPaused && uiState.bankingResumeRemainingSec > 0) {
@@ -737,12 +733,12 @@ fun HomeTab(
             }
         }
 
-        // 4. Interactive 9-Zone Test Studio (4x3 Liquid Glass Bento Grid)
+        // 4. Interactive 9-Zone Test Studio (4x3 Tactile Bento Grid)
         item {
             SectionLabel(text = s.testStudio, zoneColor = ZoneStyle)
             LiquidGlassCard(
                 zoneAccent = ZoneStyle,
-                cornerRadius = 22.dp,
+                cornerRadius = 24.dp,
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Text(
@@ -812,12 +808,13 @@ private fun TelemetryMiniTile(
     onClick: () -> Unit
 ) {
     val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, tint)
     val shape = RoundedCornerShape(14.dp)
     Column(
         modifier = modifier
             .clip(shape)
-            .background(liquidGlassTileFill(palette, tint, selected = false))
-            .border(0.75.dp, tint.copy(alpha = if (palette.isDark) 0.28f else 0.22f), shape)
+            .background(tokens.tileSurface)
+            .border(0.75.dp, blendColor(tokens.hairlineBorder, tint, 0.24f), shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 9.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -855,14 +852,15 @@ private fun GlassWarningBanner(
     onClick: () -> Unit
 ) {
     val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, tint)
     val shape = RoundedCornerShape(14.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 44.dp)
             .clip(shape)
-            .background(tint.copy(alpha = if (palette.isDark) 0.14f else 0.11f))
-            .border(0.85.dp, tint.copy(alpha = 0.40f), shape)
+            .background(tokens.zoneBadgeBg)
+            .border(0.85.dp, blendColor(tokens.zoneBadgeBg, tint, 0.35f), shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -889,20 +887,16 @@ private fun QuickPillChip(
     onClick: () -> Unit
 ) {
     val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, tint)
     val shape = RoundedCornerShape(14.dp)
     Row(
         modifier = modifier
             .height(44.dp)
             .clip(shape)
-            .background(liquidGlassTileFill(palette, tint, selected = false))
+            .background(tokens.tileSurface)
             .border(
                 width = 0.8.dp,
-                brush = Brush.verticalGradient(
-                    listOf(
-                        tint.copy(alpha = if (palette.isDark) 0.36f else 0.28f),
-                        tint.copy(alpha = 0.10f)
-                    )
-                ),
+                color = blendColor(tokens.hairlineBorder, tint, 0.24f),
                 shape = shape
             )
             .clickable(role = Role.Button, onClick = onClick)
@@ -934,31 +928,15 @@ private fun TestGridTile(
     onClick: () -> Unit
 ) {
     val palette = LocalIslandZoneColors.current
-    val shape = RoundedCornerShape(16.dp)
+    val tokens = TactileSurfaceTokens.resolve(palette, tint)
+    val shape = RoundedCornerShape(TactileSurfaceTokens.TILE_CORNER_DP.dp)
     Column(
         modifier = modifier
             .clip(shape)
-            .background(liquidGlassTileFill(palette, tint, selected = false))
-            .drawBehind {
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            tint.copy(alpha = if (palette.isDark) 0.14f else 0.08f),
-                            Color.Transparent
-                        ),
-                        center = Offset(size.width * 0.5f, size.height * 0.22f),
-                        radius = size.width * 0.85f
-                    )
-                )
-            }
+            .background(tokens.tileSurface)
             .border(
                 width = 0.8.dp,
-                brush = Brush.verticalGradient(
-                    listOf(
-                        tint.copy(alpha = if (palette.isDark) 0.36f else 0.26f),
-                        tint.copy(alpha = 0.09f)
-                    )
-                ),
+                color = blendColor(tokens.hairlineBorder, tint, 0.22f),
                 shape = shape
             )
             .clickable(role = Role.Button, onClick = onClick)
@@ -970,7 +948,7 @@ private fun TestGridTile(
             tint = tint,
             size = 34.dp,
             iconSize = 18.dp,
-            cornerRadius = 11.dp
+            cornerRadius = 12.dp
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
