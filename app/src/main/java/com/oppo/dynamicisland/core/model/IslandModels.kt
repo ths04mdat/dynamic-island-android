@@ -775,6 +775,7 @@ data class IslandPreferences(
     val hideInLandscape: Boolean = true,
     val maskSensitiveOnLockscreen: Boolean = true,
     val notificationsEnabled: Boolean = true,
+    val notificationDurationMs: Int = 1000,
     val notificationAllowlistOnly: Boolean = true,
     val allowedNotificationPackages: Set<String> = DefaultAllowedNotificationPackages,
     val floatingWindowNotificationsEnabled: Boolean = true,

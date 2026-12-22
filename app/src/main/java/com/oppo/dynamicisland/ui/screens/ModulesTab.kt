@@ -326,6 +326,32 @@ fun ModulesTab(
                     onCheckedChange = { scope.launch { prefsRepo.setNotificationsEnabled(it) } }
                 )
                 GroupDivider()
+                Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LiquidGlassIconBadge(
+                            icon = Icons.Rounded.Timer,
+                            tint = ZoneComms,
+                            size = 28.dp,
+                            iconSize = 15.dp,
+                            cornerRadius = 9.dp
+                        )
+                        Text(s.notifDurationTitle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
+                    }
+                    val durationOptions = listOf(1000, 2000, 3000, 4500)
+                    val selectedDurIdx = durationOptions.indexOf(prefs.notificationDurationMs).let {
+                        if (it >= 0) it else durationOptions.indices.minByOrNull { idx ->
+                            kotlin.math.abs(durationOptions[idx] - prefs.notificationDurationMs)
+                        } ?: 0
+                    }
+                    SegmentedPillBar(
+                        options = listOf("1s", "2s", "3s", "4.5s"),
+                        selectedIndex = selectedDurIdx,
+                        activeColor = ZoneComms,
+                        onSelect = { idx -> scope.launch { prefsRepo.setNotificationDurationMs(durationOptions[idx]) } }
+                    )
+                    Text(s.notifDurationDesc, fontSize = 11.sp, color = OppoTextSecondary, lineHeight = 14.5.sp)
+                }
+                GroupDivider()
                 SettingSwitchRow(
                     icon = Icons.Rounded.FilterList,
                     iconTint = ZoneComms,

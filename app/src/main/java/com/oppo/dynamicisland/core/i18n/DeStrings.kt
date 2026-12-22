@@ -626,4 +626,6 @@ object DeStrings : IslandStrings {
     override val permsProgressBadge: (Int, Int) -> String = { done, total -> "$done/$total aktiv" }
     override val bankingEnvReady = "Banking-bereit"
     override val bankingEnvAction = "Prüfen"
+    override val notifDurationTitle = "Benachrichtigungsdauer"
+    override val notifDurationDesc = "Wie lange Benachrichtigungen auf der Island bleiben (beim Antippen bleibt die Ansicht zum Antworten offen)"
 }

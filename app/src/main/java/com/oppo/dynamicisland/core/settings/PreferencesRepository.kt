@@ -82,6 +82,7 @@ class PreferencesRepository(private val context: Context) {
         val HIDE_IN_LANDSCAPE = booleanPreferencesKey("hide_in_landscape")
         val MASK_LOCKSCREEN = booleanPreferencesKey("mask_lockscreen")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
+        val NOTIFICATION_DURATION_MS = intPreferencesKey("notification_duration_ms")
         val NOTIF_ALLOWLIST_ONLY = booleanPreferencesKey("notif_allowlist_only")
         val ALLOWED_NOTIF_PKGS = stringSetPreferencesKey("allowed_notif_pkgs")
         val FLOATING_NOTIF_ENABLED = booleanPreferencesKey("floating_notif_enabled")
@@ -314,6 +315,7 @@ class PreferencesRepository(private val context: Context) {
             hideInLandscape = prefs[Keys.HIDE_IN_LANDSCAPE] ?: true,
             maskSensitiveOnLockscreen = prefs[Keys.MASK_LOCKSCREEN] ?: true,
             notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: true,
+            notificationDurationMs = (prefs[Keys.NOTIFICATION_DURATION_MS] ?: 1000).coerceIn(1000, 8000),
             notificationAllowlistOnly = prefs[Keys.NOTIF_ALLOWLIST_ONLY] ?: true,
             allowedNotificationPackages = prefs[Keys.ALLOWED_NOTIF_PKGS] ?: DefaultAllowedNotificationPackages,
             floatingWindowNotificationsEnabled = prefs[Keys.FLOATING_NOTIF_ENABLED] ?: true,
@@ -573,6 +575,7 @@ class PreferencesRepository(private val context: Context) {
             prefs[Keys.HIDE_IN_LANDSCAPE] = imported.hideInLandscape
             prefs[Keys.MASK_LOCKSCREEN] = imported.maskSensitiveOnLockscreen
             prefs[Keys.NOTIFICATIONS_ENABLED] = imported.notificationsEnabled
+            prefs[Keys.NOTIFICATION_DURATION_MS] = imported.notificationDurationMs.coerceIn(1000, 8000)
             prefs[Keys.NOTIF_ALLOWLIST_ONLY] = imported.notificationAllowlistOnly
             prefs[Keys.ALLOWED_NOTIF_PKGS] = imported.allowedNotificationPackages
             prefs[Keys.FLOATING_NOTIF_ENABLED] = imported.floatingWindowNotificationsEnabled
@@ -771,6 +774,10 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setNotificationsEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.NOTIFICATIONS_ENABLED] = enabled }
+    }
+
+    suspend fun setNotificationDurationMs(ms: Int) {
+        context.dataStore.edit { it[Keys.NOTIFICATION_DURATION_MS] = ms.coerceIn(1000, 8000) }
     }
 
     suspend fun setFloatingWindowNotificationsEnabled(enabled: Boolean) {

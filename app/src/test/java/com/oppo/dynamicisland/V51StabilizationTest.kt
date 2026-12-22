@@ -5,7 +5,9 @@ import com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy
 import com.oppo.dynamicisland.core.i18n.stringsFor
 import com.oppo.dynamicisland.core.model.AppLanguage
 import com.oppo.dynamicisland.core.model.CallIslandItem
+import com.oppo.dynamicisland.core.model.IslandPreferences
 import com.oppo.dynamicisland.core.model.MediaIslandItem
+import com.oppo.dynamicisland.core.settings.SettingsBackupManager
 import com.oppo.dynamicisland.providers.notification.NotificationSensitivityPolicy
 import com.oppo.dynamicisland.providers.system.SystemEventReceiver
 import com.oppo.dynamicisland.ui.overlay.formatRelativeNotificationTime
@@ -187,5 +189,22 @@ class V51StabilizationTest {
         // Narrow pill below 140dp tightens horizontal padding so tabular timer fits around cutout
         assertEquals(7f, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(124f), 0.01f)
         assertEquals(11f, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(190f), 0.01f)
+    }
+
+    @Test
+    fun notificationDuration_defaultsToOneSecondAndRoundTripsBackup() {
+        val defaults = IslandPreferences()
+        assertEquals(1000, defaults.notificationDurationMs)
+
+        val custom = defaults.copy(notificationDurationMs = 2000)
+        val json = SettingsBackupManager.exportToJson(custom)
+        val restored = SettingsBackupManager.importFromJson(json).getOrThrow()
+        assertEquals(2000, restored.notificationDurationMs)
+
+        for (lang in AppLanguage.entries) {
+            val s = stringsFor(lang)
+            assertTrue(s.notifDurationTitle.isNotBlank())
+            assertTrue(s.notifDurationDesc.isNotBlank())
+        }
     }
 }

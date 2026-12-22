@@ -622,5 +622,7 @@ object EnUsStrings : IslandStrings {
     override val permsProgressBadge: (Int, Int) -> String = { done, total -> "$done/$total granted" }
     override val bankingEnvReady = "Banking Ready"
     override val bankingEnvAction = "Action Needed"
+    override val notifDurationTitle = "Notification Display Duration"
+    override val notifDurationDesc = "How long incoming notifications stay on Island before collapsing (tap within this window to expand & reply)"
 }
 

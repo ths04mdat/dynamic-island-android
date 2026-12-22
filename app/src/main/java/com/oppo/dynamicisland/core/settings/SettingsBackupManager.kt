@@ -76,6 +76,7 @@ object SettingsBackupManager {
             put("hideInLandscape", prefs.hideInLandscape)
             put("maskSensitiveOnLockscreen", prefs.maskSensitiveOnLockscreen)
             put("notificationsEnabled", prefs.notificationsEnabled)
+            put("notificationDurationMs", prefs.notificationDurationMs)
             put("notificationAllowlistOnly", prefs.notificationAllowlistOnly)
             put("allowedNotificationPackages", JSONArray(prefs.allowedNotificationPackages.sorted()))
             put("floatingWindowNotificationsEnabled", prefs.floatingWindowNotificationsEnabled)
@@ -165,6 +166,7 @@ object SettingsBackupManager {
             hideInLandscape = root.optBoolean("hideInLandscape", defaults.hideInLandscape),
             maskSensitiveOnLockscreen = root.optBoolean("maskSensitiveOnLockscreen", defaults.maskSensitiveOnLockscreen),
             notificationsEnabled = root.optBoolean("notificationsEnabled", defaults.notificationsEnabled),
+            notificationDurationMs = root.optInt("notificationDurationMs", defaults.notificationDurationMs).coerceIn(1000, 8000),
             notificationAllowlistOnly = root.optBoolean("notificationAllowlistOnly", defaults.notificationAllowlistOnly),
             allowedNotificationPackages = root.optJSONArray("allowedNotificationPackages")?.toStringSet()
                 ?: DefaultAllowedNotificationPackages,

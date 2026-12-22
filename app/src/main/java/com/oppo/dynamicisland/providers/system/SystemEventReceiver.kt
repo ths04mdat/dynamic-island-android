@@ -251,7 +251,7 @@ class SystemEventReceiver(
                     AudioManager.RINGER_MODE_VIBRATE -> RingerModeType.VIBRATE
                     else -> RingerModeType.NORMAL
                 }
-                coordinator.postTransientAlert(RingerIslandItem(mode = mode), durationMs = 2600L)
+                coordinator.postTransientAlert(RingerIslandItem(mode = mode), durationMs = 2000L)
             }
 
             BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED -> {
@@ -326,7 +326,7 @@ class SystemEventReceiver(
     private fun emitChargingAlert(context: Context, batteryIntent: Intent?) {
         val item = readChargingItemSnapshot(context, batteryIntent)
         coordinator.updateBatterySnapshot(item.batteryPct, true)
-        coordinator.postTransientAlert(item, durationMs = 4400L)
+        coordinator.postTransientAlert(item, durationMs = 2000L)
     }
 
     private fun readChargingItemSnapshot(context: Context, batteryIntent: Intent?): ChargingIslandItem {
@@ -494,7 +494,7 @@ class SystemEventReceiver(
                 batteryPct = batteryLevel,
                 isConnected = connected
             ),
-            durationMs = 3400L
+            durationMs = 2000L
         )
     }
 

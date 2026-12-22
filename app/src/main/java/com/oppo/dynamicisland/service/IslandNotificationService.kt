@@ -644,7 +644,7 @@ class IslandNotificationService : NotificationListenerService() {
                 isTransitTap = isZeroOrTransit,
                 isDemo = false
             ),
-            durationMs = if (isZeroOrTransit) 4400L else 5200L
+            durationMs = if (isZeroOrTransit) 2200L else 2400L
         )
         return true
     }
@@ -1690,7 +1690,10 @@ class IslandNotificationService : NotificationListenerService() {
             isDemo = false
         )
 
-        coordinator.postTransientAlert(item, durationMs = 4600L)
+        coordinator.postTransientAlert(
+            item,
+            durationMs = prefs.notificationDurationMs.toLong().coerceIn(1000L, 8000L)
+        )
     }
 
     private fun extractTitleAndMessage(extras: Bundle, fallbackAppName: String): Pair<String, String> {

@@ -622,5 +622,7 @@ object ViStrings : IslandStrings {
     override val permsProgressBadge: (Int, Int) -> String = { done, total -> "$done/$total đã cấp" }
     override val bankingEnvReady = "Chuẩn Bank"
     override val bankingEnvAction = "Cần tắt bớt"
+    override val notifDurationTitle = "Thời lượng hiện thông báo"
+    override val notifDurationDesc = "Thời gian thông báo xuất hiện trên Island trước khi thu gọn (chạm mở rộng vẫn giữ mở để đọc & trả lời)"
 }
 
