@@ -40,8 +40,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -501,25 +505,41 @@ internal fun ExpandedNotificationContent(
             .padding(top = topClearance, start = ExpandedHorizontalPadding, end = ExpandedHorizontalPadding, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Station Board Header + Streamlined Notification Card (zero dust behind message body!)
+        // ToQGer Station Dispatch Header: [🚂 AppName] ──╪──╪──╪── ● Now (single timestamp, clear railway motif!)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             ChalkStationBoardBadge(
                 label = item.appName,
                 accent = accent,
-                icon = ChalkIcons.Notifications
+                icon = ChalkIcons.TrainBadge
             )
-            Text(
-                text = timeLabel,
-                color = Color(0xFFB8B4AC),
-                fontSize = 10.5.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false
+            ChalkRailDivider(
+                accent = accent,
+                modifier = Modifier.weight(1f)
             )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(5.5.dp)
+                        .clip(CircleShape)
+                        .background(accent.copy(alpha = 0.85f))
+                )
+                Text(
+                    text = timeLabel,
+                    color = Color(0xFFD6D2CA),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    style = tabularTextStyle(),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
         }
 
         Row(
@@ -579,39 +599,41 @@ internal fun ExpandedNotificationContent(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = if (hidden) item.appName else item.senderTitle,
-                        fontFamily = LocalIslandDisplayFontFamily.current,
-                        color = Color(0xFFF2EFE9),
-                        fontSize = 17.sp,
-                        lineHeight = 22.sp,
-                        letterSpacing = 0.25.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = timeLabel,
-                        color = Color(0xFFB8B4AC),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = if (hidden) item.appName else item.senderTitle,
+                    fontFamily = LocalIslandDisplayFontFamily.current,
+                    color = Color(0xFFF2EFE9),
+                    fontSize = 17.5.sp,
+                    lineHeight = 22.sp,
+                    letterSpacing = 0.25.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                // Chalk Blackboard Message Ticket (clean matte body + pastel chalk left rail, zero dust over text)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF12151B))
-                        .padding(horizontal = 10.dp, vertical = 7.dp)
+                        .background(Color(0xFF13171F))
+                        .border(
+                            width = 1.dp,
+                            color = Color(0xFFF2EFE9).copy(alpha = 0.14f),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .drawBehind {
+                            val barW = 3.dp.toPx()
+                            val insetY = 6.dp.toPx()
+                            val barH = (size.height - insetY * 2f).coerceAtLeast(8.dp.toPx())
+                            drawRoundRect(
+                                color = accent.copy(alpha = 0.85f),
+                                topLeft = Offset(5.dp.toPx(), (size.height - barH) / 2f),
+                                size = Size(barW, barH),
+                                cornerRadius = CornerRadius(barW / 2f, barW / 2f)
+                            )
+                        }
+                        .padding(start = 14.dp, end = 10.dp, top = 7.dp, bottom = 7.dp)
                 ) {
                     Text(
                         text = when {

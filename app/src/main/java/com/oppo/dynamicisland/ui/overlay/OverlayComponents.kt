@@ -441,26 +441,26 @@ internal fun ChalkRailDivider(
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(6.dp)
+            .height(9.dp)
     ) {
         val cy = size.height / 2f
-        val lineCol = accent.copy(alpha = 0.22f)
+        val lineCol = accent.copy(alpha = 0.42f)
         drawLine(
             color = lineCol,
             start = Offset(0f, cy),
             end = Offset(size.width, cy),
-            strokeWidth = 1.dp.toPx(),
+            strokeWidth = 1.25.dp.toPx(),
             cap = StrokeCap.Round,
             pathEffect = railDash
         )
-        val step = 16.dp.toPx()
-        var x = 8.dp.toPx()
-        while (x < size.width - 6.dp.toPx()) {
+        val step = 13.dp.toPx()
+        var x = 7.dp.toPx()
+        while (x < size.width - 5.dp.toPx()) {
             drawLine(
-                color = accent.copy(alpha = 0.16f),
-                start = Offset(x + 1.dp.toPx(), cy - 2.2.dp.toPx()),
-                end = Offset(x - 1.dp.toPx(), cy + 2.2.dp.toPx()),
-                strokeWidth = 1.dp.toPx(),
+                color = accent.copy(alpha = 0.36f),
+                start = Offset(x + 1.2.dp.toPx(), cy - 3.dp.toPx()),
+                end = Offset(x - 1.2.dp.toPx(), cy + 3.dp.toPx()),
+                strokeWidth = 1.15.dp.toPx(),
                 cap = StrokeCap.Round
             )
             x += step
@@ -1418,16 +1418,31 @@ internal fun ExpressivePillButton(
     filled: Boolean = false,
     onClick: () -> Unit
 ) {
-    val palette = LocalIslandZoneColors.current
-    val tokens = TactileSurfaceTokens.resolve(palette, accent)
-    val bgColor = if (filled) accent else tokens.matteOverlayTileActive
-    val fgColor = if (filled) OverlayOnAccent else Color.White.copy(alpha = 0.94f)
+    val bgColor = if (filled) accent else Color(0xFF151922)
+    val fgColor = if (filled) OverlayOnAccent else Color(0xFFF2EFE9)
     val iconTint = if (filled) OverlayOnAccent else accent
     Row(
         modifier = modifier
             .height(38.dp)
             .clip(CircleShape)
             .background(bgColor)
+            .then(
+                if (!filled) {
+                    Modifier.chalkDashedBorder(
+                        color = accent.copy(alpha = 0.56f),
+                        cornerRadius = 999.dp,
+                        strokeWidth = 1.25.dp,
+                        dashOn = 5.5.dp,
+                        dashOff = 3.5.dp
+                    )
+                } else {
+                    Modifier.border(
+                        width = 1.dp,
+                        color = Color(0xFF111318).copy(alpha = 0.20f),
+                        shape = CircleShape
+                    )
+                }
+            )
             .tactilePressClickable(pressedScale = 0.95f, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1438,15 +1453,16 @@ internal fun ExpressivePillButton(
                 imageVector = icon,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(15.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
         }
         Text(
             text = label,
+            fontFamily = LocalIslandDisplayFontFamily.current,
             color = fgColor,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 15.sp,
+            letterSpacing = 0.25.sp,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis
