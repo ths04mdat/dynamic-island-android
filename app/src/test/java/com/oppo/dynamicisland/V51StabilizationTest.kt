@@ -2,10 +2,12 @@ package com.oppo.dynamicisland
 
 import android.os.BatteryManager
 import com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy
+import com.oppo.dynamicisland.core.model.AppLanguage
 import com.oppo.dynamicisland.core.model.CallIslandItem
 import com.oppo.dynamicisland.core.model.MediaIslandItem
 import com.oppo.dynamicisland.providers.notification.NotificationSensitivityPolicy
 import com.oppo.dynamicisland.providers.system.SystemEventReceiver
+import com.oppo.dynamicisland.ui.overlay.formatRelativeNotificationTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -121,5 +123,21 @@ class V51StabilizationTest {
         assertNull(missing.voltageVolts)
         assertNull(missing.temperatureC)
         assertNull(missing.currentAmps)
+    }
+
+    @Test
+    fun relativeNotificationTime_formatsNowMinutesAndHoursAcrossLocales() {
+        val now = 1_700_000_000_000L
+        assertEquals("Now", formatRelativeNotificationTime(now - 20_000L, now, AppLanguage.EN_US))
+        assertEquals("Vừa xong", formatRelativeNotificationTime(now - 20_000L, now, AppLanguage.VI))
+        assertEquals("Jetzt", formatRelativeNotificationTime(now - 20_000L, now, AppLanguage.DE))
+
+        assertEquals("5m", formatRelativeNotificationTime(now - 5 * 60_000L, now, AppLanguage.EN_US))
+        assertEquals("5p", formatRelativeNotificationTime(now - 5 * 60_000L, now, AppLanguage.VI))
+        assertEquals("5 Min.", formatRelativeNotificationTime(now - 5 * 60_000L, now, AppLanguage.DE))
+
+        assertEquals("2h", formatRelativeNotificationTime(now - 2 * 3_600_000L, now, AppLanguage.EN_US))
+        assertEquals("2g", formatRelativeNotificationTime(now - 2 * 3_600_000L, now, AppLanguage.VI))
+        assertEquals("2 Std.", formatRelativeNotificationTime(now - 2 * 3_600_000L, now, AppLanguage.DE))
     }
 }

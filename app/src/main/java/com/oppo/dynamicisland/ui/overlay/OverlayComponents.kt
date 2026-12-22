@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,6 +40,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.FilterDrama
 import androidx.compose.material.icons.rounded.Grain
@@ -49,6 +51,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Thunderstorm
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,6 +101,8 @@ import java.time.LocalDate
 import java.time.temporal.WeekFields
 import java.util.Date
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.sin
 
 // Reactive 9-Zone Overlay Tokens (driven by active Color Pack — default Catppuccin Mocha!)
@@ -1244,4 +1249,225 @@ internal fun pastelizeEventColor(rawColor: Int, fallback: Color = Color(0xFFB4BE
     hsv[1] = hsv[1].coerceIn(0.28f, 0.48f)
     hsv[2] = hsv[2].coerceIn(0.86f, 0.96f)
     return Color(android.graphics.Color.HSVToColor(hsv))
+}
+
+internal fun formatRelativeNotificationTime(
+    timestampMs: Long,
+    nowMs: Long,
+    language: AppLanguage
+): String {
+    val diffSec = ((nowMs - timestampMs) / 1000L).coerceAtLeast(0L)
+    if (diffSec < 60L) {
+        return when (language) {
+            AppLanguage.VI -> "Vừa xong"
+            AppLanguage.DE -> "Jetzt"
+            AppLanguage.EN_US -> "Now"
+        }
+    }
+    val diffMin = diffSec / 60L
+    if (diffMin < 60L) {
+        return when (language) {
+            AppLanguage.VI -> "${diffMin}p"
+            AppLanguage.DE -> "$diffMin Min."
+            AppLanguage.EN_US -> "${diffMin}m"
+        }
+    }
+    val diffHours = diffMin / 60L
+    return when (language) {
+        AppLanguage.VI -> "${diffHours}g"
+        AppLanguage.DE -> "$diffHours Std."
+        AppLanguage.EN_US -> "${diffHours}h"
+    }
+}
+
+/**
+ * Minimal-rounded pastel icon container shared across all non-Media Dynamic Island panels (v5.1.0).
+ */
+@Composable
+internal fun PastelIconBadge(
+    icon: ImageVector,
+    accent: Color,
+    size: Dp = 40.dp,
+    iconSize: Dp = 20.dp,
+    cornerRadius: Dp = 20.dp,
+    contentDescription: String? = null
+) {
+    val shape = RoundedCornerShape(cornerRadius)
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(shape)
+            .background(accent.copy(alpha = 0.18f))
+            .border(0.75.dp, accent.copy(alpha = 0.36f), shape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = accent,
+            modifier = Modifier.size(iconSize)
+        )
+    }
+}
+
+/**
+ * Tone-matched Quick Controls shortcut that harmonizes with the host panel's pastel accent
+ * instead of clashing with a hardcoded blue tint.
+ */
+@Composable
+internal fun ToneMatchedControlsButton(
+    accent: Color,
+    contentDescription: String,
+    size: Dp = 28.dp,
+    onClick: () -> Unit
+) {
+    FrostedCircleIconButton(
+        icon = Icons.Rounded.Widgets,
+        tint = accent,
+        size = size,
+        iconSize = (size.value * 0.5f).dp,
+        highlighted = true,
+        accent = accent,
+        contentDescription = contentDescription,
+        onClick = onClick
+    )
+}
+
+/**
+ * Material 3 Expressive scalloped circular charging ring drawn statically on Canvas (0% idle drain).
+ */
+@Composable
+internal fun ScallopedChargingRing(
+    progress: Float,
+    accent: Color,
+    size: Dp = 48.dp
+) {
+    val clamped = progress.coerceIn(0f, 1f)
+    Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val strokeW = 3.2.dp.toPx()
+            val cx = this.size.width / 2f
+            val cy = this.size.height / 2f
+            val baseR = (this.size.minDimension / 2f) - strokeW * 1.15f
+            val amp = baseR * 0.068f
+            val lobes = 10
+            val totalSteps = 120
+
+            fun buildPath(endFraction: Float): Path {
+                val p = Path()
+                val steps = (totalSteps * endFraction.coerceIn(0f, 1f)).toInt().coerceAtLeast(1)
+                for (i in 0..steps) {
+                    val frac = i.toFloat() / totalSteps.toFloat()
+                    val theta = -PI / 2.0 + 2.0 * PI * frac
+                    val r = baseR + amp * sin(lobes * theta).toFloat()
+                    val x = cx + r * cos(theta).toFloat()
+                    val y = cy + r * sin(theta).toFloat()
+                    if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
+                }
+                if (endFraction >= 0.999f) p.close()
+                return p
+            }
+
+            drawPath(
+                path = buildPath(1f),
+                color = accent.copy(alpha = 0.22f),
+                style = Stroke(width = strokeW, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+            if (clamped > 0.01f) {
+                drawPath(
+                    path = buildPath(clamped),
+                    color = accent,
+                    style = Stroke(width = strokeW, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                )
+            }
+        }
+        Icon(
+            imageVector = Icons.Rounded.Bolt,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.size((size.value * 0.42f).dp)
+        )
+    }
+}
+
+/**
+ * Clean, smooth flat horizontal progress pill bar (non-wavy per user preference).
+ */
+@Composable
+internal fun SmoothCapsuleProgressBar(
+    progress: Float,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    indeterminate: Boolean = false
+) {
+    val fillFraction = if (indeterminate) 0.36f else progress.coerceIn(0.03f, 1f)
+    val barShape = RoundedCornerShape(99.dp)
+    Box(
+        modifier = modifier
+            .height(6.5.dp)
+            .clip(barShape)
+            .background(Color.White.copy(alpha = 0.14f))
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(fillFraction)
+                .height(6.5.dp)
+                .clip(barShape)
+                .background(accent)
+        )
+    }
+}
+
+/**
+ * Streamlined pastel pill action button for Expanded Island panels (Notification, Call, Timer, Maps, Wallet).
+ */
+@Composable
+internal fun ExpressivePillButton(
+    label: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    filled: Boolean = false,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(19.dp)
+    val bgColor = if (filled) accent else accent.copy(alpha = 0.18f)
+    val fgColor = if (filled) OverlayOnAccent else Color.White.copy(alpha = 0.94f)
+    val iconTint = if (filled) OverlayOnAccent else accent
+    Row(
+        modifier = modifier
+            .height(38.dp)
+            .clip(shape)
+            .background(bgColor)
+            .then(
+                if (!filled) {
+                    Modifier.border(0.8.dp, accent.copy(alpha = 0.34f), shape)
+                } else {
+                    Modifier
+                }
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(15.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+        }
+        Text(
+            text = label,
+            color = fgColor,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
