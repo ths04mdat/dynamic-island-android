@@ -76,6 +76,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -98,6 +99,7 @@ import com.oppo.dynamicisland.ui.theme.LiquidGlassDialogSurface
 import com.oppo.dynamicisland.ui.theme.LiquidGlassIconBadge
 import com.oppo.dynamicisland.ui.theme.LiquidGlassZoneBadge
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
+import com.oppo.dynamicisland.ui.theme.resolveFontFamily
 import com.oppo.dynamicisland.ui.theme.OppoBg
 import com.oppo.dynamicisland.ui.theme.OppoDanger
 import com.oppo.dynamicisland.ui.theme.OppoEmerald
@@ -476,19 +478,61 @@ fun SystemTab(
 
                 GroupDivider()
 
-                // Typography Selector
+                // Typography Selector — 3-Column 2-Line Glass Cards (100% readable, zero ellipsis on 360dp!)
                 Column(modifier = Modifier.padding(vertical = 10.dp)) {
                     val fontOptions = listOf(
-                        AppFontPreset.IBM_PLEX_SANS to s.fontIbmPlex,
-                        AppFontPreset.BE_VIETNAM_PRO to s.fontBeVietnamPro,
-                        AppFontPreset.SYSTEM_ROBOTO to s.fontSystemDefault
+                        Triple(AppFontPreset.IBM_PLEX_SANS, "IBM Plex", "Sans"),
+                        Triple(AppFontPreset.BE_VIETNAM_PRO, "Be Vietnam", "Pro"),
+                        Triple(AppFontPreset.SYSTEM_ROBOTO, s.fontSystemDefault, s.defaultBtn)
                     )
-                    SegmentedPillBar(
-                        options = fontOptions.map { it.second },
-                        selectedIndex = fontOptions.indexOfFirst { it.first == prefs.appFontPreset }.coerceAtLeast(0),
-                        activeColor = ZoneStyle,
-                        onSelect = { idx -> onSelectFontPreset(fontOptions.getOrNull(idx)?.first ?: AppFontPreset.IBM_PLEX_SANS) }
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        fontOptions.forEach { (preset, line1, line2) ->
+                            val selected = prefs.appFontPreset == preset
+                            val cardShape = RoundedCornerShape(14.dp)
+                            val fontFamily = remember(preset) { resolveFontFamily(preset) }
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(cardShape)
+                                    .background(
+                                        if (selected) ZoneStyle else liquidGlassTileFill(palette, ZoneStyle, selected = false)
+                                    )
+                                    .border(
+                                        width = if (selected) 1.dp else 0.8.dp,
+                                        color = if (selected) ZoneStyle else ZoneStyle.copy(alpha = if (palette.isDark) 0.28f else 0.22f),
+                                        shape = cardShape
+                                    )
+                                    .clickable(role = Role.RadioButton) { onSelectFontPreset(preset) }
+                                    .padding(horizontal = 6.dp, vertical = 9.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = line1,
+                                    fontFamily = fontFamily,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (selected) OppoOnPrimary else OppoTextPrimary,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                                Text(
+                                    text = line2,
+                                    fontFamily = fontFamily,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (selected) OppoOnPrimary.copy(alpha = 0.85f) else OppoTextSecondary,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
                     Spacer(modifier = Modifier.height(7.dp))
                     Text(
                         text = s.fontPresetDesc,

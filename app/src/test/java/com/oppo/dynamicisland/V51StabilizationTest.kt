@@ -2,6 +2,7 @@ package com.oppo.dynamicisland
 
 import android.os.BatteryManager
 import com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy
+import com.oppo.dynamicisland.core.i18n.stringsFor
 import com.oppo.dynamicisland.core.model.AppLanguage
 import com.oppo.dynamicisland.core.model.CallIslandItem
 import com.oppo.dynamicisland.core.model.MediaIslandItem
@@ -139,5 +140,26 @@ class V51StabilizationTest {
         assertEquals("2h", formatRelativeNotificationTime(now - 2 * 3_600_000L, now, AppLanguage.EN_US))
         assertEquals("2g", formatRelativeNotificationTime(now - 2 * 3_600_000L, now, AppLanguage.VI))
         assertEquals("2 Std.", formatRelativeNotificationTime(now - 2 * 3_600_000L, now, AppLanguage.DE))
+    }
+
+    @Test
+    fun permissionsChecklist_numberedSequentiallyOneToEightAcrossAllLocales() {
+        for (lang in AppLanguage.entries) {
+            val s = stringsFor(lang)
+            val ordered = listOf(
+                s.permRestrictedTitle,
+                s.permNotifTitle,
+                s.permBatteryTitle,
+                s.permBluetoothTitle,
+                s.permBrightnessTitle,
+                s.permCalendarTitle,
+                s.permLocationTitle,
+                s.permUsageNfcTitle
+            )
+            ordered.forEachIndexed { idx, title ->
+                assertTrue("Expected '${idx + 1}. ' prefix for $lang: $title", title.startsWith("${idx + 1}. "))
+            }
+            assertFalse("permAccessibilityTitle should not carry stale '2. ' prefix for $lang", s.permAccessibilityTitle.startsWith("2. "))
+        }
     }
 }

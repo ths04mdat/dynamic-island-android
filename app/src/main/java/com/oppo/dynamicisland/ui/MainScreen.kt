@@ -81,6 +81,7 @@ import com.oppo.dynamicisland.ui.screens.ModulesTab
 import com.oppo.dynamicisland.ui.screens.StatusDot
 import com.oppo.dynamicisland.ui.screens.SystemTab
 import com.oppo.dynamicisland.ui.theme.LiquidGlassBackdrop
+import com.oppo.dynamicisland.ui.theme.LiquidGlassZoneBadge
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoEmerald
 import com.oppo.dynamicisland.ui.theme.OppoOnPrimary
@@ -141,8 +142,9 @@ fun MainScreen(
     val uiState by coordinator.uiState.collectAsState()
     val prefs = uiState.preferences
     val s = remember(prefs.appLanguage) { stringsFor(prefs.appLanguage) }
-    val deviceSubtitle = remember(context) {
-        "${DeviceOemProfile.deviceDisplayName} • ${DeviceOemProfile.getRefreshRateHz(context)}Hz • v${BuildConfig.VERSION_NAME}"
+    val deviceModelLabel = remember { DeviceOemProfile.deviceDisplayName }
+    val versionHzBadge = remember(context) {
+        "v${BuildConfig.VERSION_NAME} · ${DeviceOemProfile.getRefreshRateHz(context)}Hz"
     }
 
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -279,7 +281,8 @@ fun MainScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 LiquidGlassTopHeader(
                     title = tabTitle,
-                    subtitle = deviceSubtitle,
+                    deviceModel = deviceModelLabel,
+                    versionHzBadge = versionHzBadge,
                     accent = activeTabZoneAccent,
                     isIslandRunning = isIslandRunning,
                     liveStatusColor = islandLiveStatusColor,
@@ -418,7 +421,8 @@ fun MainScreen(
 @Composable
 private fun LiquidGlassTopHeader(
     title: String,
-    subtitle: String,
+    deviceModel: String,
+    versionHzBadge: String,
     accent: Color,
     isIslandRunning: Boolean,
     liveStatusColor: Color,
@@ -447,6 +451,14 @@ private fun LiquidGlassTopHeader(
         )
     }
 
+    val pillFill = if (palette.isDark) {
+        palette.surface.copy(alpha = 0.76f)
+    } else {
+        Color.White.copy(alpha = 0.88f)
+    }
+    val pillBorder = liquidGlassBorderBrush(palette, ZoneSystem)
+    val capsuleShape = RoundedCornerShape(13.dp)
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -455,20 +467,19 @@ private fun LiquidGlassTopHeader(
             .padding(start = 16.dp, end = 14.dp, top = 10.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        // Row 1: Mini-Island Emblem + Full Tab Title + Compact Version/Hz Badge (0% truncation on 360dp!)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            // Left: Signature AMOLED Dynamic Island Mini-Pill Emblem + Tab Title
             Row(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Miniature AMOLED Island Pill reflecting live engine status
                 Row(
                     modifier = Modifier
-                        .height(26.dp)
+                        .height(25.dp)
                         .clip(CircleShape)
                         .background(Color(0xFF000000))
                         .border(
@@ -486,7 +497,6 @@ private fun LiquidGlassTopHeader(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    // Simulated front punch-hole camera lens
                     Box(
                         modifier = Modifier
                             .size(9.dp)
@@ -503,42 +513,48 @@ private fun LiquidGlassTopHeader(
 
                 Spacer(modifier = Modifier.width(10.dp))
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = OppoTextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = subtitle,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = accent,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                Text(
+                    text = title,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = OppoTextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Right: Frosted Glass Quick Theme + Quick Language Switch Capsules
+            LiquidGlassZoneBadge(
+                text = versionHzBadge,
+                tint = accent,
+                tabular = true
+            )
+        }
+
+        // Row 2: Device Model (full width) + Full Theme (3 buttons) & Language (EN|VI|DE) Capsules
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = deviceModel,
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = accent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                val pillFill = if (palette.isDark) {
-                    palette.surface.copy(alpha = 0.76f)
-                } else {
-                    Color.White.copy(alpha = 0.88f)
-                }
-                val pillBorder = liquidGlassBorderBrush(palette, ZoneSystem)
-                val capsuleShape = RoundedCornerShape(13.dp)
-
-                // Dark / Light / System Quick Capsule
                 Row(
                     modifier = Modifier
                         .clip(capsuleShape)
@@ -558,7 +574,7 @@ private fun LiquidGlassTopHeader(
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (selected) OppoEmerald else Color.Transparent)
                                 .clickable(role = Role.RadioButton) { onSelectThemeMode(mode) }
-                                .padding(horizontal = 6.5.dp, vertical = 5.5.dp),
+                                .padding(horizontal = 6.5.dp, vertical = 5.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -571,7 +587,6 @@ private fun LiquidGlassTopHeader(
                     }
                 }
 
-                // EN / VI / DE Quick Language Capsule
                 Row(
                     modifier = Modifier
                         .clip(capsuleShape)
@@ -587,7 +602,7 @@ private fun LiquidGlassTopHeader(
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (selected) OppoEmerald else Color.Transparent)
                                 .clickable(role = Role.RadioButton) { onSelectLanguage(lang) }
-                                .padding(horizontal = 6.dp, vertical = 5.dp),
+                                .padding(horizontal = 6.dp, vertical = 4.5.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
