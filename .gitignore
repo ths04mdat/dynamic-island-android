@@ -21,3 +21,4 @@ releases/*.apk
 # Local feedback screenshots & local agent skills/scratch
 feedback/
 .agents/
+.worktrees/
