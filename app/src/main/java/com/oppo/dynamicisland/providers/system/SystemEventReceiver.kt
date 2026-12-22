@@ -53,7 +53,10 @@ class SystemEventReceiver(
             val batteryPct: Int,
             val isSuperVooc: Boolean,
             val isFastCharging: Boolean,
-            val estimatedWatts: Float?
+            val estimatedWatts: Float?,
+            val voltageVolts: Float? = null,
+            val temperatureC: Float? = null,
+            val currentAmps: Float? = null
         )
 
         /**
@@ -68,7 +71,8 @@ class SystemEventReceiver(
             rawCurrentAvg: Int = 0,
             maxChargingCurrentUa: Int = 0,
             maxChargingVoltageUv: Int = 0,
-            vendorVoocHint: Boolean = false
+            vendorVoocHint: Boolean = false,
+            temperatureTenthsC: Int = 0
         ): ChargingMetrics {
             fun rawToAmps(raw: Int): Float {
                 val a = abs(raw)
@@ -82,7 +86,10 @@ class SystemEventReceiver(
             val currentNowA = rawToAmps(rawCurrentNow)
             val currentAvgA = rawToAmps(rawCurrentAvg)
             val absCurrentA = maxOf(currentNowA, currentAvgA)
-            val voltageV = if (voltageMv > 100) voltageMv / 1000f else 0f
+            val voltageV = if (voltageMv in 1000..15000) voltageMv / 1000f else 0f
+            val normalizedVoltageV = voltageV.takeIf { it > 0f }
+            val normalizedTempC = if (temperatureTenthsC in 1..1200) temperatureTenthsC / 10f else null
+            val normalizedCurrentA = absCurrentA.takeIf { it > 0.05f }?.coerceAtMost(20f)
 
             // OPPO dual-cell SuperVOOC devices sometimes report single-cell voltage (~4.3V)
             // while drawing high pack current (>= 3.4A) through dual series cells (~8.6V input).
@@ -116,7 +123,10 @@ class SystemEventReceiver(
                 batteryPct = batteryPct.coerceIn(0, 100),
                 isSuperVooc = isSuperVooc,
                 isFastCharging = isFastCharging,
-                estimatedWatts = estimatedWatts
+                estimatedWatts = estimatedWatts,
+                voltageVolts = normalizedVoltageV,
+                temperatureC = normalizedTempC,
+                currentAmps = normalizedCurrentA
             )
         }
     }
@@ -241,7 +251,7 @@ class SystemEventReceiver(
                     AudioManager.RINGER_MODE_VIBRATE -> RingerModeType.VIBRATE
                     else -> RingerModeType.NORMAL
                 }
-                coordinator.postTransientAlert(RingerIslandItem(mode = mode), durationMs = 2600L)
+                coordinator.postTransientAlert(RingerIslandItem(mode = mode), durationMs = 2000L)
             }
 
             BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED -> {
@@ -316,7 +326,7 @@ class SystemEventReceiver(
     private fun emitChargingAlert(context: Context, batteryIntent: Intent?) {
         val item = readChargingItemSnapshot(context, batteryIntent)
         coordinator.updateBatterySnapshot(item.batteryPct, true)
-        coordinator.postTransientAlert(item, durationMs = 4400L)
+        coordinator.postTransientAlert(item, durationMs = 2000L)
     }
 
     private fun readChargingItemSnapshot(context: Context, batteryIntent: Intent?): ChargingIslandItem {
@@ -328,6 +338,7 @@ class SystemEventReceiver(
         val scale = sticky?.getIntExtra(BatteryManager.EXTRA_SCALE, 100)?.coerceAtLeast(1) ?: 100
         val pct = if (level >= 0) ((level * 100f) / scale).toInt().coerceIn(0, 100) else 0
         val voltageMv = sticky?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
+        val tempTenthsC = sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
         val pluggedType = sticky?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
         val maxChgCurrentUa = sticky?.getIntExtra("max_charging_current", 0) ?: 0
         val maxChgVoltageUv = sticky?.getIntExtra("max_charging_voltage", 0) ?: 0
@@ -345,7 +356,8 @@ class SystemEventReceiver(
             rawCurrentAvg = rawCurrentAvg,
             maxChargingCurrentUa = maxChgCurrentUa,
             maxChargingVoltageUv = maxChgVoltageUv,
-            vendorVoocHint = vendorVoocHint
+            vendorVoocHint = vendorVoocHint,
+            temperatureTenthsC = tempTenthsC
         )
 
         return ChargingIslandItem(
@@ -353,7 +365,10 @@ class SystemEventReceiver(
             isSuperVooc = metrics.isSuperVooc,
             isFastCharging = metrics.isFastCharging,
             estimatedWatts = metrics.estimatedWatts,
-            isPlugged = true
+            isPlugged = true,
+            voltageVolts = metrics.voltageVolts,
+            temperatureC = metrics.temperatureC,
+            currentAmps = metrics.currentAmps
         )
     }
 
@@ -479,7 +494,7 @@ class SystemEventReceiver(
                 batteryPct = batteryLevel,
                 isConnected = connected
             ),
-            durationMs = 3400L
+            durationMs = 2000L
         )
     }
 

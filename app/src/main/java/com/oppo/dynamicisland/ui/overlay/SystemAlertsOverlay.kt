@@ -46,7 +46,6 @@ import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -257,11 +256,12 @@ internal fun TransientUnlockContent(cameraGapDp: Dp, hPad: Dp) {
         cameraGapDp = cameraGapDp,
         horizontalPadDp = hPad,
         left = {
-            Icon(
-                imageVector = if (unlocked) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(17.dp).scale(lockScale).rotate(lockTilt)
+            PastelIconBadge(
+                icon = if (unlocked) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
+                accent = tint,
+                size = 22.dp,
+                iconSize = 13.dp,
+                cornerRadius = 11.dp
             )
         },
         right = {
@@ -269,7 +269,7 @@ internal fun TransientUnlockContent(cameraGapDp: Dp, hPad: Dp) {
                 imageVector = Icons.Rounded.CheckCircle,
                 contentDescription = null,
                 tint = tint.copy(alpha = if (unlocked) 1f else 0.35f),
-                modifier = Modifier.size(15.dp).scale(if (unlocked) 1f else 0.72f)
+                modifier = Modifier.size(16.dp).scale(if (unlocked) lockScale else 0.76f).rotate(lockTilt * 0.4f)
             )
         }
     )
@@ -284,16 +284,17 @@ internal fun TransientChargingContent(item: ChargingIslandItem, superVoocEffectE
         cameraGapDp = cameraGapDp,
         horizontalPadDp = hPad,
         left = {
-            Icon(
-                imageVector = if (item.isSuperVooc && superVoocEffectEnabled) Icons.Rounded.Bolt else Icons.Rounded.BatteryChargingFull,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(17.dp)
+            PastelIconBadge(
+                icon = if (item.isSuperVooc && superVoocEffectEnabled) Icons.Rounded.Bolt else Icons.Rounded.BatteryChargingFull,
+                accent = accent,
+                size = 22.dp,
+                iconSize = 13.dp,
+                cornerRadius = 11.dp
             )
             val wattLabel = item.estimatedWatts?.takeIf { it >= 10f }?.let { "${it.roundToInt()}W" }
                 ?: if (item.isSuperVooc) "VOOC" else ""
             if (wattLabel.isNotBlank()) {
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(5.dp))
                 Text(wattLabel, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         },
@@ -315,6 +316,15 @@ internal fun ExpandedChargingContent(
     topClearance: Dp
 ) {
     val s = LocalIslandStrings.current
+    val accent = if (item.isSuperVooc || item.isFastCharging) SuperVoocGreen else PastelMintSoft
+    val modeLabel = when {
+        item.isSuperVooc -> s.superVoocTitleShort
+        item.isFastCharging -> s.fastCharging
+        else -> s.charging
+    }
+    val hasCol2 = item.voltageVolts != null || item.temperatureC != null
+    val hasCol3 = item.currentAmps != null || item.estimatedWatts != null
+
     Row(
         modifier = Modifier
             .fillMaxSize()
@@ -322,33 +332,93 @@ internal fun ExpandedChargingContent(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-            Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(SuperVoocGreen.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Bolt, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(24.dp))
-            }
-            Spacer(modifier = Modifier.width(12.dp))
+        ScallopedChargingRing(
+            progress = item.batteryPct / 100f,
+            accent = accent,
+            size = 48.dp
+        )
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(if (item.isSuperVooc) "OPPO ${s.superVoocTitleShort}" else s.charging, color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
-                Text(item.estimatedWatts?.let { s.approxWatts(it.roundToInt()) } ?: s.batterySiC, color = Color.White.copy(alpha = 0.72f), fontSize = 11.5.sp)
+                Text(
+                    text = modeLabel,
+                    color = Color.White.copy(alpha = 0.68f),
+                    fontSize = 10.8.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${item.batteryPct}%",
+                    color = accent,
+                    fontSize = 16.sp,
+                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1
+                )
+            }
+
+            if (hasCol2) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = item.voltageVolts?.let { "%.1f V".format(it) } ?: "—",
+                        color = Color.White.copy(alpha = 0.90f),
+                        fontSize = 11.5.sp,
+                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = item.temperatureC?.let { "%.1f°C".format(it) } ?: "—",
+                        color = Color.White.copy(alpha = 0.72f),
+                        fontSize = 11.5.sp,
+                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1
+                    )
+                }
+            }
+
+            if (hasCol3) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = item.currentAmps?.let { "≈ %.2f A".format(it) } ?: "—",
+                        color = Color.White.copy(alpha = 0.90f),
+                        fontSize = 11.5.sp,
+                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = item.estimatedWatts?.let { "${it.roundToInt()} W" } ?: "—",
+                        color = accent,
+                        fontSize = 11.5.sp,
+                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("${item.batteryPct}%", color = SuperVoocGreen, fontSize = 21.sp, style = TextStyle(fontFeatureSettings = TABULAR_NUMS), fontWeight = FontWeight.ExtraBold)
-            FrostedCircleIconButton(
-                icon = Icons.Rounded.Widgets,
-                tint = PastelBlueAccent,
-                size = 28.dp,
-                iconSize = 14.dp,
-                highlighted = true,
-                accent = PastelBlueAccent,
-                contentDescription = s.openQuickPanelCd
-            ) { coordinator.openQuickActions(0) }
-        }
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        ToneMatchedControlsButton(
+            accent = accent,
+            contentDescription = s.openQuickPanelCd,
+            size = 30.dp
+        ) { coordinator.openQuickActions(0) }
     }
 }
 
 /**
- * Cutout-safe Bluetooth Earbuds alert: Earbuds icon left of camera + circular battery ring & % right of camera!
+ * Cutout-safe Bluetooth Earbuds alert: pastel headphone badge left of camera + circular battery ring & % right of camera!
  */
 @Composable
 internal fun TransientBluetoothContent(item: BluetoothIslandItem, cameraGapDp: Dp, hPad: Dp) {
@@ -358,7 +428,14 @@ internal fun TransientBluetoothContent(item: BluetoothIslandItem, cameraGapDp: D
         cameraGapDp = cameraGapDp,
         horizontalPadDp = hPad,
         left = {
-            Icon(Icons.Rounded.Headphones, contentDescription = item.deviceName, tint = tint, modifier = Modifier.size(18.dp))
+            PastelIconBadge(
+                icon = Icons.Rounded.Headphones,
+                accent = tint,
+                size = 22.dp,
+                iconSize = 13.dp,
+                cornerRadius = 11.dp,
+                contentDescription = item.deviceName
+            )
         },
         right = {
             val pct = item.batteryPct
@@ -398,12 +475,13 @@ internal fun ExpandedBluetoothContent(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-            Box(
-                modifier = Modifier.size(44.dp).clip(CircleShape).background(tint.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Rounded.Headphones, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-            }
+            PastelIconBadge(
+                icon = Icons.Rounded.Headphones,
+                accent = tint,
+                size = 44.dp,
+                iconSize = 22.dp,
+                cornerRadius = 22.dp
+            )
             Spacer(modifier = Modifier.width(12.dp))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(item.deviceName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -418,14 +496,10 @@ internal fun ExpandedBluetoothContent(
             item.batteryPct?.let { pct ->
                 Text("$pct%", color = tint, fontSize = 20.sp, style = TextStyle(fontFeatureSettings = TABULAR_NUMS), fontWeight = FontWeight.ExtraBold)
             }
-            FrostedCircleIconButton(
-                icon = Icons.Rounded.Widgets,
-                tint = PastelBlueAccent,
-                size = 28.dp,
-                iconSize = 14.dp,
-                highlighted = true,
-                accent = PastelBlueAccent,
-                contentDescription = s.openQuickPanelCd
+            ToneMatchedControlsButton(
+                accent = tint,
+                contentDescription = s.openQuickPanelCd,
+                size = 30.dp
             ) { coordinator.openQuickActions(0) }
         }
     }
@@ -607,12 +681,12 @@ internal fun ExpandedWalletContent(
             }
         }
 
-        NotificationPillAction(
-            modifier = Modifier.fillMaxWidth(),
-            icon = Icons.Rounded.Contactless,
+        ExpressivePillButton(
             label = s.openWallet,
-            highlighted = true,
-            accent = PastelBlueAccent,
+            accent = payGreen,
+            icon = Icons.Rounded.Contactless,
+            filled = true,
+            modifier = Modifier.fillMaxWidth(),
             onClick = { coordinator.openWalletApp(item) }
         )
     }
@@ -631,7 +705,14 @@ internal fun TransientRingerContent(item: RingerIslandItem, cameraGapDp: Dp, hPa
         cameraGapDp = cameraGapDp,
         horizontalPadDp = hPad,
         left = {
-            Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(16.dp))
+            PastelIconBadge(
+                icon = icon,
+                accent = tint,
+                size = 22.dp,
+                iconSize = 13.dp,
+                cornerRadius = 11.dp,
+                contentDescription = label
+            )
             Spacer(modifier = Modifier.width(6.dp))
             Text(label, color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         },

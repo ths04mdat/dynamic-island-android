@@ -32,6 +32,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.oppo.dynamicisland.DynamicIslandApp
+import com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy
 import com.oppo.dynamicisland.core.coordinator.IslandStateCoordinator
 import com.oppo.dynamicisland.core.model.IslandCalibration
 import com.oppo.dynamicisland.core.model.IslandDisplayMode
@@ -130,6 +131,7 @@ class OverlayWindowHost(
     private var overlayParams: WindowManager.LayoutParams? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
     private var systemReceiver: SystemEventReceiver? = null
+    private var micMuteReceiver: android.content.BroadcastReceiver? = null
 
     private val unavailableCameraIds = mutableSetOf<String>()
     private val activeTorchCameraIds = mutableSetOf<String>()
@@ -172,9 +174,22 @@ class OverlayWindowHost(
         }
     }
 
+    private fun refreshMicPrivacyIndicator(configs: List<AudioRecordingConfiguration>? = null) {
+        val isMuted = try { audioManager?.isMicrophoneMute == true } catch (_: Exception) { false }
+        val activeConfigs = configs ?: try { audioManager?.activeRecordingConfigurations.orEmpty() } catch (_: Exception) { emptyList() }
+        val silencedFlags = activeConfigs.map { cfg ->
+            try { cfg.isClientSilenced } catch (_: Exception) { false }
+        }
+        val activeMic = IslandOverlayLayoutPolicy.isMicHardwareActive(
+            isMicrophoneMute = isMuted,
+            clientSilencedFlags = silencedFlags
+        )
+        coordinator.updatePrivacyIndicators(micInUse = activeMic)
+    }
+
     private val audioRecordingCallback = object : AudioManager.AudioRecordingCallback() {
         override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>?) {
-            coordinator.updatePrivacyIndicators(micInUse = !configs.isNullOrEmpty())
+            refreshMicPrivacyIndicator(configs.orEmpty())
         }
     }
 
@@ -326,6 +341,13 @@ class OverlayWindowHost(
             }
         }
         systemReceiver = null
+        micMuteReceiver?.let {
+            try {
+                serviceContext.unregisterReceiver(it)
+            } catch (_: Exception) {
+            }
+        }
+        micMuteReceiver = null
         unavailableCameraIds.clear()
         activeTorchCameraIds.clear()
 
@@ -344,8 +366,24 @@ class OverlayWindowHost(
             if (hostMode == OverlayHostMode.BANKING_SAFE) {
                 audioManager?.registerAudioPlaybackCallback(audioPlaybackCallback, mainHandler)
             }
-            val initialMic = audioManager?.activeRecordingConfigurations?.isNotEmpty() == true
-            coordinator.updatePrivacyIndicators(micInUse = initialMic)
+            refreshMicPrivacyIndicator()
+            if (micMuteReceiver == null) {
+                val muteRcv = object : android.content.BroadcastReceiver() {
+                    override fun onReceive(context: Context?, intent: Intent?) {
+                        if (intent?.action == AudioManager.ACTION_MICROPHONE_MUTE_CHANGED) {
+                            refreshMicPrivacyIndicator()
+                        }
+                    }
+                }
+                val muteFilter = IntentFilter(AudioManager.ACTION_MICROPHONE_MUTE_CHANGED)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    serviceContext.registerReceiver(muteRcv, muteFilter, Context.RECEIVER_EXPORTED)
+                } else {
+                    @Suppress("DEPRECATION")
+                    serviceContext.registerReceiver(muteRcv, muteFilter)
+                }
+                micMuteReceiver = muteRcv
+            }
         } catch (_: Exception) {
         }
     }

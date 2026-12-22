@@ -46,8 +46,8 @@ android {
         applicationId = "io.personal.dynamicisland"
         minSdk = 31
         targetSdk = 35
-        versionCode = 51
-        versionName = "5.0.0"
+        versionCode = 52
+        versionName = "5.1.0"
 
         vectorDrawables {
             useSupportLibrary = true

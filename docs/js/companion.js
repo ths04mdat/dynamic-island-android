@@ -1,4 +1,4 @@
-/* Dynamic Island v5.0.0 — Liquid Glass 4-Tab Companion App, 9 Semantic Dialogs, Lockscreen, Bank App & ColorOS QS Shade */
+/* Dynamic Island v5.1.0 — Streamlined Pastel 4-Tab Companion App, 9 Semantic Dialogs, Lockscreen, Bank App & ColorOS QS Shade */
 (function () {
   const DI = (window.DI = window.DI || {});
 
@@ -262,27 +262,30 @@
     else bodyHtml = renderSystemTab(s, pal);
 
     shell.innerHTML = `
-      <div class="comp-topbar">
-        <div class="comp-brand-left minw0 flex1">
-          <div class="comp-mini-island" title="Live Island Status">
-            <span class="c-status-dot sm ${p.masterEnabled && !r.isBankingPaused ? 'on' : ''}" style="--dot-c:${liveDotCol};"></span>
-            <span class="comp-mini-lens"></span>
-          </div>
-          <div class="minw0 flex1">
+      <div class="comp-topbar" style="flex-direction:column;align-items:stretch;gap:7px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div class="comp-brand-left minw0 flex1">
+            <div class="comp-mini-island" title="Live Island Status">
+              <span class="c-status-dot sm ${p.masterEnabled && !r.isBankingPaused ? 'on' : ''}" style="--dot-c:${liveDotCol};"></span>
+              <span class="comp-mini-lens"></span>
+            </div>
             <div class="comp-title">${esc(tabTitles[st.appTab])}</div>
-            <div class="comp-sub">OPPO A6 Pro 5G • 120Hz • v5.0.0</div>
           </div>
+          <span class="tnum" style="font-size:9.5px;font-weight:700;color:${activeTabCol};background:${DI.themes.hexAlpha(activeTabCol, 0.15)};border:1px solid ${DI.themes.hexAlpha(activeTabCol, 0.36)};border-radius:9px;padding:2px 7px;white-space:nowrap;">v5.1.0 · 120Hz</span>
         </div>
-        <div class="comp-top-actions">
-          <div class="comp-seg-mini">
-            ${[[0, 'dark'], [1, 'light'], [2, 'brightAuto']].map(([m, ic]) =>
-              `<button type="button" class="${p.appThemeMode === m ? 'on' : ''}" data-cact="set-theme" data-val="${m}">${DI.icons.icon(ic, 11.5, p.appThemeMode === m ? pal.onPrimary : pal.textSecondary)}</button>`
-            ).join('')}
-          </div>
-          <div class="comp-seg-mini">
-            ${[['en-US', 'EN'], ['vi', 'VI'], ['de-DE', 'DE']].map(([code, lbl]) =>
-              `<button type="button" class="${p.appLanguage === code ? 'on' : ''}" data-cact="set-lang" data-val="${code}">${lbl}</button>`
-            ).join('')}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div class="comp-sub" style="color:${activeTabCol};font-weight:600;">OPPO CPH2781</div>
+          <div class="comp-top-actions">
+            <div class="comp-seg-mini">
+              ${[[0, 'dark'], [1, 'light'], [2, 'brightAuto']].map(([m, ic]) =>
+                `<button type="button" class="${p.appThemeMode === m ? 'on' : ''}" data-cact="set-theme" data-val="${m}">${DI.icons.icon(ic, 11.5, p.appThemeMode === m ? pal.onPrimary : pal.textSecondary)}</button>`
+              ).join('')}
+            </div>
+            <div class="comp-seg-mini">
+              ${[['en-US', 'EN'], ['vi', 'VI'], ['de-DE', 'DE']].map(([code, lbl]) =>
+                `<button type="button" class="${p.appLanguage === code ? 'on' : ''}" data-cact="set-lang" data-val="${code}">${lbl}</button>`
+              ).join('')}
+            </div>
           </div>
         </div>
       </div>
@@ -333,7 +336,7 @@
             </div>
             <div class="c-row gap6" style="margin-top:5px;">
               <span class="c-zone-badge" style="--zb-c:${heroCol};">${esc(badgeTxt)}</span>
-              <span class="c-muted tnum">v5.0.0 • Liquid Glass</span>
+              <span class="c-muted tnum">v5.1.0 • Streamlined Pastel</span>
             </div>
           </div>
           ${switchHtml(p.masterEnabled, 'toggle-master', '', heroCol)}
@@ -761,7 +764,15 @@
         ` : ''}
 
         <div class="c-div"></div>
-        ${segBar([s.fontIbmPlex, s.fontBeVietnamPro, s.fontSystemDefault], fontIdx, 'set-font-idx', pal.z7)}
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+          ${[['IBM Plex', 'Sans', 0], ['Be Vietnam', 'Pro', 1], [s.fontSystemDefault, s.defaultBtn || 'Default', 2]].map(([l1, l2, idx]) => {
+            const on = fontIdx === idx;
+            return `<button type="button" data-cact="set-font-idx" data-val="${idx}" style="border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;border:1px solid ${on ? pal.z7 : DI.themes.hexAlpha(pal.z7, 0.28)};background:${on ? pal.z7 : DI.themes.hexAlpha(pal.z7, 0.08)};color:${on ? pal.onPrimary : pal.textPrimary};">
+              <div style="font-size:11px;font-weight:700;line-height:1.2;">${esc(l1)}</div>
+              <div style="font-size:10px;opacity:${on ? '0.88' : '0.70'};line-height:1.2;">${esc(l2)}</div>
+            </button>`;
+          }).join('')}
+        </div>
         <div class="c-desc">${esc(s.fontPresetDesc)}</div>
       </div>
 
@@ -1549,7 +1560,7 @@
           break;
         }
         case 'copy-diag': {
-          const txt = `DynamicIsland v5.0.0 | Pack=${p.appColorPack} | Host=${p.overlayHostMode === 0 ? 'BANKING_SAFE' : 'FULL'} | Redacted=true`;
+          const txt = `DynamicIsland v5.1.0 | Pack=${p.appColorPack} | Host=${p.overlayHostMode === 0 ? 'BANKING_SAFE' : 'FULL'} | Redacted=true`;
           if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
           st.showToast('Copied redacted diagnostic log (12 entries) ✓');
           break;

@@ -625,6 +625,15 @@ interface IslandStrings {
     val permsProgressBadge: (Int, Int) -> String
     val bankingEnvReady: String
     val bankingEnvAction: String
+    val notifDurationTitle: String
+    val notifDurationDesc: String
+    val idleBorderTitle: String
+    val idleBorderOff: String
+    val idleBorderRainbow: String
+    val idleBorderWidthLabel: String
+    val idleBorderBrightnessLabel: String
+    val idleBorderRainbowAnimTitle: String
+    val idleBorderRainbowAnimDesc: String
 
     fun powerModeLabel(mode: PowerMode): String = when (mode) {
         PowerMode.ECO -> powerEco

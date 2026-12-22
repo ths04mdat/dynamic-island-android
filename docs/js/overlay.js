@@ -1,4 +1,4 @@
-/* Dynamic Island v5.0.0 — 120Hz Liquid Glass Interactive Overlay Renderer & Pointer Gesture Engine */
+/* Dynamic Island v5.1.0 — 120Hz Streamlined Pastel Interactive Overlay Renderer & Pointer Gesture Engine */
 (function () {
   const DI = (window.DI = window.DI || {});
 
@@ -69,9 +69,7 @@
           rad = prof.idleCornerRadiusDp;
         } else {
           const maxW = isSplit ? 248 : 350;
-          const itemMinW = (!isSplit && disp.primary?.type === 'timer') ? 232
-            : ((!isSplit && disp.primary?.type === 'call') ? 218 : 84);
-          w = Math.min(maxW, Math.max(itemMinW, prof.compactWidthDp));
+          w = Math.min(maxW, Math.max(84, prof.compactWidthDp));
           h = Math.min(68, Math.max(24, prof.compactHeightDp));
           rad = Math.max(15, h / 2);
           ox = prof.compactOffsetXDp; oy = prof.compactOffsetYDp;
@@ -317,6 +315,27 @@
       }
       if (item.type === 'download') {
         const col = item.isUploading ? z.z6 : z.z2;
+        const prof = activeProfile();
+        const isNarrow = isSplitDual || prof.compactWidthDp < 185;
+        if (isNarrow) {
+          const pct = Math.max(0, Math.min(1, item.progress / 100));
+          const r = 9;
+          const circ = 2 * Math.PI * r;
+          const dash = (circ * pct).toFixed(2);
+          return `<div class="ov-split-row" style="padding:0 8px;">
+            <div class="ov-side left">
+              <span style="position:relative;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;">
+                <svg width="22" height="22" viewBox="0 0 22 22" style="position:absolute;inset:0;">
+                  <circle cx="11" cy="11" r="${r}" fill="none" stroke="${DI.themes.hexAlpha(col, 0.24)}" stroke-width="2"/>
+                  <circle cx="11" cy="11" r="${r}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${dash} ${circ.toFixed(2)}" transform="rotate(-90 11 11)" data-live-ring="dlPct"/>
+                </svg>
+                ${DI.icons.icon(item.isUploading ? 'upload' : 'download', 11.5, col)}
+              </span>
+            </div>
+            <div class="ov-cam-gap"></div>
+            <div class="ov-side right"><span class="tnum" data-live="dlPct" style="color:${col};font-size:11px;font-weight:700;white-space:nowrap;">${item.progress}%</span></div>
+          </div>`;
+        }
         return `<div class="ov-split-row">
           <div class="ov-side left"><span class="ov-bob ${item.isUploading ? 'up' : 'down'}">${DI.icons.icon(item.isUploading ? 'upload' : 'download', 16, col)}</span></div>
           <div class="ov-cam-gap"></div>
@@ -583,31 +602,26 @@
     </div>`;
   }
 
-  // --- Expanded Call / Google Meet (Luminous Concentric Halo & Soft Glass Pills) ---
+  // --- Expanded Call / Google Meet (v5.1.0 Streamlined Pastel, No Duplicate Text/Settings, Tone-Matched Controls) ---
   function renderExpandedCall(item, z, s) {
     const p = DI.state.prefs;
-    const elapsed = item.isOngoing ? ` • ${DI.util.formatMMSS(Date.now() - item.startTimeMs)}` : '';
+    const elapsed = item.isOngoing ? DI.util.formatMMSS(Date.now() - item.startTimeMs) : s.incomingCall;
     const callAccent = item.isMuted ? z.z9 : z.z6;
     return `<div class="ov-exp-col">
       <div class="ov-exp-hdr">
         <div class="ov-row gap10 flex1 minw0" data-action="open-call-app" style="cursor:pointer;">
-          <div class="ov-call-halo" style="--call-c:${callAccent};">
-            <span class="ov-call-core">${DI.icons.icon(item.isMuted ? 'micOff' : 'call', 21, callAccent)}</span>
+          <div class="ov-avatar-lg" style="background:${DI.themes.hexAlpha(callAccent, 0.18)};border:1px solid ${DI.themes.hexAlpha(callAccent, 0.36)};">
+            ${DI.icons.icon(item.isMuted ? 'micOff' : 'call', 20, callAccent)}
           </div>
           <div class="minw0 flex1">
             <div class="ov-row gap6">
-              <span class="ov-source-pill" style="color:${callAccent};background:${DI.themes.hexAlpha(callAccent, 0.16)};border-color:${DI.themes.hexAlpha(callAccent, 0.36)};">${esc(item.appName)}</span>
-              ${item.isOngoing && !item.isMuted ? visualizerHtml(true, z.z6, p.powerMode, true)
-                : `<span class="ov-glow-dot" style="--dot-c:${callAccent};width:6px;height:6px;"></span>`}
+              <span class="tnum" data-live="callStatus" style="color:${callAccent};font-size:11px;font-weight:700;">${esc(item.appName)} · ${esc(elapsed)}</span>
+              ${item.isOngoing && !item.isMuted ? visualizerHtml(true, z.z6, p.powerMode, true) : ''}
             </div>
             <div class="ov-call-name">${esc(item.callerName)}</div>
-            <div class="ov-h-sub tnum" data-live="callStatus">${esc(item.statusText)}${elapsed}</div>
           </div>
         </div>
-        <div class="ov-row gap6">
-          <button type="button" class="ov-circle-btn on" style="--btn-c:${z.z1};" data-action="open-quick" title="Quick Panel">${DI.icons.icon('widgets', 14.5, z.z1)}</button>
-          <button type="button" class="ov-circle-btn" data-action="open-settings" title="Settings">${DI.icons.icon('settings', 14.5, '#FFF')}</button>
-        </div>
+        <button type="button" class="ov-circle-btn sm on" style="--btn-c:${callAccent};" data-action="open-quick" title="Quick Panel">${DI.icons.icon('widgets', 13.5, callAccent)}</button>
       </div>
       <div class="ov-btn-row">
         ${(!item.isOngoing && item.hasAnswerAction) ? `
@@ -615,7 +629,7 @@
           <button type="button" class="ov-call-solid flex1" style="--cs-c:${z.z6};color:${z.onPrimary};" data-action="call-answer">${DI.icons.icon('call', 16, z.onPrimary)}<span>${esc(s.answerCall)}</span></button>
         ` : `
           <button type="button" class="ov-call-pill flex1" style="--btn-c:${z.z6};" data-action="open-call-app">${DI.icons.icon('openNew', 14.5, z.z6)}<span>${esc(s.returnToCall)}</span></button>
-          <button type="button" class="ov-circle-btn call-mute ${item.isMuted ? 'on' : ''}" style="--btn-c:${z.z9};" data-action="call-mute" title="Mute">${DI.icons.icon(item.isMuted ? 'micOff' : 'mic', 17, item.isMuted ? z.z9 : '#FFF')}</button>
+          ${item.hasMuteAction !== false ? `<button type="button" class="ov-circle-btn call-mute ${item.isMuted ? 'on' : ''}" style="--btn-c:${z.z9};" data-action="call-mute" title="Mute">${DI.icons.icon(item.isMuted ? 'micOff' : 'mic', 17, item.isMuted ? z.z9 : '#FFF')}</button>` : ''}
           <button type="button" class="ov-call-solid" style="--cs-c:${z.z9};color:#FFF;padding:0 15px;" data-action="call-decline">${DI.icons.icon('callEnd', 15, '#FFF')}<span>${esc(s.endCall)}</span></button>
         `}
       </div>
@@ -645,31 +659,27 @@
     </div>`;
   }
 
-  // --- Expanded Smart Notification + Direct Reply + Floating Window + Lock Mask ---
+  // --- Expanded Smart Notification (v5.1.0 Streamlined Capsule Style) ---
   function renderExpandedNotif(item, maskLocked, z, s) {
     const st = DI.state;
     const p = st.prefs;
     const r = st.runtime;
     const hidden = item.forceMaskAlways || (maskLocked && item.isSensitive);
-    const willFloat = p.floatingWindowNotificationsEnabled && p.floatingWindowPackages.has(item.sourcePackage);
-
     const bodyText = item.forceMaskAlways ? s.sensitiveNotifAppLockBody : (hidden ? s.sensitiveNotifLockedBody : item.messageText);
+    const nowLabel = p.appLanguage === 'vi' ? 'Vừa xong' : (p.appLanguage === 'de-DE' ? 'Jetzt' : 'Now');
 
     return `<div class="ov-exp-col">
-      <div class="ov-exp-hdr top">
+      <div class="ov-exp-hdr top" data-action="notif-open" style="cursor:pointer;">
         <div class="ov-row gap10 flex1 minw0 top">
-          ${DI.icons.appBadgeHtml(item.sourcePackage, 36, false)}
+          ${DI.icons.appBadgeHtml(item.sourcePackage, 40, false)}
           <div class="minw0 flex1">
-            <div class="ov-row gap6">
+            <div class="ov-row between gap6">
               <span class="ov-h-title">${esc(hidden ? item.appName : item.senderTitle)}</span>
-              <span style="color:${z.z5};font-size:10px;white-space:nowrap;">• ${esc(item.appName)}</span>
+              <span style="color:rgba(255,255,255,0.55);font-size:10.5px;font-weight:600;white-space:nowrap;">${esc(nowLabel)}</span>
             </div>
             <div class="ov-notif-body">${esc(bodyText)}</div>
           </div>
         </div>
-        <button type="button" class="ov-circle-btn ${willFloat ? 'on' : ''}" style="--btn-c:${z.z5};" data-action="notif-open" title="${willFloat ? 'ColorOS Floating Window' : 'Open App'}">
-          ${DI.icons.icon(willFloat ? 'pip' : 'openNew', 14.5, willFloat ? z.z5 : '#FFF')}
-        </button>
       </div>
       ${(r.isReplyInputOpen && !hidden && item.canDirectReply) ? `
         <div class="ov-reply-box">
@@ -781,35 +791,39 @@
     return `<div class="ov-exp-col">
       <div class="ov-exp-hdr">
         <div class="ov-row gap10 flex1 minw0">
-          <div class="ov-avatar-lg" style="background:${DI.themes.hexAlpha(col, 0.18)};">${DI.icons.icon(item.isUploading ? 'upload' : 'download', 20, col)}</div>
+          <div class="ov-avatar-lg" style="border-radius:13px;background:${DI.themes.hexAlpha(col, 0.18)};border:1px solid ${DI.themes.hexAlpha(col, 0.36)};">${DI.icons.icon(item.isUploading ? 'upload' : 'download', 20, col)}</div>
           <div class="minw0 flex1">
-            <div class="ov-h-title">${esc(item.title)}</div>
-            <div class="ov-h-sub">${esc(item.isUploading ? s.sendingFrom(item.appName) : s.downloadingFrom(item.appName))}</div>
+            <div class="ov-h-title tnum" data-live="dlPct">${esc(item.appName)} · ${item.progress}%</div>
+            <div class="ov-h-sub">${esc(item.title)}</div>
           </div>
         </div>
-        <div class="ov-row gap6">
-          <span class="tnum" data-live="dlPct" style="color:${col};font-size:17px;font-weight:800;">${item.progress}%</span>
-          <button type="button" class="ov-circle-btn sm on" style="--btn-c:${z.z1};" data-action="open-quick">${DI.icons.icon('widgets', 13, z.z1)}</button>
-        </div>
+        <button type="button" class="ov-circle-btn sm on" style="--btn-c:${col};" data-action="open-quick">${DI.icons.icon('widgets', 13, col)}</button>
       </div>
       <div class="ov-prog-track"><div class="ov-prog-fill" data-live-width="dlBar" style="width:${item.progress}%;background:${col};"></div></div>
     </div>`;
   }
 
   function renderExpandedCharging(item, z, s) {
+    const col = z.z6;
+    const watts = item.estimatedWatts || 80;
     return `<div class="ov-exp-col center-v">
-      <div class="ov-exp-hdr">
-        <div class="ov-row gap10 flex1 minw0">
-          <div class="ov-avatar-lg" style="background:${DI.themes.hexAlpha(z.z6, 0.18)};">${DI.icons.icon('bolt', 23, z.z6)}</div>
-          <div class="minw0 flex1">
-            <div class="ov-h-title">${esc(item.isSuperVooc ? 'OPPO ' + s.superVoocTitleShort : s.charging)}</div>
-            <div class="ov-h-sub">${esc(item.estimatedWatts ? s.approxWatts(item.estimatedWatts) : s.batterySiC)}</div>
+      <div class="ov-exp-hdr" style="gap:10px;">
+        <div class="ov-avatar-lg" style="width:46px;height:46px;background:${DI.themes.hexAlpha(col, 0.16)};border:2px dashed ${col};">${DI.icons.icon('bolt', 22, col)}</div>
+        <div class="flex1" style="display:flex;justify-content:space-evenly;align-items:center;gap:6px;">
+          <div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.65);">${esc(item.isSuperVooc ? s.superVoocTitleShort : s.charging)}</div>
+            <div class="tnum" style="color:${col};font-size:15.5px;font-weight:800;">${item.batteryPct}%</div>
+          </div>
+          <div>
+            <div class="tnum" style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.90);">4.3 V</div>
+            <div class="tnum" style="font-size:11px;color:rgba(255,255,255,0.70);">34.8°C</div>
+          </div>
+          <div>
+            <div class="tnum" style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.90);">≈ 7.40 A</div>
+            <div class="tnum" style="font-size:11px;font-weight:700;color:${col};">${watts} W</div>
           </div>
         </div>
-        <div class="ov-row gap8">
-          <span class="tnum" style="color:${z.z6};font-size:21px;font-weight:800;">${item.batteryPct}%</span>
-          <button type="button" class="ov-circle-btn sm on" style="--btn-c:${z.z1};" data-action="open-quick">${DI.icons.icon('widgets', 13, z.z1)}</button>
-        </div>
+        <button type="button" class="ov-circle-btn sm on" style="--btn-c:${col};" data-action="open-quick">${DI.icons.icon('widgets', 13, col)}</button>
       </div>
     </div>`;
   }
@@ -819,7 +833,7 @@
     return `<div class="ov-exp-col center-v">
       <div class="ov-exp-hdr">
         <div class="ov-row gap10 flex1 minw0">
-          <div class="ov-avatar-lg" style="background:${DI.themes.hexAlpha(col, 0.18)};">${DI.icons.icon('headphones', 21, col)}</div>
+          <div class="ov-avatar-lg" style="background:${DI.themes.hexAlpha(col, 0.18)};border:1px solid ${DI.themes.hexAlpha(col, 0.36)};">${DI.icons.icon('headphones', 21, col)}</div>
           <div class="minw0 flex1">
             <div class="ov-h-title">${esc(item.deviceName)}</div>
             <div class="ov-h-sub" style="color:${col};">${esc(item.isConnected ? s.earbudsConnected : s.earbudsDisconnected)}</div>
@@ -827,7 +841,7 @@
         </div>
         <div class="ov-row gap8">
           ${item.batteryPct != null ? `<span class="tnum" style="color:${col};font-size:20px;font-weight:800;">${item.batteryPct}%</span>` : ''}
-          <button type="button" class="ov-circle-btn sm on" style="--btn-c:${z.z1};" data-action="open-quick">${DI.icons.icon('widgets', 13, z.z1)}</button>
+          <button type="button" class="ov-circle-btn sm on" style="--btn-c:${col};" data-action="open-quick">${DI.icons.icon('widgets', 13, col)}</button>
         </div>
       </div>
     </div>`;

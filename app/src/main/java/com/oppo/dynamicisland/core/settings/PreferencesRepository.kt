@@ -69,6 +69,10 @@ class PreferencesRepository(private val context: Context) {
         val ALARM_SAVE_TO_SYSTEM_CLOCK = booleanPreferencesKey("alarm_save_to_system_clock")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val ADAPTIVE_GLOW = booleanPreferencesKey("adaptive_glow")
+        val IDLE_BORDER_COLOR_MODE = intPreferencesKey("idle_border_color_mode")
+        val IDLE_BORDER_WIDTH_DP = floatPreferencesKey("idle_border_width_dp")
+        val IDLE_BORDER_BRIGHTNESS = floatPreferencesKey("idle_border_brightness")
+        val IDLE_BORDER_RAINBOW_ANIM = booleanPreferencesKey("idle_border_rainbow_anim")
         val AMBIENT_ALBUM_GLOW = booleanPreferencesKey("ambient_album_glow")
         val AMBIENT_GLOW_INTENSITY = floatPreferencesKey("ambient_glow_intensity")
         val MARQUEE_SPEED_DP = floatPreferencesKey("marquee_speed_dp")
@@ -82,6 +86,7 @@ class PreferencesRepository(private val context: Context) {
         val HIDE_IN_LANDSCAPE = booleanPreferencesKey("hide_in_landscape")
         val MASK_LOCKSCREEN = booleanPreferencesKey("mask_lockscreen")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
+        val NOTIFICATION_DURATION_MS = intPreferencesKey("notification_duration_ms")
         val NOTIF_ALLOWLIST_ONLY = booleanPreferencesKey("notif_allowlist_only")
         val ALLOWED_NOTIF_PKGS = stringSetPreferencesKey("allowed_notif_pkgs")
         val FLOATING_NOTIF_ENABLED = booleanPreferencesKey("floating_notif_enabled")
@@ -301,6 +306,10 @@ class PreferencesRepository(private val context: Context) {
             alarmSaveToSystemClock = prefs[Keys.ALARM_SAVE_TO_SYSTEM_CLOCK] ?: true,
             onboardingCompleted = onboardingDone,
             adaptiveGlowEnabled = prefs[Keys.ADAPTIVE_GLOW] ?: true,
+            idleBorderColorMode = (prefs[Keys.IDLE_BORDER_COLOR_MODE] ?: 0).coerceIn(-1, 9),
+            idleBorderWidthDp = (prefs[Keys.IDLE_BORDER_WIDTH_DP] ?: 0.9f).coerceIn(0.5f, 2.5f),
+            idleBorderBrightness = (prefs[Keys.IDLE_BORDER_BRIGHTNESS] ?: 0.45f).coerceIn(0.15f, 1.0f),
+            idleBorderRainbowAnimated = prefs[Keys.IDLE_BORDER_RAINBOW_ANIM] ?: false,
             ambientAlbumGlowEnabled = prefs[Keys.AMBIENT_ALBUM_GLOW] ?: true,
             ambientGlowIntensity = (prefs[Keys.AMBIENT_GLOW_INTENSITY] ?: 1.0f).coerceIn(0.25f, 1.50f),
             marqueeSpeedDp = (prefs[Keys.MARQUEE_SPEED_DP] ?: 34f).coerceIn(18f, 60f),
@@ -314,6 +323,7 @@ class PreferencesRepository(private val context: Context) {
             hideInLandscape = prefs[Keys.HIDE_IN_LANDSCAPE] ?: true,
             maskSensitiveOnLockscreen = prefs[Keys.MASK_LOCKSCREEN] ?: true,
             notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: true,
+            notificationDurationMs = (prefs[Keys.NOTIFICATION_DURATION_MS] ?: 1000).coerceIn(1000, 8000),
             notificationAllowlistOnly = prefs[Keys.NOTIF_ALLOWLIST_ONLY] ?: true,
             allowedNotificationPackages = prefs[Keys.ALLOWED_NOTIF_PKGS] ?: DefaultAllowedNotificationPackages,
             floatingWindowNotificationsEnabled = prefs[Keys.FLOATING_NOTIF_ENABLED] ?: true,
@@ -560,6 +570,10 @@ class PreferencesRepository(private val context: Context) {
             prefs[Keys.CUSTOM_CALENDAR_EVENTS_JSON] = SettingsBackupManager.encodeCustomEventsJson(imported.customCalendarEvents)
             prefs[Keys.CUSTOM_ALARMS_JSON] = SettingsBackupManager.encodeCustomAlarmsJson(imported.customAlarms)
             prefs[Keys.ADAPTIVE_GLOW] = imported.adaptiveGlowEnabled
+            prefs[Keys.IDLE_BORDER_COLOR_MODE] = imported.idleBorderColorMode.coerceIn(-1, 9)
+            prefs[Keys.IDLE_BORDER_WIDTH_DP] = imported.idleBorderWidthDp.coerceIn(0.5f, 2.5f)
+            prefs[Keys.IDLE_BORDER_BRIGHTNESS] = imported.idleBorderBrightness.coerceIn(0.15f, 1.0f)
+            prefs[Keys.IDLE_BORDER_RAINBOW_ANIM] = imported.idleBorderRainbowAnimated
             prefs[Keys.AMBIENT_ALBUM_GLOW] = imported.ambientAlbumGlowEnabled
             prefs[Keys.AMBIENT_GLOW_INTENSITY] = imported.ambientGlowIntensity.coerceIn(0.25f, 1.50f)
             prefs[Keys.MARQUEE_SPEED_DP] = imported.marqueeSpeedDp.coerceIn(18f, 60f)
@@ -573,6 +587,7 @@ class PreferencesRepository(private val context: Context) {
             prefs[Keys.HIDE_IN_LANDSCAPE] = imported.hideInLandscape
             prefs[Keys.MASK_LOCKSCREEN] = imported.maskSensitiveOnLockscreen
             prefs[Keys.NOTIFICATIONS_ENABLED] = imported.notificationsEnabled
+            prefs[Keys.NOTIFICATION_DURATION_MS] = imported.notificationDurationMs.coerceIn(1000, 8000)
             prefs[Keys.NOTIF_ALLOWLIST_ONLY] = imported.notificationAllowlistOnly
             prefs[Keys.ALLOWED_NOTIF_PKGS] = imported.allowedNotificationPackages
             prefs[Keys.FLOATING_NOTIF_ENABLED] = imported.floatingWindowNotificationsEnabled
@@ -771,6 +786,26 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setNotificationsEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.NOTIFICATIONS_ENABLED] = enabled }
+    }
+
+    suspend fun setNotificationDurationMs(ms: Int) {
+        context.dataStore.edit { it[Keys.NOTIFICATION_DURATION_MS] = ms.coerceIn(1000, 8000) }
+    }
+
+    suspend fun setIdleBorderColorMode(mode: Int) {
+        context.dataStore.edit { it[Keys.IDLE_BORDER_COLOR_MODE] = mode.coerceIn(-1, 9) }
+    }
+
+    suspend fun setIdleBorderWidthDp(widthDp: Float) {
+        context.dataStore.edit { it[Keys.IDLE_BORDER_WIDTH_DP] = widthDp.coerceIn(0.5f, 2.5f) }
+    }
+
+    suspend fun setIdleBorderBrightness(brightness: Float) {
+        context.dataStore.edit { it[Keys.IDLE_BORDER_BRIGHTNESS] = brightness.coerceIn(0.15f, 1.0f) }
+    }
+
+    suspend fun setIdleBorderRainbowAnimated(animated: Boolean) {
+        context.dataStore.edit { it[Keys.IDLE_BORDER_RAINBOW_ANIM] = animated }
     }
 
     suspend fun setFloatingWindowNotificationsEnabled(enabled: Boolean) {

@@ -111,21 +111,13 @@ internal fun ExpandedVnLiveActivityContent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.22f))
-                        .border(0.9.dp, accent.copy(alpha = 0.55f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = vnServiceIcon(item.serviceKind),
-                        contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(21.dp)
-                    )
-                }
+                PastelIconBadge(
+                    icon = vnServiceIcon(item.serviceKind),
+                    accent = accent,
+                    size = 40.dp,
+                    iconSize = 20.dp,
+                    cornerRadius = 14.dp
+                )
                 Spacer(modifier = Modifier.width(11.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -192,26 +184,14 @@ internal fun ExpandedVnLiveActivityContent(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(accent.copy(alpha = 0.20f))
-                .border(0.8.dp, accent.copy(alpha = 0.46f), RoundedCornerShape(12.dp))
-                .clickable { coordinator.openVnLiveActivityApp(item.notificationKey, item.sourcePackage) }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = s.openAppCd,
-                color = Color.White,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        ExpressivePillButton(
+            label = s.openAppCd,
+            accent = accent,
+            icon = Icons.AutoMirrored.Rounded.OpenInNew,
+            filled = false,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { coordinator.openVnLiveActivityApp(item.notificationKey, item.sourcePackage) }
+        )
     }
 }
 
@@ -313,24 +293,13 @@ internal fun ExpandedOtpContent(
             style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(13.dp))
-                .background(accent)
-                .clickable { coordinator.copyOtpCodeToClipboard(item.otpCode) }
-                .padding(vertical = 9.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = OverlayOnAccent, modifier = Modifier.size(15.dp))
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = s.otpCopyBtn(item.otpCode),
-                color = OverlayOnAccent,
-                fontSize = 12.5.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
-        }
+        ExpressivePillButton(
+            label = s.otpCopyBtn(item.otpCode),
+            accent = accent,
+            icon = Icons.Rounded.ContentCopy,
+            filled = true,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { coordinator.copyOtpCodeToClipboard(item.otpCode) }
+        )
     }
 }

@@ -1254,7 +1254,7 @@ class IslandStateCoordinator(
                 if (upgradedToVooc || wattageJumped) {
                     lastWasSuperVooc = fresh.isSuperVooc
                     lastWatts = freshWatts
-                    postTransientAlert(fresh, durationMs = 4200L, forceImmediate = false)
+                    postTransientAlert(fresh, durationMs = 2000L, forceImmediate = false)
                 }
             }
         }
@@ -1333,7 +1333,7 @@ class IslandStateCoordinator(
                     isFastCharging = true,
                     estimatedWatts = null
                 ),
-                durationMs = 4500L,
+                durationMs = 2000L,
                 forceImmediate = false
             )
             Toast.makeText(context, currentStrings().toastChargeLimitReached(batteryPct), Toast.LENGTH_SHORT).show()
@@ -1891,7 +1891,7 @@ class IslandStateCoordinator(
                 isTransitTap = true,
                 isDemo = false
             ),
-            durationMs = 3400L
+            durationMs = 2200L
         )
     }
 
@@ -1908,7 +1908,7 @@ class IslandStateCoordinator(
                 isTransitTap = true,
                 isDemo = false
             ),
-            durationMs = 4400L,
+            durationMs = 2200L,
             forceImmediate = true
         )
     }
@@ -2411,9 +2411,12 @@ class IslandStateCoordinator(
                 isSuperVooc = true,
                 isFastCharging = true,
                 estimatedWatts = 80f,
-                isPlugged = true
+                isPlugged = true,
+                voltageVolts = 4.32f,
+                temperatureC = 34.8f,
+                currentAmps = 7.40f
             ),
-            durationMs = 4500L,
+            durationMs = 2000L,
             forceImmediate = true
         )
     }
@@ -2432,7 +2435,7 @@ class IslandStateCoordinator(
                 batteryPct = 92,
                 isConnected = next != null
             ),
-            durationMs = 4000L,
+            durationMs = 2000L,
             forceImmediate = true
         )
     }
@@ -2452,7 +2455,7 @@ class IslandStateCoordinator(
                     isTransitTap = true,
                     isDemo = true
                 ),
-                durationMs = 4600L,
+                durationMs = 2200L,
                 forceImmediate = true
             )
         } else {
@@ -2465,7 +2468,7 @@ class IslandStateCoordinator(
                     isTransitTap = false,
                     isDemo = true
                 ),
-                durationMs = 5200L,
+                durationMs = 2400L,
                 forceImmediate = true
             )
         }
@@ -2474,7 +2477,7 @@ class IslandStateCoordinator(
     fun triggerDemoRinger(mode: RingerModeType) {
         postTransientAlert(
             RingerIslandItem(mode = mode),
-            durationMs = 2800L,
+            durationMs = 2000L,
             forceImmediate = true
         )
     }
@@ -2506,7 +2509,7 @@ class IslandStateCoordinator(
                 ),
                 isDemo = true
             ),
-            durationMs = 6500L,
+            durationMs = currentPrefs.notificationDurationMs.toLong().coerceIn(1000L, 8000L),
             forceImmediate = true
         )
     }

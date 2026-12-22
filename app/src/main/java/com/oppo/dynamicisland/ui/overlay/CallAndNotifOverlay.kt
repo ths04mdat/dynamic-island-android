@@ -32,9 +32,6 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PictureInPictureAlt
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,8 +61,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy
 import com.oppo.dynamicisland.core.coordinator.IslandStateCoordinator
 import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
+import com.oppo.dynamicisland.core.model.AppLanguage
 import com.oppo.dynamicisland.core.model.CallIslandItem
 import com.oppo.dynamicisland.core.model.NotificationIslandItem
 import com.oppo.dynamicisland.core.model.PowerMode
@@ -79,7 +78,9 @@ internal fun CompactCallContent(
     cameraGapDp: Dp,
     hPad: Dp,
     isScreenOn: Boolean = true,
-    powerMode: PowerMode = PowerMode.BALANCED
+    powerMode: PowerMode = PowerMode.BALANCED,
+    pillWidthDp: Dp = 180.dp,
+    isSplitDual: Boolean = false
 ) {
     var elapsedMs by remember(item.startTimeMs) { mutableLongStateOf((System.currentTimeMillis() - item.startTimeMs).coerceAtLeast(0L)) }
     LaunchedEffect(item.id, item.startTimeMs) {
@@ -89,38 +90,35 @@ internal fun CompactCallContent(
         }
     }
     val callAccent = if (item.isMuted) CallRed else SuperVoocGreen
+    val isNarrow = IslandOverlayLayoutPolicy.isCompactCallNarrow(pillWidthDp.value, isSplitDual)
+    val adaptivePad = minOf(hPad.value, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(pillWidthDp.value)).dp
+    val tightTimerText = pillWidthDp.value < 140f
 
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
-        horizontalPadDp = hPad.coerceAtMost(11.dp),
+        horizontalPadDp = adaptivePad,
         left = {
-            Box(
-                modifier = Modifier
-                    .size(22.dp)
-                    .clip(CircleShape)
-                    .background(callAccent.copy(alpha = 0.22f))
-                    .border(0.75.dp, callAccent.copy(alpha = 0.50f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Call,
-                    contentDescription = null,
-                    tint = callAccent,
-                    modifier = Modifier.size(12.dp)
+            PastelIconBadge(
+                icon = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Call,
+                accent = callAccent,
+                size = if (tightTimerText) 20.dp else 22.dp,
+                iconSize = if (tightTimerText) 11.dp else 12.dp,
+                cornerRadius = 11.dp
+            )
+            if (!isNarrow) {
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = item.callerName,
+                    color = Color.White,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(modifier = Modifier.width(5.dp))
-            Text(
-                text = item.callerName,
-                color = Color.White,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
         },
         right = {
-            if (!item.isMuted) {
+            if (!isNarrow && !item.isMuted) {
                 BatteryFriendlyVisualizerBars(
                     active = isScreenOn,
                     powerMode = powerMode,
@@ -132,7 +130,7 @@ internal fun CompactCallContent(
             Text(
                 text = formatTime(elapsedMs),
                 color = callAccent,
-                fontSize = 11.2.sp,
+                fontSize = if (tightTimerText) 10.2.sp else 11.2.sp,
                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -242,10 +240,10 @@ internal fun ExpandedCallContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = topClearance, start = 16.dp, end = 16.dp, bottom = ExpandedBottomPadding),
+            .padding(top = topClearance, start = ExpandedHorizontalPadding, end = ExpandedHorizontalPadding, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Row 1: Luminous Concentric Halo Avatar + Refined Caller Hierarchy + Quick & Settings
+        // Row 1: Streamlined Pastel Call Header (no duplicate "Tap to return", no Settings gear, tone-matched Controls)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -253,143 +251,89 @@ internal fun ExpandedCallContent(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .clickable { coordinator.openCallApp(item) }
                     .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Soft concentric halo around circular avatar emblem
                 Box(
                     modifier = Modifier
-                        .size(54.dp)
+                        .size(44.dp)
                         .clip(CircleShape)
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(callAccent.copy(alpha = 0.28f), callAccent.copy(alpha = 0.04f))
-                            )
-                        ),
+                        .background(callAccent.copy(alpha = 0.16f))
+                        .border(0.85.dp, callAccent.copy(alpha = 0.36f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(46.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(callAccent.copy(alpha = 0.30f), callAccent.copy(alpha = 0.14f))
-                                )
-                            )
-                            .border(
-                                width = 1.dp,
-                                brush = Brush.verticalGradient(
-                                    listOf(Color.White.copy(alpha = 0.42f), callAccent.copy(alpha = 0.55f))
-                                ),
-                                shape = CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (item.avatarIcon != null) {
-                            Image(
-                                bitmap = item.avatarIcon.asImageBitmap(),
-                                contentDescription = item.callerName,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        } else {
-                            Icon(
-                                imageVector = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Call,
-                                contentDescription = null,
-                                tint = callAccent,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
+                    if (item.avatarIcon != null) {
+                        Image(
+                            bitmap = item.avatarIcon.asImageBitmap(),
+                            contentDescription = item.callerName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        // Subtle dark glaze so bright launcher icons blend comfortably into AMOLED dark
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.14f))
+                        )
+                    } else {
+                        Icon(
+                            imageVector = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Call,
+                            contentDescription = null,
+                            tint = callAccent,
+                            modifier = Modifier.size(21.dp)
+                        )
                     }
                 }
 
-                Spacer(modifier = Modifier.width(11.dp))
+                Spacer(modifier = Modifier.width(12.dp))
 
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.5.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(callAccent.copy(alpha = 0.18f))
-                                .border(0.7.dp, callAccent.copy(alpha = 0.42f), RoundedCornerShape(9.dp))
-                                .padding(horizontal = 6.5.dp, vertical = 1.5.dp)
-                        ) {
-                            Text(
-                                text = item.appName,
-                                color = callAccent,
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
+                        Text(
+                            text = if (durationLabel != null) "${item.appName} · $durationLabel" else "${item.appName} · ${s.incomingCall}",
+                            color = callAccent,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                         if (item.isOngoing && !item.isMuted) {
                             BatteryFriendlyVisualizerBars(
                                 active = isScreenOn,
                                 powerMode = powerMode,
                                 color = SuperVoocGreen,
-                                modifier = Modifier.width(14.dp).height(10.dp)
-                            )
-                        } else if (!item.isOngoing) {
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(SuperVoocGreen)
+                                modifier = Modifier.width(13.dp).height(9.dp)
                             )
                         }
                     }
                     Text(
                         text = item.callerName,
                         color = Color.White,
-                        fontSize = 15.5.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = (-0.2).sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = if (durationLabel != null) "$durationLabel • ${item.statusText}" else item.statusText,
-                        color = if (durationLabel != null) callAccent.copy(alpha = 0.90f) else Color.White.copy(alpha = 0.72f),
-                        fontSize = 11.sp,
-                        fontWeight = if (durationLabel != null) FontWeight.SemiBold else FontWeight.Normal,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                FrostedCircleIconButton(
-                    icon = Icons.Rounded.Widgets,
-                    tint = PastelBlueAccent,
-                    size = 28.dp,
-                    iconSize = 14.dp,
-                    highlighted = true,
-                    accent = PastelBlueAccent,
-                    contentDescription = s.openQuickPanelCd
-                ) { coordinator.openQuickActions(0) }
-
-                FrostedCircleIconButton(
-                    icon = Icons.Rounded.Settings,
-                    tint = Color.White.copy(alpha = 0.90f),
-                    size = 28.dp,
-                    iconSize = 14.dp,
-                    contentDescription = s.islandSettingsCd
-                ) { coordinator.openIslandAppSettings() }
-            }
+            ToneMatchedControlsButton(
+                accent = callAccent,
+                contentDescription = s.openQuickPanelCd,
+                size = 30.dp
+            ) { coordinator.openQuickActions(0) }
         }
 
-        // Row 2: Plush Liquid Glass Action Deck (Incoming: Decline / Answer; Ongoing: Return / Mute / End)
+        // Row 2: Streamlined Pastel Action Pills (Mic button shown ONLY when call app actually exposes Mute/Unmute!)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(9.dp),
@@ -397,188 +341,136 @@ internal fun ExpandedCallContent(
         ) {
             if (item.hasAnswerAction && !item.isOngoing) {
                 if (item.hasDeclineAction) {
-                    val declineShape = RoundedCornerShape(22.dp)
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp)
-                            .clip(declineShape)
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(CallRed.copy(alpha = 0.95f), CallRed.copy(alpha = 0.76f))
-                                )
-                            )
-                            .border(
-                                width = 0.85.dp,
-                                brush = Brush.verticalGradient(
-                                    listOf(Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0.06f))
-                                ),
-                                shape = declineShape
-                            )
-                            .clickable { coordinator.declineCall(item) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.CallEnd, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.5.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(s.declineCall, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                        }
-                    }
-                }
-                val answerShape = RoundedCornerShape(22.dp)
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(42.dp)
-                        .clip(answerShape)
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(SuperVoocGreen, SuperVoocGreen.copy(alpha = 0.82f))
-                            )
-                        )
-                        .border(
-                            width = 0.9.dp,
-                            brush = Brush.verticalGradient(
-                                listOf(Color.White.copy(alpha = 0.52f), Color.White.copy(alpha = 0.10f))
-                            ),
-                            shape = answerShape
-                        )
-                        .clickable { coordinator.answerCall(item) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Call, contentDescription = null, tint = OverlayOnAccent, modifier = Modifier.size(16.5.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(s.answerCall, color = OverlayOnAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                    }
-                }
-            } else {
-                // Ongoing Call / Google Meet: Soft Mint Return Pill + Frosted Mute Circle + Crimson End Pill
-                val returnShape = RoundedCornerShape(21.dp)
-                Row(
-                    modifier = Modifier
-                        .weight(1.3f)
-                        .height(40.dp)
-                        .clip(returnShape)
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(SuperVoocGreen.copy(alpha = 0.30f), SuperVoocGreen.copy(alpha = 0.16f))
-                            )
-                        )
-                        .border(
-                            width = 0.85.dp,
-                            brush = Brush.verticalGradient(
-                                listOf(SuperVoocGreen.copy(alpha = 0.68f), SuperVoocGreen.copy(alpha = 0.22f))
-                            ),
-                            shape = returnShape
-                        )
-                        .clickable { coordinator.openCallApp(item) }
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(15.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = s.returnToCall,
-                        color = Color.White,
-                        fontSize = 11.8.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
+                    ExpressivePillButton(
+                        label = s.declineCall,
+                        accent = CallRed,
+                        icon = Icons.Rounded.CallEnd,
+                        filled = true,
+                        modifier = Modifier.weight(1f),
+                        onClick = { coordinator.declineCall(item) }
                     )
                 }
+                ExpressivePillButton(
+                    label = s.answerCall,
+                    accent = SuperVoocGreen,
+                    icon = Icons.Rounded.Call,
+                    filled = true,
+                    modifier = Modifier.weight(1f),
+                    onClick = { coordinator.answerCall(item) }
+                )
+            } else {
+                ExpressivePillButton(
+                    label = s.returnToCall,
+                    accent = SuperVoocGreen,
+                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    filled = false,
+                    modifier = Modifier.weight(1.3f),
+                    onClick = { coordinator.openCallApp(item) }
+                )
 
-                FrostedCircleIconButton(
-                    icon = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
-                    tint = if (item.isMuted) CallRed else Color.White,
-                    size = 40.dp,
-                    iconSize = 18.dp,
-                    highlighted = item.isMuted,
-                    accent = CallRed,
-                    contentDescription = if (item.isMuted) s.unmuteMic else s.muteMic
-                ) { coordinator.toggleCallMute(item) }
+                if (item.hasMuteAction || item.isDemo) {
+                    FrostedCircleIconButton(
+                        icon = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
+                        tint = if (item.isMuted) CallRed else Color.White,
+                        size = 38.dp,
+                        iconSize = 17.dp,
+                        highlighted = item.isMuted,
+                        accent = CallRed,
+                        contentDescription = if (item.isMuted) s.unmuteMic else s.muteMic
+                    ) { coordinator.toggleCallMute(item) }
+                }
 
                 if (item.hasDeclineAction) {
-                    val endShape = RoundedCornerShape(21.dp)
-                    Box(
-                        modifier = Modifier
-                            .height(40.dp)
-                            .clip(endShape)
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(CallRed.copy(alpha = 0.95f), CallRed.copy(alpha = 0.78f))
-                                )
-                            )
-                            .border(
-                                width = 0.85.dp,
-                                brush = Brush.verticalGradient(
-                                    listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.06f))
-                                ),
-                                shape = endShape
-                            )
-                            .clickable { coordinator.declineCall(item) }
-                            .padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.CallEnd, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.5.dp))
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Text(s.endCall, color = Color.White, fontSize = 11.8.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                        }
-                    }
+                    ExpressivePillButton(
+                        label = s.endCall,
+                        accent = CallRed,
+                        icon = Icons.Rounded.CallEnd,
+                        filled = true,
+                        onClick = { coordinator.declineCall(item) }
+                    )
                 }
             }
         }
     }
 }
 
-// --- Smart Notification & App-Lock Sensitive Masking ---
+// --- Smart Notification & App-Lock Sensitive Masking (Streamlined Capsule Style) ---
 @Composable
 internal fun TransientNotificationContent(
     item: NotificationIslandItem,
     maskOnLockscreen: Boolean,
     cameraGapDp: Dp,
-    hPad: Dp
+    hPad: Dp,
+    pillWidthDp: Dp = 200.dp
 ) {
     val s = LocalIslandStrings.current
     val accent = Color(item.accentColor)
     val hidden = item.forceMaskAlways || (maskOnLockscreen && item.isSensitive)
+    val isMinimal = IslandOverlayLayoutPolicy.isCompactNotificationMinimal(pillWidthDp.value)
 
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
-        horizontalPadDp = hPad,
+        horizontalPadDp = hPad.coerceAtMost(11.dp),
         left = {
             Box(
-                modifier = Modifier.size(24.dp).clip(CircleShape).background(accent.copy(alpha = 0.22f)),
+                modifier = Modifier.size(24.dp).clip(CircleShape).background(accent.copy(alpha = 0.20f)),
                 contentAlignment = Alignment.Center
             ) {
-                val bmp = if (hidden) item.appIcon else (item.avatarIcon ?: item.appIcon)
-                if (bmp != null) {
-                    Image(bitmap = bmp.asImageBitmap(), contentDescription = item.appName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                val leftBmp = if (isMinimal) (item.appIcon ?: item.avatarIcon) else if (hidden) item.appIcon else (item.avatarIcon ?: item.appIcon)
+                if (leftBmp != null) {
+                    Image(bitmap = leftBmp.asImageBitmap(), contentDescription = item.appName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
-                    Icon(Icons.Rounded.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Rounded.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(13.5.dp))
                 }
             }
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(if (hidden) item.appName else item.senderTitle, color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!isMinimal) {
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = if (hidden) item.appName else item.senderTitle,
+                    color = Color.White,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         },
         right = {
-            Text(
-                text = if (hidden) s.sensitiveNotifShort else item.messageText,
-                color = Color.White.copy(alpha = 0.80f),
-                fontSize = 11.sp,
-                textAlign = TextAlign.End,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            if (hidden) {
-                Icon(Icons.Rounded.Lock, contentDescription = null, tint = ZoneCommsAccent, modifier = Modifier.size(13.dp))
+            if (isMinimal) {
+                if (hidden) {
+                    PastelIconBadge(
+                        icon = Icons.Rounded.Lock,
+                        accent = ZoneCommsAccent,
+                        size = 24.dp,
+                        iconSize = 13.dp,
+                        cornerRadius = 12.dp
+                    )
+                } else if (item.avatarIcon != null) {
+                    Box(
+                        modifier = Modifier.size(24.dp).clip(CircleShape).background(accent.copy(alpha = 0.20f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(bitmap = item.avatarIcon.asImageBitmap(), contentDescription = item.senderTitle, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    }
+                } else {
+                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(accent))
+                }
             } else {
-                Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(accent))
+                Text(
+                    text = if (hidden) s.sensitiveNotifShort else item.messageText,
+                    color = Color.White.copy(alpha = 0.80f),
+                    fontSize = 11.sp,
+                    textAlign = TextAlign.End,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                if (hidden) {
+                    Icon(Icons.Rounded.Lock, contentDescription = null, tint = ZoneCommsAccent, modifier = Modifier.size(13.dp))
+                } else {
+                    Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(accent))
+                }
             }
         }
     )
@@ -589,15 +481,18 @@ internal fun ExpandedNotificationContent(
     item: NotificationIslandItem,
     maskOnLockscreen: Boolean,
     coordinator: IslandStateCoordinator,
-    topClearance: Dp
+    topClearance: Dp,
+    appLanguage: AppLanguage = AppLanguage.EN_US
 ) {
     val s = LocalIslandStrings.current
     val accent = Color(item.accentColor)
     val hidden = item.forceMaskAlways || (maskOnLockscreen && item.isSensitive)
-    val willOpenFloating = coordinator.shouldOpenNotificationInFloatingWindow(item.sourcePackage)
     var showReplyInput by remember(item.id) { mutableStateOf(false) }
     var replyDraft by remember(item.id) { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
+    val timeLabel = remember(item.timestampMs, appLanguage) {
+        formatRelativeNotificationTime(item.timestampMs, System.currentTimeMillis(), appLanguage)
+    }
 
     DisposableEffect(item.id) {
         onDispose { coordinator.setReplyInputFocused(false) }
@@ -620,6 +515,7 @@ internal fun ExpandedNotificationContent(
             .padding(top = topClearance, start = ExpandedHorizontalPadding, end = ExpandedHorizontalPadding, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
+        // Streamlined header: Avatar + mini app badge on left, Sender + relative timestamp + message (tap card to open / Floating Window)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -628,23 +524,72 @@ internal fun ExpandedNotificationContent(
                 .padding(vertical = 2.dp),
             verticalAlignment = Alignment.Top
         ) {
-            Box(
-                modifier = Modifier.size(38.dp).clip(CircleShape).background(accent.copy(alpha = 0.22f)),
-                contentAlignment = Alignment.Center
-            ) {
-                val bmp = if (hidden) item.appIcon else (item.avatarIcon ?: item.appIcon)
-                if (bmp != null) {
-                    Image(bitmap = bmp.asImageBitmap(), contentDescription = item.appName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                } else {
-                    Icon(Icons.Rounded.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+            Box(modifier = Modifier.size(44.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(accent.copy(alpha = 0.20f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val mainBmp = if (hidden) item.appIcon else (item.avatarIcon ?: item.appIcon)
+                    if (mainBmp != null) {
+                        Image(
+                            bitmap = mainBmp.asImageBitmap(),
+                            contentDescription = item.appName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Icon(Icons.Rounded.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
+                    }
+                }
+                if (!hidden && item.avatarIcon != null && item.appIcon != null) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(17.dp)
+                            .clip(CircleShape)
+                            .background(AmoledBlack)
+                            .padding(1.5.dp)
+                            .clip(CircleShape)
+                    ) {
+                        Image(
+                            bitmap = item.appIcon.asImageBitmap(),
+                            contentDescription = item.appName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
+
             Spacer(modifier = Modifier.width(12.dp))
+
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (hidden) item.appName else item.senderTitle, color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("• ${item.appName}", color = ZoneCommsAccent, fontSize = 10.5.sp, maxLines = 1)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = if (hidden) item.appName else item.senderTitle,
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = timeLabel,
+                        color = Color.White.copy(alpha = 0.56f),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
                 Text(
                     text = when {
@@ -652,23 +597,13 @@ internal fun ExpandedNotificationContent(
                         hidden -> s.sensitiveNotifLockedBody
                         else -> item.messageText
                     },
-                    color = Color.White.copy(alpha = 0.86f),
-                    fontSize = 12.sp,
+                    color = Color.White.copy(alpha = 0.84f),
+                    fontSize = 12.2.sp,
                     lineHeight = 16.5.sp,
                     maxLines = if (showReplyInput) 2 else 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(modifier = Modifier.width(6.dp))
-            FrostedCircleIconButton(
-                icon = if (willOpenFloating) Icons.Rounded.PictureInPictureAlt else Icons.AutoMirrored.Rounded.OpenInNew,
-                tint = if (willOpenFloating) ZoneCommsAccent else Color.White.copy(alpha = 0.86f),
-                size = 30.dp,
-                iconSize = 15.dp,
-                highlighted = willOpenFloating,
-                accent = ZoneCommsAccent,
-                contentDescription = if (willOpenFloating) s.openFloatingCd else s.openAppCd
-            ) { coordinator.openNotification(item) }
         }
 
         if (showReplyInput && !hidden && item.canDirectReply) {
@@ -718,9 +653,23 @@ internal fun ExpandedNotificationContent(
         } else {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (item.canDirectReply && !hidden) {
-                    NotificationPillAction(Modifier.weight(1f), Icons.AutoMirrored.Rounded.Reply, s.quickReply, true, ZoneCommsAccent) { showReplyInput = true }
+                    ExpressivePillButton(
+                        label = s.quickReply,
+                        accent = ZoneCommsAccent,
+                        icon = Icons.AutoMirrored.Rounded.Reply,
+                        filled = true,
+                        modifier = Modifier.weight(1f),
+                        onClick = { showReplyInput = true }
+                    )
                 }
-                NotificationPillAction(Modifier.weight(1f), Icons.Rounded.DoneAll, s.markRead, false, ZoneCommsAccent) { coordinator.markNotificationRead(item) }
+                ExpressivePillButton(
+                    label = s.markRead,
+                    accent = ZoneCommsAccent,
+                    icon = Icons.Rounded.DoneAll,
+                    filled = false,
+                    modifier = Modifier.weight(1f),
+                    onClick = { coordinator.markNotificationRead(item) }
+                )
             }
         }
     }

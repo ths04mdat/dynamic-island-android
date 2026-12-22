@@ -42,10 +42,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -55,6 +62,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy
 import com.oppo.dynamicisland.core.coordinator.IslandStateCoordinator
 import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.i18n.stringsFor
@@ -63,12 +71,15 @@ import com.oppo.dynamicisland.core.model.BluetoothIslandItem
 import com.oppo.dynamicisland.core.model.CallIslandItem
 import com.oppo.dynamicisland.core.model.ChargingIslandItem
 import com.oppo.dynamicisland.core.model.DownloadProgressIslandItem
+import com.oppo.dynamicisland.core.model.IDLE_BORDER_OFF
+import com.oppo.dynamicisland.core.model.IDLE_BORDER_RAINBOW
 import com.oppo.dynamicisland.core.model.IslandDisplayMode
 import com.oppo.dynamicisland.core.model.IslandItem
 import com.oppo.dynamicisland.core.model.MediaIslandItem
 import com.oppo.dynamicisland.core.model.NavigationIslandItem
 import com.oppo.dynamicisland.core.model.NotificationIslandItem
 import com.oppo.dynamicisland.core.model.OtpIslandItem
+import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.core.model.QuickActionsIslandItem
 import com.oppo.dynamicisland.core.model.RingerIslandItem
 import com.oppo.dynamicisland.core.model.SleepTimerMode
@@ -82,8 +93,10 @@ import com.oppo.dynamicisland.ui.theme.IslandZonePalette
 import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.deriveZoneAmbientPair
+import com.oppo.dynamicisland.ui.theme.rainbowSpectrum
 import com.oppo.dynamicisland.ui.theme.resolveFontFamily
 import com.oppo.dynamicisland.ui.theme.resolveOverlayZonePalette
+import com.oppo.dynamicisland.ui.theme.zoneColors
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.max
@@ -125,7 +138,11 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
 
         val isSplitDual = state.displayMode == IslandDisplayMode.SPLIT_DUAL && state.secondaryItem != null
         val isIdleWithDetachedBubble = isSplitDual && state.primaryItem == null
-        val showPrivacyDots = prefs.privacyIndicatorsEnabled && (state.isCameraInUse || state.isMicInUse)
+        val effectiveMicActive = IslandOverlayLayoutPolicy.resolveEffectiveMicIndicator(
+            isMicInUse = state.isMicInUse,
+            primaryItem = state.primaryItem
+        )
+        val showPrivacyDots = prefs.privacyIndicatorsEnabled && (state.isCameraInUse || effectiveMicActive)
 
         // Independent 6-type Island profile for Home Screen vs Lock Screen!
         val profile = cal.active(state.isLocked)
@@ -160,14 +177,16 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                     targetHeight = activeIdleH.coerceIn(22f, 52f).dp
                     targetCorner = activeIdleCorner.dp
                 } else {
-                    val maxSplitPrimaryW = if (isSplitDual) 248f else 356f
-                    val minItemCompactW = when {
-                        isSplitDual -> 84f
-                        state.primaryItem is TimerIslandItem -> 232f
-                        state.primaryItem is CallIslandItem -> 218f
-                        else -> 84f
+                    val splitSideReserve = if (isSplitDual) {
+                        profile.splitBubbleSizeDp.coerceIn(28f, 56f) + profile.splitBubbleGapDp.coerceIn(2f, 28f)
+                    } else {
+                        0f
                     }
-                    targetWidth = max(profile.compactWidthDp, minItemCompactW).coerceIn(84f, maxSplitPrimaryW).dp
+                    targetWidth = IslandOverlayLayoutPolicy.resolveCompactPillWidthDp(
+                        profileCompactWidthDp = profile.compactWidthDp,
+                        isSplitDual = isSplitDual,
+                        sideReserveDp = splitSideReserve
+                    ).dp
                     targetHeight = profile.compactHeightDp.coerceIn(24f, 68f).dp
                     targetCorner = (targetHeight.value / 2f).coerceAtLeast(15f).dp
                 }
@@ -282,10 +301,44 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
             label = "splitFraction"
         )
 
+        val isPureIdleVisual = (state.displayMode == IslandDisplayMode.ALWAYS_ON_PILL || isIdleWithDetachedBubble) && !showPrivacyDots
+        val idleBorderOff = isPureIdleVisual && prefs.idleBorderColorMode == IDLE_BORDER_OFF
+        val idleBorderRainbow = isPureIdleVisual && prefs.idleBorderColorMode == IDLE_BORDER_RAINBOW
+        val idleBorderBrightness = prefs.idleBorderBrightness.coerceIn(0.15f, 1.0f)
+        val idleBorderWidth = prefs.idleBorderWidthDp.coerceIn(0.5f, 2.5f).dp
+        val idlePackColors = remember(overlayZones) { overlayZones.zoneColors() }
+        val idleRainbowColors = remember(overlayZones) { overlayZones.rainbowSpectrum() }
+        val idleRainbowMatrix = remember { android.graphics.Matrix() }
+        val idleSelectedColor = idlePackColors.getOrElse(prefs.idleBorderColorMode) { PastelBlueAccent }
+
+        // Optional slow 7-color pastel rotation ONLY when Rainbow + Motion enabled + Idle + Screen ON (0% idle drain otherwise)
+        var rainbowAngleDeg by remember { mutableFloatStateOf(0f) }
+        LaunchedEffect(idleBorderRainbow, prefs.idleBorderRainbowAnimated, isScreenOn, prefs.powerMode) {
+            if (idleBorderRainbow && prefs.idleBorderRainbowAnimated && isScreenOn) {
+                val frameMs = when (prefs.powerMode) {
+                    PowerMode.ECO -> 50L
+                    PowerMode.BALANCED -> 32L
+                    PowerMode.SMOOTH -> 20L
+                }
+                val stepDeg = when (prefs.powerMode) {
+                    PowerMode.ECO -> 2.4f
+                    PowerMode.BALANCED -> 1.8f
+                    PowerMode.SMOOTH -> 1.2f
+                }
+                while (true) {
+                    rainbowAngleDeg = (rainbowAngleDeg + stepDeg) % 360f
+                    delay(frameMs)
+                }
+            } else {
+                rainbowAngleDeg = 0f
+            }
+        }
+
         val rawAccent = state.primaryItem?.accentColor?.let { Color(it) } ?: PastelBlueAccent
         val borderColor by animateColorAsState(
             targetValue = when {
                 state.displayMode == IslandDisplayMode.HIDDEN -> Color.Transparent
+                idleBorderOff -> Color.Transparent
                 state.primaryItem is CallIslandItem -> SuperVoocGreen.copy(alpha = 0.65f)
                 state.primaryItem is ChargingIslandItem && prefs.superVoocEffectEnabled -> SuperVoocGreen.copy(alpha = 0.65f)
                 state.primaryItem is WalletPaymentIslandItem -> PastelMintSoft.copy(alpha = 0.65f)
@@ -296,7 +349,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                 state.primaryItem is UnlockIslandItem -> PastelBlueAccent.copy(alpha = 0.70f)
                 prefs.adaptiveGlowEnabled && state.primaryItem != null -> rawAccent.copy(alpha = 0.50f)
                 showPrivacyDots -> (if (state.isCameraInUse) PrivacyCamGreen else PrivacyMicOrange).copy(alpha = 0.45f)
-                else -> PastelBlueAccent.copy(alpha = 0.22f)
+                else -> idleSelectedColor.copy(alpha = idleBorderBrightness)
             },
             animationSpec = tween(220),
             label = "islandBorder"
@@ -383,33 +436,73 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                     .clip(shape)
                     .background(if (isVisibleSurface) AmoledBlack else Color.Transparent)
                     .then(
-                        if (isVisibleSurface) {
-                            Modifier.border(
-                                width = if ((state.primaryItem is ChargingIslandItem && prefs.superVoocEffectEnabled) ||
-                                    state.primaryItem is CallIslandItem ||
-                                    state.primaryItem is AlarmRingingIslandItem ||
-                                    state.primaryItem is WalletPaymentIslandItem ||
-                                    isExpandedNow
-                                ) 1.15.dp else 0.9.dp,
-                                brush = Brush.linearGradient(
-                                    colors = if (isExpandedNow) {
-                                        listOf(
-                                            Color.White.copy(alpha = 0.28f),
-                                            borderColor.copy(alpha = 0.72f),
-                                            Color.White.copy(alpha = 0.08f),
-                                            borderColor.copy(alpha = 0.42f)
-                                        )
-                                    } else {
-                                        listOf(
-                                            borderColor,
-                                            Color.White.copy(alpha = 0.16f),
-                                            borderColor.copy(alpha = 0.34f),
-                                            borderColor
-                                        )
-                                    }
-                                ),
-                                shape = shape
-                            )
+                        if (isVisibleSurface && !idleBorderOff) {
+                            if (idleBorderRainbow) {
+                                val litRainbowArgb = remember(idleRainbowColors, idleBorderBrightness) {
+                                    (idleRainbowColors + idleRainbowColors.first())
+                                        .map { it.copy(alpha = idleBorderBrightness).toArgb() }
+                                        .toIntArray()
+                                }
+                                Modifier.drawWithContent {
+                                    drawContent()
+                                    val strokePx = idleBorderWidth.toPx()
+                                    val half = strokePx / 2f
+                                    val cornerPx = (animatedCorner.toPx() - half).coerceAtLeast(0f)
+                                    val shader = android.graphics.SweepGradient(
+                                        center.x,
+                                        center.y,
+                                        litRainbowArgb,
+                                        null
+                                    )
+                                    idleRainbowMatrix.reset()
+                                    idleRainbowMatrix.setRotate(rainbowAngleDeg, center.x, center.y)
+                                    shader.setLocalMatrix(idleRainbowMatrix)
+                                    drawRoundRect(
+                                        brush = ShaderBrush(shader),
+                                        topLeft = Offset(half, half),
+                                        size = Size(size.width - strokePx, size.height - strokePx),
+                                        cornerRadius = CornerRadius(cornerPx, cornerPx),
+                                        style = Stroke(width = strokePx)
+                                    )
+                                }
+                            } else {
+                                val resolvedWidth = when {
+                                    isPureIdleVisual -> idleBorderWidth
+                                    (state.primaryItem is ChargingIslandItem && prefs.superVoocEffectEnabled) ||
+                                        state.primaryItem is CallIslandItem ||
+                                        state.primaryItem is AlarmRingingIslandItem ||
+                                        state.primaryItem is WalletPaymentIslandItem ||
+                                        isExpandedNow -> 1.15.dp
+                                    else -> 0.9.dp
+                                }
+                                val idleHighlightWhite = (0.14f + idleBorderBrightness * 0.36f).coerceIn(0.14f, 0.50f)
+                                Modifier.border(
+                                    width = resolvedWidth,
+                                    brush = Brush.linearGradient(
+                                        colors = when {
+                                            isExpandedNow -> listOf(
+                                                Color.White.copy(alpha = 0.28f),
+                                                borderColor.copy(alpha = 0.72f),
+                                                Color.White.copy(alpha = 0.08f),
+                                                borderColor.copy(alpha = 0.42f)
+                                            )
+                                            isPureIdleVisual -> listOf(
+                                                borderColor,
+                                                Color.White.copy(alpha = idleHighlightWhite),
+                                                borderColor.copy(alpha = (idleBorderBrightness * 0.65f).coerceIn(0.10f, 1f)),
+                                                borderColor
+                                            )
+                                            else -> listOf(
+                                                borderColor,
+                                                Color.White.copy(alpha = 0.16f),
+                                                borderColor.copy(alpha = 0.34f),
+                                                borderColor
+                                            )
+                                        }
+                                    ),
+                                    shape = shape
+                                )
+                            }
                         } else {
                             Modifier
                         }
@@ -525,7 +618,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                 isScreenOn = isScreenOn,
                                 showPrivacyDots = showPrivacyDots,
                                 cameraActive = state.isCameraInUse,
-                                micActive = state.isMicInUse,
+                                micActive = effectiveMicActive,
                                 coordinator = coordinator,
                                 batteryPct = state.batteryPct,
                                 isCharging = state.isCharging,
@@ -541,7 +634,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                         isScreenOn = isScreenOn,
                                         showPrivacyDots = showPrivacyDots,
                                         cameraActive = state.isCameraInUse,
-                                        micActive = state.isMicInUse,
+                                        micActive = effectiveMicActive,
                                         coordinator = coordinator,
                                         batteryPct = state.batteryPct,
                                         isCharging = state.isCharging,
@@ -557,11 +650,33 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                             isScreenOn = isScreenOn,
                                             powerMode = prefs.powerMode
                                         )
-                                        is CallIslandItem -> CompactCallContent(item, cameraGapDp, pillHorizontalPad, isScreenOn, prefs.powerMode)
+                                        is CallIslandItem -> CompactCallContent(
+                                            item = item,
+                                            cameraGapDp = cameraGapDp,
+                                            hPad = pillHorizontalPad,
+                                            isScreenOn = isScreenOn,
+                                            powerMode = prefs.powerMode,
+                                            pillWidthDp = targetWidth,
+                                            isSplitDual = isSplitDual
+                                        )
                                         is AlarmRingingIslandItem -> CompactAlarmRingingContent(item, cameraGapDp, pillHorizontalPad)
-                                        is TimerIslandItem -> CompactTimerContent(item, cameraGapDp, pillHorizontalPad, isSplitDual)
+                                        is TimerIslandItem -> CompactTimerContent(
+                                            item = item,
+                                            cameraGapDp = cameraGapDp,
+                                            hPad = pillHorizontalPad,
+                                            isSplitDual = isSplitDual,
+                                            pillWidthDp = targetWidth
+                                        )
                                         is NavigationIslandItem -> CompactNavigationContent(item, cameraGapDp, pillHorizontalPad)
-                                        is DownloadProgressIslandItem -> CompactDownloadContent(item, cameraGapDp, pillHorizontalPad, isScreenOn, prefs.powerMode)
+                                        is DownloadProgressIslandItem -> CompactDownloadContent(
+                                            item = item,
+                                            cameraGapDp = cameraGapDp,
+                                            hPad = pillHorizontalPad,
+                                            isScreenOn = isScreenOn,
+                                            powerMode = prefs.powerMode,
+                                            pillWidthDp = targetWidth,
+                                            isSplitDual = isSplitDual
+                                        )
                                         is VnLiveActivityIslandItem -> CompactVnLiveActivityContent(item, cameraGapDp, pillHorizontalPad)
                                         else -> Box(modifier = Modifier.fillMaxSize())
                                     }
@@ -571,7 +686,13 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                 when (item) {
                                     is UnlockIslandItem -> TransientUnlockContent(cameraGapDp, pillHorizontalPad)
                                     is CallIslandItem -> TransientCallContent(item, coordinator, cameraGapDp, pillHorizontalPad)
-                                    is NotificationIslandItem -> TransientNotificationContent(item, shouldMaskLockscreen, cameraGapDp, pillHorizontalPad)
+                                    is NotificationIslandItem -> TransientNotificationContent(
+                                        item = item,
+                                        maskOnLockscreen = shouldMaskLockscreen,
+                                        cameraGapDp = cameraGapDp,
+                                        hPad = pillHorizontalPad,
+                                        pillWidthDp = targetWidth
+                                    )
                                     is ChargingIslandItem -> TransientChargingContent(item, prefs.superVoocEffectEnabled, cameraGapDp, pillHorizontalPad)
                                     is BluetoothIslandItem -> TransientBluetoothContent(item, cameraGapDp, pillHorizontalPad)
                                     is RingerIslandItem -> TransientRingerContent(item, cameraGapDp, pillHorizontalPad)
@@ -588,7 +709,8 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                         item = item,
                                         maskOnLockscreen = shouldMaskLockscreen,
                                         coordinator = coordinator,
-                                        topClearance = expandedTopClearance
+                                        topClearance = expandedTopClearance,
+                                        appLanguage = prefs.appLanguage
                                     )
                                     is MediaIslandItem -> ExpandedMediaContent(
                                         item = item,
@@ -705,7 +827,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                         ) {
                             PrivacyGlowDots(
                                 cameraActive = state.isCameraInUse,
-                                micActive = state.isMicInUse,
+                                micActive = effectiveMicActive,
                                 dotSize = if (state.displayMode == IslandDisplayMode.EXPANDED) 6.5.dp else 5.dp
                             )
                         }
