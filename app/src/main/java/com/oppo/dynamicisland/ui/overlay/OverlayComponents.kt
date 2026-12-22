@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 
 import android.content.BroadcastReceiver
@@ -288,7 +290,7 @@ internal fun EarbudsMiniChip(
             color = tint,
             fontSize = 9.2.sp,
             fontWeight = FontWeight.Bold,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -336,7 +338,7 @@ internal fun WeatherMiniBadge(
             color = tint,
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             maxLines = 1
         )
     }
@@ -375,7 +377,7 @@ internal fun MiniCircularRingBadge(
             color = color,
             fontSize = 11.2.sp,
             fontWeight = FontWeight.Bold,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             maxLines = 1,
             softWrap = false
         )

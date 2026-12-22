@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.screens
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 
 import androidx.compose.foundation.background
@@ -257,7 +259,7 @@ fun ModulesTab(
                                     text = if (pct == 0) s.autoCollapseOff else "$pct%",
                                     fontSize = 10.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                    style = tabularTextStyle(),
                                     color = if (selected) OppoOnPrimary else OppoTextPrimary,
                                     maxLines = 1
                                 )

@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 
 import android.graphics.Bitmap
@@ -117,7 +119,7 @@ private fun QuickActionsNetSpeedBadge(coordinator: IslandStateCoordinator) {
             color = PastelBlueAccent,
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             maxLines = 1
         )
     }
@@ -289,7 +291,7 @@ internal fun ExpandedQuickActionsContent(
                                 color = batteryColor,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                style = tabularTextStyle(),
                                 maxLines = 1,
                                 softWrap = false
                             )
@@ -338,7 +340,7 @@ internal fun ExpandedQuickActionsContent(
                                     color = ZoneWeatherAccent,
                                     fontSize = 9.2.sp,
                                     fontWeight = FontWeight.Bold,
-                                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                    style = tabularTextStyle(),
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -812,7 +814,7 @@ private fun QuickControlsPage(
                 color = Color.White.copy(alpha = 0.85f),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 textAlign = TextAlign.End,
                 modifier = Modifier.width(34.dp)
             )
@@ -851,7 +853,7 @@ private fun QuickControlsPage(
                 color = WarmAmber,
                 fontSize = if (isAutoBrightness && canWriteBrightness) 9.8.sp else 11.sp,
                 fontWeight = FontWeight.SemiBold,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 textAlign = TextAlign.End,
                 modifier = Modifier.width(34.dp).clickable {
                     if (!canWriteBrightness) coordinator.requestBrightnessPermissionFromOverlay()
@@ -962,7 +964,7 @@ private fun QuickCalendarAgendaPage(
                             color = ZoneTimeAccent,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                            style = tabularTextStyle(),
                             maxLines = 1
                         )
                         if (weekMode && weekOffset == 0) {
@@ -1023,7 +1025,7 @@ private fun QuickCalendarAgendaPage(
                     color = ZoneTimeAccent,
                     fontSize = 9.5.sp,
                     fontWeight = FontWeight.Bold,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     maxLines = 1
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -1310,7 +1312,7 @@ private fun CalendarEventRow(
             color = barColor,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             modifier = Modifier.width(if (ev.hasExplicitEnd || ev.allDay) 66.dp else 44.dp),
             maxLines = 1
         )

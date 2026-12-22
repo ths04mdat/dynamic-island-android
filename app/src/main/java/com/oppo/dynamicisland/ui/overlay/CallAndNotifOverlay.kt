@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
 import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
@@ -126,7 +128,7 @@ internal fun CompactCallContent(
                 text = formatTime(elapsedMs),
                 color = callAccent,
                 fontSize = if (tightTimerText) 10.2.sp else 11.2.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false
@@ -283,7 +285,7 @@ internal fun ExpandedCallContent(
                             color = callAccent,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
-                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                            style = tabularTextStyle(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )

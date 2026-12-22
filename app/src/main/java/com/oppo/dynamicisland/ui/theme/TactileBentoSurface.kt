@@ -340,7 +340,7 @@ fun TactileZoneBadge(
             fontSize = 10.5.sp,
             fontWeight = FontWeight.Bold,
             color = tint,
-            style = if (tabular) TextStyle(fontFeatureSettings = TABULAR_NUMS) else TextStyle.Default,
+            style = if (tabular) tabularTextStyle() else TextStyle(fontFamily = LocalIslandFontFamily.current),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

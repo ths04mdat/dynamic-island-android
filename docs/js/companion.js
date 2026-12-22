@@ -621,7 +621,7 @@
         ${accordionCard(4, 'openFull', pal.z7, s.secExpandedState, `${Math.round(prof.expandedWidthDp)}×${Math.round(prof.expandedHeightDp)} dp`, st.runtime.isExpanded ? s.btnCollapse : s.btnTestExpand, 'toggle-expand-preview', '', `
           ${sliderRow(s.offsetX, Math.round(prof.expandedOffsetXDp) + ' dp', prof.expandedOffsetXDp, -40, 40, 1, `cal:${profKey}:expandedOffsetXDp`, pal.z7)}
           ${sliderRow(s.offsetY, Math.round(prof.expandedOffsetYDp) + ' dp', prof.expandedOffsetYDp, 0, 72, 1, `cal:${profKey}:expandedOffsetYDp`, pal.z7)}
-          ${sliderRow(s.expandedWidth, Math.round(prof.expandedWidthDp) + ' dp', prof.expandedWidthDp, 140, 348, 2, `cal:${profKey}:expandedWidthDp`, pal.z7)}
+          ${sliderRow(s.expandedWidth, Math.round(prof.expandedWidthDp) + ' dp', prof.expandedWidthDp, 140, 440, 2, `cal:${profKey}:expandedWidthDp`, pal.z7)}
           ${sliderRow(s.expandedHeight, Math.round(prof.expandedHeightDp) + ' dp', prof.expandedHeightDp, 76, 320, 2, `cal:${profKey}:expandedHeightDp`, pal.z7)}
           ${sliderRow(s.expandedCornerRadius, Math.round(prof.expandedCornerRadiusDp) + ' dp', prof.expandedCornerRadiusDp, 8, 48, 1, `cal:${profKey}:expandedCornerRadiusDp`, pal.z7)}
           <button type="button" class="c-outline-btn" style="--ob-c:${pal.z7};" data-cact="sync-idle-pos" data-val="${profKey}:expanded">${esc(s.copyFromIdle)}</button>

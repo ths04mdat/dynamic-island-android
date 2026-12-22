@@ -2070,7 +2070,7 @@ button {
   border-color: var(--sw-c, var(--z1));
 }
 .c-switch.on i {
-  transform: translateX(19px);
+  transform: translateX(19.5px);
   background: var(--sw-c, var(--z1));
 }
 

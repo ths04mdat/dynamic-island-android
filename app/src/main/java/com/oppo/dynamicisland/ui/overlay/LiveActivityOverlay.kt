@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 
 import androidx.compose.animation.core.animateDpAsState
@@ -120,7 +122,7 @@ internal fun CompactTimerContent(
                 text = formatTime(item.remainingOrElapsedMs),
                 color = accent,
                 fontSize = if (tightTimerText) 10.2.sp else 11.5.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false
@@ -202,7 +204,7 @@ internal fun ExpandedTimerContent(
                         },
                         color = Color.White.copy(alpha = 0.65f),
                         fontSize = 11.sp,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -213,7 +215,7 @@ internal fun ExpandedTimerContent(
                 text = formatTime(item.remainingOrElapsedMs),
                 color = accent,
                 fontSize = 24.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.ExtraBold
             )
         }
@@ -259,7 +261,7 @@ internal fun ExpandedTimerContent(
                         color = if (item.focusMuteActive) Color.White else Color.White.copy(alpha = 0.70f),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -286,7 +288,7 @@ internal fun ExpandedTimerContent(
                         color = accent,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                        style = tabularTextStyle()
                     )
                 }
             }
@@ -503,7 +505,7 @@ internal fun CompactDownloadContent(
                     color = accent,
                     fontSize = if (tightPctText) 10.sp else 11.sp,
                     fontWeight = FontWeight.Bold,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     maxLines = 1,
                     softWrap = false
                 )
@@ -559,7 +561,7 @@ internal fun ExpandedDownloadContent(
                         color = Color.White,
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.Bold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

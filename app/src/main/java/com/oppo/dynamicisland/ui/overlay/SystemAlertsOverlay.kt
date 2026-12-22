@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 
 import androidx.compose.animation.animateColorAsState
@@ -143,7 +145,7 @@ internal fun AlwaysOnPillContent(
                         text = netSpeed.formatCompact(),
                         color = Color.White.copy(alpha = 0.78f),
                         fontSize = idleFontSp,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = false
@@ -164,7 +166,7 @@ internal fun AlwaysOnPillContent(
                             text = "--°C",
                             color = Color.White.copy(alpha = 0.65f),
                             fontSize = idleFontSp,
-                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                            style = tabularTextStyle(),
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             softWrap = false
@@ -195,7 +197,7 @@ internal fun AlwaysOnPillContent(
                         text = clockText,
                         color = Color.White.copy(alpha = 0.82f),
                         fontSize = idleFontSp,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = false
@@ -221,7 +223,7 @@ internal fun AlwaysOnPillContent(
                 text = "$batteryPct%",
                 color = batteryTint,
                 fontSize = idleFontSp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 softWrap = false
@@ -332,7 +334,7 @@ internal fun TransientChargingContent(
                     color = accent,
                     fontSize = if (pillWidthDp.value < 145f) 10.sp else 11.2.sp,
                     fontWeight = FontWeight.Bold,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     maxLines = 1,
                     softWrap = false
                 )
@@ -397,7 +399,7 @@ internal fun ExpandedChargingContent(
                     text = "${item.batteryPct}%",
                     color = accent,
                     fontSize = 16.sp,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1
                 )
@@ -409,7 +411,7 @@ internal fun ExpandedChargingContent(
                         text = item.voltageVolts?.let { "%.1f V".format(it) } ?: "—",
                         color = Color.White.copy(alpha = 0.90f),
                         fontSize = 11.5.sp,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
                     )
@@ -417,7 +419,7 @@ internal fun ExpandedChargingContent(
                         text = item.temperatureC?.let { "%.1f°C".format(it) } ?: "—",
                         color = Color.White.copy(alpha = 0.72f),
                         fontSize = 11.5.sp,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         fontWeight = FontWeight.Medium,
                         maxLines = 1
                     )
@@ -430,7 +432,7 @@ internal fun ExpandedChargingContent(
                         text = item.currentAmps?.let { "≈ %.2f A".format(it) } ?: "—",
                         color = Color.White.copy(alpha = 0.90f),
                         fontSize = 11.5.sp,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
                     )
@@ -438,7 +440,7 @@ internal fun ExpandedChargingContent(
                         text = item.estimatedWatts?.let { "${it.roundToInt()} W" } ?: "—",
                         color = accent,
                         fontSize = 11.5.sp,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
@@ -510,7 +512,7 @@ internal fun TransientBluetoothContent(
                         color = ringColor,
                         fontSize = if (pillWidthDp.value < 145f) 10.sp else 11.2.sp,
                         fontWeight = FontWeight.Bold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         maxLines = 1,
                         softWrap = false
                     )
@@ -571,7 +573,7 @@ internal fun ExpandedBluetoothContent(
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             item.batteryPct?.let { pct ->
-                Text("$pct%", color = tint, fontSize = 20.sp, style = TextStyle(fontFeatureSettings = TABULAR_NUMS), fontWeight = FontWeight.ExtraBold)
+                Text("$pct%", color = tint, fontSize = 20.sp, style = tabularTextStyle(), fontWeight = FontWeight.ExtraBold)
             }
             ToneMatchedControlsButton(
                 accent = tint,
@@ -672,7 +674,7 @@ internal fun TransientWalletContent(item: WalletPaymentIslandItem, cameraGapDp: 
                 text = item.amountText,
                 color = payColor,
                 fontSize = 11.5.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -732,7 +734,7 @@ internal fun ExpandedWalletContent(
                 }
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text(item.amountText, color = payGreen, fontSize = 15.5.sp, style = TextStyle(fontFeatureSettings = TABULAR_NUMS), fontWeight = FontWeight.ExtraBold)
+                Text(item.amountText, color = payGreen, fontSize = 15.5.sp, style = tabularTextStyle(), fontWeight = FontWeight.ExtraBold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = if (item.isProcessing) ChalkIcons.Contactless else ChalkIcons.CheckCircle,
@@ -830,7 +832,7 @@ internal fun CompactAlarmRingingContent(
                 color = Color.White,
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.ExtraBold,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 maxLines = 1
             )
         },
@@ -925,7 +927,7 @@ internal fun ExpandedAlarmRingingContent(
                         color = Color.White,
                         fontSize = 23.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         maxLines = 1
                     )
                     Text(

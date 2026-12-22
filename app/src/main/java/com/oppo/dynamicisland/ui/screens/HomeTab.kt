@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.screens
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 
 import androidx.compose.foundation.background
@@ -289,7 +291,7 @@ fun HomeTab(
                             },
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Bold,
-                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                            style = tabularTextStyle(),
                             color = Color.White.copy(alpha = 0.80f),
                             maxLines = 1
                         )
@@ -324,14 +326,10 @@ fun HomeTab(
                         )
                     }
                     Spacer(modifier = Modifier.width(10.dp))
-                    Switch(
+                    ChalkSwitch(
                         checked = prefs.masterEnabled,
-                        onCheckedChange = onToggleMaster,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = OppoOnPrimary,
-                            checkedTrackColor = modeBadgeColor,
-                            checkedBorderColor = modeBadgeColor
-                        )
+                        accent = modeBadgeColor,
+                        onCheckedChange = onToggleMaster
                     )
                 }
 
@@ -413,7 +411,7 @@ fun HomeTab(
                             },
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                            style = tabularTextStyle(),
                             color = if (uiState.isBankingPaused) PastelGreen else OppoTextPrimary,
                             modifier = Modifier.weight(1f)
                         )
@@ -879,7 +877,7 @@ private fun QuickPillChip(
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             color = OppoTextPrimary,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis

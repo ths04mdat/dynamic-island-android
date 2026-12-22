@@ -1,6 +1,8 @@
 package com.oppo.dynamicisland.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -19,6 +21,19 @@ import com.oppo.dynamicisland.core.model.AppFontPreset
  * without horizontal jitter while staying inside IBM Plex Sans (0 extra mono font bloat!).
  */
 const val TABULAR_NUMS = "tnum"
+
+/**
+ * Pure JVM-testable helper guaranteeing tabular numerals NEVER drop the active app fontFamily
+ * back to Android system Roboto.
+ */
+fun buildTabularTextStyle(fontFamily: FontFamily): TextStyle = TextStyle(
+    fontFamily = fontFamily,
+    fontFeatureSettings = TABULAR_NUMS
+)
+
+@Composable
+@ReadOnlyComposable
+fun tabularTextStyle(): TextStyle = buildTabularTextStyle(LocalIslandFontFamily.current)
 
 @OptIn(ExperimentalTextApi::class)
 val IbmPlexSansFontFamily: FontFamily = FontFamily(

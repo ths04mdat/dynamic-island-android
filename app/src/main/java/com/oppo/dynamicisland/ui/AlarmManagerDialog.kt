@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 
 import android.app.Activity
@@ -339,7 +341,7 @@ fun AlarmManagerDialog(
                                 color = accent,
                                 fontSize = 26.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                                style = tabularTextStyle()
                             )
                         }
 
@@ -367,7 +369,7 @@ fun AlarmManagerDialog(
                                         color = if (sel) OppoOnPrimary else OppoTextPrimary,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                                        style = tabularTextStyle()
                                     )
                                 }
                             }
@@ -514,13 +516,10 @@ fun AlarmManagerDialog(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(s.alarmVibrateLabel, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
                             }
-                            Switch(
+                            com.oppo.dynamicisland.ui.screens.ChalkSwitch(
                                 checked = vibrate,
-                                onCheckedChange = { vibrate = it },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = OppoOnPrimary,
-                                    checkedTrackColor = accent
-                                )
+                                accent = accent,
+                                onCheckedChange = { vibrate = it }
                             )
                         }
 
@@ -623,7 +622,7 @@ fun AlarmManagerDialog(
                                             color = if (alarm.enabled) OppoTextPrimary else OppoTextSecondary,
                                             fontSize = 20.sp,
                                             fontWeight = FontWeight.ExtraBold,
-                                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                                            style = tabularTextStyle()
                                         )
                                         if (alarm.label.isNotBlank()) {
                                             Text(
@@ -662,13 +661,10 @@ fun AlarmManagerDialog(
                                         }
                                     }
                                 }
-                                Switch(
+                                com.oppo.dynamicisland.ui.screens.ChalkSwitch(
                                     checked = alarm.enabled,
-                                    onCheckedChange = { onToggleAlarm(alarm.id, it) },
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = OppoOnPrimary,
-                                        checkedTrackColor = accent
-                                    )
+                                    accent = accent,
+                                    onCheckedChange = { onToggleAlarm(alarm.id, it) }
                                 )
                                 IconButton(
                                     onClick = { onDeleteAlarm(alarm.id) },

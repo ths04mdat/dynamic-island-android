@@ -151,18 +151,15 @@ fun WeatherCityPickerDialog(
                             color = OppoTextSecondary
                         )
                     }
-                    Switch(
+                    com.oppo.dynamicisland.ui.screens.ChalkSwitch(
                         checked = useDeviceLocation,
+                        accent = ZoneWeather,
                         onCheckedChange = { enable ->
                             onToggleUseLocation(enable)
                             if (enable && !hasLocationPermission) {
                                 onRequestLocationPermission()
                             }
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = OppoOnPrimary,
-                            checkedTrackColor = ZoneWeather
-                        )
+                        }
                     )
                 }
 

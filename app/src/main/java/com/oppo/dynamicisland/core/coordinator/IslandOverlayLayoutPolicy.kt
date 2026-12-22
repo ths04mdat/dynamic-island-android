@@ -11,10 +11,16 @@ object IslandOverlayLayoutPolicy {
     const val MIN_COMPACT_WIDTH_DP = 84f
     const val MAX_COMPACT_SINGLE_WIDTH_DP = 356f
     const val MAX_COMPACT_SPLIT_PRIMARY_WIDTH_DP = 248f
+    const val MIN_EXPANDED_WIDTH_DP = 140f
+    const val MAX_EXPANDED_WIDTH_DP = 440f
+    const val MAX_NOTIF_WIDTH_DP = 420f
     const val NARROW_CALL_THRESHOLD_DP = 180f
     const val NARROW_TIMER_THRESHOLD_DP = 185f
     const val NARROW_DOWNLOAD_THRESHOLD_DP = 185f
     const val MINIMAL_NOTIF_THRESHOLD_DP = 190f
+
+    fun resolveExpandedWidthDp(profileExpandedWidthDp: Float): Float =
+        profileExpandedWidthDp.coerceIn(MIN_EXPANDED_WIDTH_DP, MAX_EXPANDED_WIDTH_DP)
 
     /**
      * Strictly honors the user's calibrated compact width without hardcoded 218dp/232dp floors,

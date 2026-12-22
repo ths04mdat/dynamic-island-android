@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 import com.oppo.dynamicisland.ui.screens.ChalkRailwaySlider
 import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
@@ -349,7 +351,7 @@ internal fun ExpandedMediaContent(
                                 text = "$batteryPct%",
                                 color = accent,
                                 fontSize = 9.2.sp,
-                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                style = tabularTextStyle(),
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 softWrap = false
@@ -468,7 +470,7 @@ internal fun ExpandedMediaContent(
                 text = formatTime(livePositionMs),
                 color = Color.White.copy(alpha = 0.78f),
                 fontSize = 10.5.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                style = tabularTextStyle()
             )
             Spacer(modifier = Modifier.width(8.dp))
             ChalkRailwaySlider(
@@ -491,7 +493,7 @@ internal fun ExpandedMediaContent(
                 text = formatTime(durationSafe),
                 color = Color.White.copy(alpha = 0.78f),
                 fontSize = 10.5.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                style = tabularTextStyle()
             )
         }
 
@@ -616,7 +618,7 @@ internal fun ExpandedMediaContent(
                 text = "${(volumeFrac * 100).roundToInt()}%",
                 color = accent.copy(alpha = 0.92f),
                 fontSize = 9.5.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.End,
                 modifier = Modifier.width(28.dp)
@@ -885,7 +887,7 @@ private fun LyricMicroChip(
             text = label,
             color = if (highlighted) accent else Color.White.copy(alpha = 0.68f),
             fontSize = 8.5.sp,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             fontWeight = FontWeight.Bold,
             maxLines = 1
         )
@@ -923,7 +925,7 @@ private fun MediaSleepTimerBar(
                 text = formatTime(remainingMs),
                 color = accent,
                 fontSize = 9.5.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.Bold
             )
         }
@@ -1012,7 +1014,7 @@ private fun MediaPlayQueueDrawer(
                     text = "${tracks.size}",
                     color = Color.White.copy(alpha = 0.58f),
                     fontSize = 9.5.sp,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     fontWeight = FontWeight.Bold
                 )
             }

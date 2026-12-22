@@ -1,5 +1,9 @@
 package com.oppo.dynamicisland.ui
 
+import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
+
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 
 import android.app.DatePickerDialog
@@ -278,7 +282,7 @@ fun QuickCalendarEventDialog(
                         color = selectedSwatch,
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.Bold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         modifier = Modifier.width(70.dp),
                         maxLines = 1
                     )
@@ -315,7 +319,7 @@ fun QuickCalendarEventDialog(
                         text = String.format(Locale.US, "%02d/%02d", selectedDate.dayOfMonth, selectedDate.monthValue),
                         color = Color.White.copy(alpha = 0.52f),
                         fontSize = 10.sp,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                        style = tabularTextStyle()
                     )
                 }
 
@@ -427,7 +431,7 @@ fun QuickCalendarEventDialog(
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = selectedSwatch,
-                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                            style = tabularTextStyle()
                         )
                     }
 
@@ -469,7 +473,7 @@ fun QuickCalendarEventDialog(
                                 color = selectedSwatch,
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                style = tabularTextStyle(),
                                 maxLines = 1
                             )
                         }
@@ -516,7 +520,7 @@ fun QuickCalendarEventDialog(
                                 color = selectedSwatch,
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                style = tabularTextStyle(),
                                 maxLines = 1
                             )
                         }
@@ -972,7 +976,7 @@ fun QuickCalendarEventDialog(
                                         text = sub,
                                         color = OppoTextSecondary,
                                         fontSize = 10.sp,
-                                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                        style = tabularTextStyle(),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -1042,7 +1046,7 @@ private fun QuickFormChip(
             color = if (selected) OppoOnPrimary else OppoTextPrimary,
             fontSize = 10.5.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            style = if (tabular) TextStyle(fontFeatureSettings = TABULAR_NUMS) else TextStyle.Default,
+            style = if (tabular) tabularTextStyle() else TextStyle(fontFamily = LocalIslandFontFamily.current),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

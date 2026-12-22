@@ -202,13 +202,13 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                     targetHeight = profile.systemHeightDp.coerceIn(26f, 68f).dp
                     targetCorner = (targetHeight.value / 2f).coerceAtLeast(16f).dp
                 } else {
-                    targetWidth = profile.notifWidthDp.coerceIn(100f, 356f).dp
+                    targetWidth = profile.notifWidthDp.coerceIn(100f, IslandOverlayLayoutPolicy.MAX_NOTIF_WIDTH_DP).dp
                     targetHeight = profile.notifHeightDp.coerceIn(26f, 96f).dp
                     targetCorner = (targetHeight.value / 2f).coerceAtLeast(18f).dp
                 }
             }
             IslandDisplayMode.EXPANDED -> {
-                targetWidth = profile.expandedWidthDp.coerceIn(140f, 356f).dp
+                targetWidth = IslandOverlayLayoutPolicy.resolveExpandedWidthDp(profile.expandedWidthDp).dp
                 val userExpandedH = profile.expandedHeightDp.coerceIn(76f, 340f)
                 targetHeight = when (val p = state.primaryItem) {
                     is NotificationIslandItem -> max(userExpandedH, if (state.isReplyInputFocused) 222f else 174f).dp

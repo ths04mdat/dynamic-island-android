@@ -89,7 +89,7 @@
         }
         break;
       case 'EXPANDED': {
-        w = Math.min(348, Math.max(140, prof.expandedWidthDp));
+        w = Math.min(364, Math.max(140, prof.expandedWidthDp));
         const baseH = Math.min(340, Math.max(76, prof.expandedHeightDp));
         const item = disp.primary;
         if (item?.type === 'notification') h = Math.max(baseH, r.isReplyInputOpen ? 226 : 176);

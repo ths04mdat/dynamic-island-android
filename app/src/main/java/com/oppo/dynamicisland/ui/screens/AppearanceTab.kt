@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.screens
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 
 import androidx.compose.animation.AnimatedVisibility
@@ -188,7 +190,7 @@ fun AppearanceTab(
                                 fontSize = 12.sp,
                                 color = ZoneSystem,
                                 fontWeight = FontWeight.Bold,
-                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                                style = tabularTextStyle()
                             )
                             if (isLock) {
                                 Text(
@@ -388,7 +390,13 @@ fun AppearanceTab(
                     CompactSliderRow(s.offsetY, "${profile.expandedOffsetYDp.roundToInt()} dp", profile.expandedOffsetYDp, 0f..72f, ZoneStyle) { v ->
                         updateProfile { it.copy(expandedOffsetYDp = v) }
                     }
-                    CompactSliderRow(s.expandedWidth, "${profile.expandedWidthDp.roundToInt()} dp", profile.expandedWidthDp, 140f..356f, ZoneStyle) { v ->
+                    CompactSliderRow(
+                        s.expandedWidth,
+                        "${profile.expandedWidthDp.roundToInt()} dp",
+                        profile.expandedWidthDp,
+                        com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MIN_EXPANDED_WIDTH_DP..com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MAX_EXPANDED_WIDTH_DP,
+                        ZoneStyle
+                    ) { v ->
                         updateProfile { it.copy(expandedWidthDp = v) }
                     }
                     CompactSliderRow(s.expandedHeight, "${profile.expandedHeightDp.roundToInt()} dp", profile.expandedHeightDp, 76f..320f, ZoneStyle) { v ->
@@ -611,7 +619,7 @@ private fun IslandStyleAccordionCard(
                 Text(
                     text = summary,
                     fontSize = 10.5.sp,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     color = OppoTextSecondary,
                     maxLines = 1
                 )
@@ -784,7 +792,7 @@ private fun SpringPresetCard(
             text = subtitle,
             fontSize = 9.5.sp,
             fontWeight = FontWeight.SemiBold,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             color = if (selected) accent else OppoTextSecondary
         )
     }

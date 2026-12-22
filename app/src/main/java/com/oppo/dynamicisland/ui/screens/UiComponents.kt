@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.screens
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -155,8 +157,19 @@ fun GroupDivider() {
     }
 }
 
+internal object ChalkSwitchGeometry {
+    const val TRACK_WIDTH_DP = 50f
+    const val TRACK_HEIGHT_DP = 28f
+    const val THUMB_SIZE_DP = 21f
+    const val EDGE_PAD_DP = 3.5f
+
+    fun thumbOffsetDp(checked: Boolean): Float =
+        if (checked) TRACK_WIDTH_DP - THUMB_SIZE_DP - EDGE_PAD_DP else EDGE_PAD_DP
+}
+
 /**
  * Hand-drawn Chalk Toggle Switch (dashed track when OFF, solid pastel-chalk rail + rimmed thumb when ON).
+ * Uses symmetric left/right edge padding (3.5dp) from ChalkSwitchGeometry so ON reaches 100% right flush.
  */
 @Composable
 fun ChalkSwitch(
@@ -186,14 +199,14 @@ fun ChalkSwitch(
         label = "chalkSwitchThumb"
     )
     val thumbOffset by animateDpAsState(
-        targetValue = if (checked) 22.dp else 3.dp,
+        targetValue = ChalkSwitchGeometry.thumbOffsetDp(checked).dp,
         animationSpec = tween(170),
         label = "chalkSwitchOffset"
     )
 
     Box(
         modifier = Modifier
-            .size(width = 50.dp, height = 28.dp)
+            .size(width = ChalkSwitchGeometry.TRACK_WIDTH_DP.dp, height = ChalkSwitchGeometry.TRACK_HEIGHT_DP.dp)
             .clip(CircleShape)
             .background(trackBg)
             .chalkDashedBorder(
@@ -209,7 +222,7 @@ fun ChalkSwitch(
         Box(
             modifier = Modifier
                 .offset(x = thumbOffset)
-                .size(21.dp)
+                .size(ChalkSwitchGeometry.THUMB_SIZE_DP.dp)
                 .clip(CircleShape)
                 .background(thumbColor)
         )
@@ -452,7 +465,7 @@ fun SettingActionRow(
                     fontSize = 10.5.sp,
                     color = iconTint,
                     fontWeight = FontWeight.Bold,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     maxLines = 1
                 )
             }
@@ -562,7 +575,7 @@ fun CompactSliderRow(
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = accent,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                    style = tabularTextStyle()
                 )
             }
         }

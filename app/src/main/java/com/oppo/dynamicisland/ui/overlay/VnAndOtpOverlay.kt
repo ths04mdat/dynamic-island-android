@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 
 import androidx.compose.foundation.background
@@ -69,7 +71,7 @@ internal fun CompactVnLiveActivityContent(
                 color = Color.White,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -80,7 +82,7 @@ internal fun CompactVnLiveActivityContent(
                 color = accent,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -137,7 +139,7 @@ internal fun ExpandedVnLiveActivityContent(
                                     color = Color.White,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                    style = tabularTextStyle(),
                                     maxLines = 1
                                 )
                             }
@@ -174,7 +176,7 @@ internal fun ExpandedVnLiveActivityContent(
                         color = accent,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         maxLines = 1
                     )
                 }
@@ -233,7 +235,7 @@ internal fun TransientOtpContent(
                     color = accent,
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     maxLines = 1
                 )
             }
@@ -287,7 +289,7 @@ internal fun ExpandedOtpContent(
             fontSize = 26.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 3.sp,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+            style = tabularTextStyle()
         )
 
         ExpressivePillButton(
