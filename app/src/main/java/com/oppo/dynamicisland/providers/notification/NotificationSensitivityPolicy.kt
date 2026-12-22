@@ -18,6 +18,11 @@ object NotificationSensitivityPolicy {
         "ứng dụng bị khóa"
     )
 
+    fun isAppLockExtraKey(key: String): Boolean {
+        val kl = key.lowercase()
+        return APP_LOCK_EXTRA_MARKERS.any { kl.contains(it) }
+    }
+
     /**
      * Returns true ONLY when the notification must be masked even on an UNLOCKED screen:
      * 1. User explicitly added the package to Per-App Rules → Lock/Sensitive.
@@ -36,8 +41,7 @@ object NotificationSensitivityPolicy {
 
         for ((key, isTruthy) in extraFlags) {
             if (!isTruthy) continue
-            val kl = key.lowercase()
-            if (APP_LOCK_EXTRA_MARKERS.any { kl.contains(it) }) {
+            if (isAppLockExtraKey(key)) {
                 return true
             }
         }

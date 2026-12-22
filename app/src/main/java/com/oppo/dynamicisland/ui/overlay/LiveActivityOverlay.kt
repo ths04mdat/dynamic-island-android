@@ -93,16 +93,18 @@ internal fun CompactTimerContent(
         TimerKind.POMODORO_BREAK -> Icons.Rounded.LocalCafe
     }
     val isNarrow = IslandOverlayLayoutPolicy.isCompactTimerNarrow(pillWidthDp.value, isSplitDual)
+    val adaptivePad = minOf(hPad.value, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(pillWidthDp.value)).dp
+    val tightTimerText = pillWidthDp.value < 140f
 
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
-        horizontalPadDp = if (isNarrow) 10.dp else hPad.coerceAtMost(11.dp),
+        horizontalPadDp = adaptivePad,
         left = {
             PastelIconBadge(
                 icon = icon,
                 accent = accent,
-                size = 21.dp,
-                iconSize = 12.5.dp,
+                size = if (tightTimerText) 20.dp else 21.dp,
+                iconSize = if (tightTimerText) 11.5.dp else 12.5.dp,
                 cornerRadius = 10.5.dp,
                 contentDescription = item.label
             )
@@ -132,7 +134,7 @@ internal fun CompactTimerContent(
             Text(
                 text = formatTime(item.remainingOrElapsedMs),
                 color = accent,
-                fontSize = 11.5.sp,
+                fontSize = if (tightTimerText) 10.2.sp else 11.5.sp,
                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,

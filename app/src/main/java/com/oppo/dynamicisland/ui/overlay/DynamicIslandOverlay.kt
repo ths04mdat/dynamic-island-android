@@ -165,9 +165,15 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                     targetHeight = activeIdleH.coerceIn(22f, 52f).dp
                     targetCorner = activeIdleCorner.dp
                 } else {
+                    val splitSideReserve = if (isSplitDual) {
+                        profile.splitBubbleSizeDp.coerceIn(28f, 56f) + profile.splitBubbleGapDp.coerceIn(2f, 28f)
+                    } else {
+                        0f
+                    }
                     targetWidth = IslandOverlayLayoutPolicy.resolveCompactPillWidthDp(
                         profileCompactWidthDp = profile.compactWidthDp,
-                        isSplitDual = isSplitDual
+                        isSplitDual = isSplitDual,
+                        sideReserveDp = splitSideReserve
                     ).dp
                     targetHeight = profile.compactHeightDp.coerceIn(24f, 68f).dp
                     targetCorner = (targetHeight.value / 2f).coerceAtLeast(15f).dp

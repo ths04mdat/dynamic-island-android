@@ -16,14 +16,26 @@ object IslandOverlayLayoutPolicy {
     const val MINIMAL_NOTIF_THRESHOLD_DP = 190f
 
     /**
-     * Strictly honors the user's calibrated compact width without hardcoded 218dp/232dp floors.
+     * Strictly honors the user's calibrated compact width without hardcoded 218dp/232dp floors,
+     * while capping Split Dual primary width so symmetric bubble reserves never overflow the screen.
      */
     fun resolveCompactPillWidthDp(
         profileCompactWidthDp: Float,
-        isSplitDual: Boolean
+        isSplitDual: Boolean,
+        sideReserveDp: Float = 0f
     ): Float {
-        val maxW = if (isSplitDual) MAX_COMPACT_SPLIT_PRIMARY_WIDTH_DP else MAX_COMPACT_SINGLE_WIDTH_DP
+        val maxW = if (isSplitDual) {
+            val screenBudget = (MAX_COMPACT_SINGLE_WIDTH_DP - 2f * sideReserveDp.coerceAtLeast(0f))
+                .coerceAtLeast(120f)
+            minOf(MAX_COMPACT_SPLIT_PRIMARY_WIDTH_DP, screenBudget)
+        } else {
+            MAX_COMPACT_SINGLE_WIDTH_DP
+        }
         return profileCompactWidthDp.coerceIn(MIN_COMPACT_WIDTH_DP, maxW)
+    }
+
+    fun resolveCompactHorizontalPadDp(pillWidthDp: Float): Float {
+        return if (pillWidthDp < 140f) 7f else 11f
     }
 
     fun isCompactCallNarrow(pillWidthDp: Float, isSplitDual: Boolean): Boolean {

@@ -542,9 +542,12 @@ class IslandNotificationService : NotificationListenerService() {
     ): Boolean {
         val extraFlags = buildMap {
             for (k in extras.keySet().orEmpty()) {
+                if (!NotificationSensitivityPolicy.isAppLockExtraKey(k)) continue
                 @Suppress("DEPRECATION")
-                val v = extras.get(k)
-                val truthy = v == true || v == 1 || v?.toString().equals("true", true)
+                val v = runCatching { extras.get(k) }.getOrNull()
+                val truthy = (v is Boolean && v) ||
+                    (v is Int && v == 1) ||
+                    (v is String && v.equals("true", ignoreCase = true))
                 if (truthy) put(k, true)
             }
         }

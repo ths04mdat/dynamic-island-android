@@ -162,4 +162,30 @@ class V51StabilizationTest {
             assertFalse("permAccessibilityTitle should not carry stale '2. ' prefix for $lang", s.permAccessibilityTitle.startsWith("2. "))
         }
     }
+
+    @Test
+    fun reviewFix_appLockKeyPreFilterSkipsNormalAndEncryptedKeys() {
+        assertFalse(NotificationSensitivityPolicy.isAppLockExtraKey("android.largeIcon"))
+        assertFalse(NotificationSensitivityPolicy.isAppLockExtraKey("is_encrypted"))
+        assertFalse(NotificationSensitivityPolicy.isAppLockExtraKey("sensitive_content"))
+        assertTrue(NotificationSensitivityPolicy.isAppLockExtraKey("oplus_applock_hide"))
+        assertTrue(NotificationSensitivityPolicy.isAppLockExtraKey("coloros_hide_content"))
+    }
+
+    @Test
+    fun reviewFix_splitDualWidthRespectsScreenBudgetAndNarrowPaddingTightens() {
+        // Large bubble+gap (84dp each side -> 168dp total): 356 - 168 = 188dp max primary width
+        assertEquals(
+            188f,
+            IslandOverlayLayoutPolicy.resolveCompactPillWidthDp(
+                profileCompactWidthDp = 248f,
+                isSplitDual = true,
+                sideReserveDp = 84f
+            ),
+            0.01f
+        )
+        // Narrow pill below 140dp tightens horizontal padding so tabular timer fits around cutout
+        assertEquals(7f, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(124f), 0.01f)
+        assertEquals(11f, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(190f), 0.01f)
+    }
 }

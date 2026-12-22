@@ -91,16 +91,18 @@ internal fun CompactCallContent(
     }
     val callAccent = if (item.isMuted) CallRed else SuperVoocGreen
     val isNarrow = IslandOverlayLayoutPolicy.isCompactCallNarrow(pillWidthDp.value, isSplitDual)
+    val adaptivePad = minOf(hPad.value, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(pillWidthDp.value)).dp
+    val tightTimerText = pillWidthDp.value < 140f
 
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
-        horizontalPadDp = hPad.coerceAtMost(11.dp),
+        horizontalPadDp = adaptivePad,
         left = {
             PastelIconBadge(
                 icon = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Call,
                 accent = callAccent,
-                size = 22.dp,
-                iconSize = 12.dp,
+                size = if (tightTimerText) 20.dp else 22.dp,
+                iconSize = if (tightTimerText) 11.dp else 12.dp,
                 cornerRadius = 11.dp
             )
             if (!isNarrow) {
@@ -128,7 +130,7 @@ internal fun CompactCallContent(
             Text(
                 text = formatTime(elapsedMs),
                 color = callAccent,
-                fontSize = 11.2.sp,
+                fontSize = if (tightTimerText) 10.2.sp else 11.2.sp,
                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,

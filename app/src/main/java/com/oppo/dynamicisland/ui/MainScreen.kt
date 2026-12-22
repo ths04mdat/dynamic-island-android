@@ -81,7 +81,6 @@ import com.oppo.dynamicisland.ui.screens.ModulesTab
 import com.oppo.dynamicisland.ui.screens.StatusDot
 import com.oppo.dynamicisland.ui.screens.SystemTab
 import com.oppo.dynamicisland.ui.theme.LiquidGlassBackdrop
-import com.oppo.dynamicisland.ui.theme.LiquidGlassZoneBadge
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoEmerald
 import com.oppo.dynamicisland.ui.theme.OppoOnPrimary
@@ -515,7 +514,7 @@ private fun LiquidGlassTopHeader(
 
                 Text(
                     text = title,
-                    fontSize = 18.sp,
+                    fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = OppoTextPrimary,
                     maxLines = 1,
@@ -524,13 +523,24 @@ private fun LiquidGlassTopHeader(
                 )
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(6.dp))
 
-            LiquidGlassZoneBadge(
-                text = versionHzBadge,
-                tint = accent,
-                tabular = true
-            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(accent.copy(alpha = if (palette.isDark) 0.16f else 0.12f))
+                    .border(0.75.dp, accent.copy(alpha = 0.36f), RoundedCornerShape(9.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.5.dp)
+            ) {
+                Text(
+                    text = versionHzBadge,
+                    fontSize = 9.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = accent,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
         }
 
         // Row 2: Device Model (full width) + Full Theme (3 buttons) & Language (EN|VI|DE) Capsules
