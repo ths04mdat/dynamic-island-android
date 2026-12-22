@@ -558,7 +558,15 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                             isScreenOn = isScreenOn,
                                             powerMode = prefs.powerMode
                                         )
-                                        is CallIslandItem -> CompactCallContent(item, cameraGapDp, pillHorizontalPad, isScreenOn, prefs.powerMode)
+                                        is CallIslandItem -> CompactCallContent(
+                                            item = item,
+                                            cameraGapDp = cameraGapDp,
+                                            hPad = pillHorizontalPad,
+                                            isScreenOn = isScreenOn,
+                                            powerMode = prefs.powerMode,
+                                            pillWidthDp = targetWidth,
+                                            isSplitDual = isSplitDual
+                                        )
                                         is AlarmRingingIslandItem -> CompactAlarmRingingContent(item, cameraGapDp, pillHorizontalPad)
                                         is TimerIslandItem -> CompactTimerContent(item, cameraGapDp, pillHorizontalPad, isSplitDual)
                                         is NavigationIslandItem -> CompactNavigationContent(item, cameraGapDp, pillHorizontalPad)
@@ -572,7 +580,13 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                 when (item) {
                                     is UnlockIslandItem -> TransientUnlockContent(cameraGapDp, pillHorizontalPad)
                                     is CallIslandItem -> TransientCallContent(item, coordinator, cameraGapDp, pillHorizontalPad)
-                                    is NotificationIslandItem -> TransientNotificationContent(item, shouldMaskLockscreen, cameraGapDp, pillHorizontalPad)
+                                    is NotificationIslandItem -> TransientNotificationContent(
+                                        item = item,
+                                        maskOnLockscreen = shouldMaskLockscreen,
+                                        cameraGapDp = cameraGapDp,
+                                        hPad = pillHorizontalPad,
+                                        pillWidthDp = targetWidth
+                                    )
                                     is ChargingIslandItem -> TransientChargingContent(item, prefs.superVoocEffectEnabled, cameraGapDp, pillHorizontalPad)
                                     is BluetoothIslandItem -> TransientBluetoothContent(item, cameraGapDp, pillHorizontalPad)
                                     is RingerIslandItem -> TransientRingerContent(item, cameraGapDp, pillHorizontalPad)
@@ -589,7 +603,8 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                         item = item,
                                         maskOnLockscreen = shouldMaskLockscreen,
                                         coordinator = coordinator,
-                                        topClearance = expandedTopClearance
+                                        topClearance = expandedTopClearance,
+                                        appLanguage = prefs.appLanguage
                                     )
                                     is MediaIslandItem -> ExpandedMediaContent(
                                         item = item,
