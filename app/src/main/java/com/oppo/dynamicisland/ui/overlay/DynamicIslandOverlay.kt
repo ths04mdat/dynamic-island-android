@@ -440,13 +440,6 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                     .clip(shape)
                     .background(if (isVisibleSurface) AmoledBlack else Color.Transparent)
                     .then(
-                        if (isVisibleSurface && isExpandedNow) {
-                            Modifier.chalkDustOverlay(alpha = 0.04f, tint = Color(0xFFF2EFE9))
-                        } else {
-                            Modifier
-                        }
-                    )
-                    .then(
                         if (isVisibleSurface && !idleBorderOff) {
                             if (idleBorderRainbow) {
                                 val litRainbowArgb = remember(idleRainbowColors, idleBorderBrightness) {
@@ -483,7 +476,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                     else -> 1.25.dp
                                 }
                                 val chalkBorderColor = when {
-                                    isExpandedNow -> borderColor.copy(alpha = 0.56f)
+                                    isExpandedNow -> borderColor.copy(alpha = 0.62f)
                                     isPureIdleVisual -> borderColor.copy(alpha = idleBorderBrightness.coerceIn(0.24f, 1f))
                                     else -> borderColor.copy(alpha = 0.52f)
                                 }
@@ -493,7 +486,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                     strokeWidth = resolvedWidth,
                                     dashOn = if (isExpandedNow) 6.dp else 4.5.dp,
                                     dashOff = if (isExpandedNow) 4.dp else 3.dp,
-                                    innerSeamColor = if (isExpandedNow) Color(0xFFF2EFE9).copy(alpha = 0.10f) else null
+                                    innerSeamColor = if (isExpandedNow) Color(0xFFF2EFE9).copy(alpha = 0.14f) else null
                                 )
                             }
                         } else {
@@ -554,6 +547,13 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                             secondaryGlow = ambientColor2,
                             intensity = prefs.ambientGlowIntensity,
                             blendTopCutout = profile.expandedOffsetYDp < (cutoutBottomDp - 4f)
+                        )
+                    }
+                    if (isExpandedNow) {
+                        Spacer(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .chalkDustOverlay(alpha = 0.04f, tint = Color(0xFFF2EFE9))
                         )
                     }
 

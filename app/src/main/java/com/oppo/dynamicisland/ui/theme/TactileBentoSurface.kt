@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -100,9 +101,11 @@ fun Modifier.chalkDashedBorder(
             )
         }
     }
-    this.drawBehind {
+    this.drawWithContent {
+        drawContent()
         val half = outerStroke.width / 2f
-        val r = (cornerRadius.toPx() - half).coerceAtLeast(0f)
+        val maxR = minOf(size.width, size.height) / 2f
+        val r = (cornerRadius.toPx().coerceAtMost(maxR) - half).coerceAtLeast(0f)
         drawRoundRect(
             color = color,
             topLeft = Offset(half, half),
@@ -112,7 +115,7 @@ fun Modifier.chalkDashedBorder(
         )
         if (innerSeamColor != null && innerSeamColor.alpha > 0f) {
             val inset = 3.5.dp.toPx()
-            val ir = (cornerRadius.toPx() - inset).coerceAtLeast(0f)
+            val ir = (cornerRadius.toPx().coerceAtMost(maxR) - inset).coerceAtLeast(0f)
             drawRoundRect(
                 color = innerSeamColor,
                 topLeft = Offset(inset, inset),
