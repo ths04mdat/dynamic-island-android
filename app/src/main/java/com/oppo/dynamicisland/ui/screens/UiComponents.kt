@@ -45,8 +45,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.oppo.dynamicisland.ui.theme.LiquidGlassCard
-import com.oppo.dynamicisland.ui.theme.LiquidGlassIconBadge
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoEmerald
 import com.oppo.dynamicisland.ui.theme.OppoOnPrimary
@@ -54,12 +52,13 @@ import com.oppo.dynamicisland.ui.theme.OppoSurfaceVariant
 import com.oppo.dynamicisland.ui.theme.OppoTextPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextSecondary
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.TactileBentoCard
+import com.oppo.dynamicisland.ui.theme.TactileIconBadge
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
 import com.oppo.dynamicisland.ui.theme.blendColor
-import com.oppo.dynamicisland.ui.theme.liquidGlassBorderBrush
-import com.oppo.dynamicisland.ui.theme.liquidGlassTileFill
 
 /**
- * Bottom clearance for all tab LazyColumns so content scrolls smoothly above the Floating Liquid Glass Dock.
+ * Bottom clearance for all tab LazyColumns so content scrolls smoothly above the Floating Tactile Dock.
  */
 val FloatingDockBottomClearance = 104.dp
 
@@ -117,10 +116,10 @@ fun SettingsGroupCard(
     elevated: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    LiquidGlassCard(
+    TactileBentoCard(
         modifier = modifier,
         zoneAccent = zoneAccent,
-        cornerRadius = 22.dp,
+        cornerRadius = TactileSurfaceTokens.CARD_CORNER_DP.dp,
         elevated = elevated,
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
         content = content
@@ -130,12 +129,9 @@ fun SettingsGroupCard(
 @Composable
 fun GroupDivider() {
     val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette)
     HorizontalDivider(
-        color = if (palette.isDark) {
-            Color.White.copy(alpha = 0.08f)
-        } else {
-            palette.surfaceVariant.copy(alpha = 0.72f)
-        },
+        color = tokens.hairlineBorder,
         thickness = 0.75.dp,
         modifier = Modifier.padding(start = 46.dp)
     )
@@ -161,12 +157,12 @@ fun SettingSwitchRow(
             .padding(vertical = 9.dp, horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LiquidGlassIconBadge(
+        TactileIconBadge(
             icon = icon,
             tint = if (enabled) iconTint else OppoTextSecondary.copy(alpha = 0.55f),
             size = 34.dp,
             iconSize = 18.dp,
-            cornerRadius = 11.dp
+            cornerRadius = 12.dp
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -196,9 +192,9 @@ fun SettingSwitchRow(
                 checkedBorderColor = iconTint.copy(alpha = 0.75f),
                 uncheckedThumbColor = OppoTextSecondary,
                 uncheckedTrackColor = if (palette.isDark) {
-                    palette.bg.copy(alpha = 0.65f)
+                    palette.bg
                 } else {
-                    palette.surfaceVariant.copy(alpha = 0.85f)
+                    palette.surfaceVariant
                 },
                 uncheckedBorderColor = OppoSurfaceVariant
             )
@@ -225,12 +221,12 @@ fun SettingActionRow(
             .padding(vertical = 10.dp, horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LiquidGlassIconBadge(
+        TactileIconBadge(
             icon = icon,
             tint = iconTint,
             size = 34.dp,
             iconSize = 18.dp,
-            cornerRadius = 11.dp
+            cornerRadius = 12.dp
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -250,12 +246,13 @@ fun SettingActionRow(
             }
         }
         if (!trailingBadge.isNullOrBlank()) {
+            val badgeTokens = TactileSurfaceTokens.resolve(palette, iconTint)
             Spacer(modifier = Modifier.width(6.dp))
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(9.dp))
-                    .background(iconTint.copy(alpha = if (palette.isDark) 0.16f else 0.12f))
-                    .border(0.75.dp, iconTint.copy(alpha = if (palette.isDark) 0.34f else 0.25f), RoundedCornerShape(9.dp))
+                    .background(badgeTokens.zoneBadgeBg)
+                    .border(0.75.dp, blendColor(badgeTokens.zoneBadgeBg, iconTint, 0.28f), RoundedCornerShape(9.dp))
                     .padding(horizontal = 8.dp, vertical = 3.5.dp)
             ) {
                 Text(
@@ -286,19 +283,14 @@ fun SegmentedPillBar(
     onSelect: (Int) -> Unit
 ) {
     val palette = LocalIslandZoneColors.current
-    val outerShape = RoundedCornerShape(16.dp)
+    val tokens = TactileSurfaceTokens.resolve(palette, activeColor)
+    val outerShape = RoundedCornerShape(TactileSurfaceTokens.TILE_CORNER_DP.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(outerShape)
-            .background(
-                if (palette.isDark) {
-                    palette.bg.copy(alpha = 0.58f)
-                } else {
-                    palette.surfaceVariant.copy(alpha = 0.55f)
-                }
-            )
-            .border(0.85.dp, liquidGlassBorderBrush(palette, activeColor), outerShape)
+            .background(tokens.tileSurface)
+            .border(0.85.dp, tokens.hairlineBorder, outerShape)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -321,19 +313,6 @@ fun SegmentedPillBar(
                     .height(38.dp)
                     .clip(pillShape)
                     .background(bgColor)
-                    .then(
-                        if (selected) {
-                            Modifier.border(
-                                width = 0.75.dp,
-                                brush = Brush.verticalGradient(
-                                    listOf(Color.White.copy(alpha = 0.35f), Color.Transparent)
-                                ),
-                                shape = pillShape
-                            )
-                        } else {
-                            Modifier
-                        }
-                    )
                     .clickable(role = Role.Tab) { onSelect(index) },
                 contentAlignment = Alignment.Center
             ) {
@@ -361,6 +340,7 @@ fun CompactSliderRow(
     onChange: (Float) -> Unit
 ) {
     val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -378,8 +358,8 @@ fun CompactSliderRow(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(9.dp))
-                    .background(accent.copy(alpha = if (palette.isDark) 0.16f else 0.12f))
-                    .border(0.7.dp, accent.copy(alpha = if (palette.isDark) 0.36f else 0.28f), RoundedCornerShape(9.dp))
+                    .background(tokens.zoneBadgeBg)
+                    .border(0.75.dp, blendColor(tokens.zoneBadgeBg, accent, 0.28f), RoundedCornerShape(9.dp))
                     .padding(horizontal = 8.dp, vertical = 2.5.dp)
             ) {
                 Text(
@@ -398,7 +378,7 @@ fun CompactSliderRow(
             colors = SliderDefaults.colors(
                 thumbColor = accent,
                 activeTrackColor = accent,
-                inactiveTrackColor = liquidGlassTileFill(palette, accent, selected = false)
+                inactiveTrackColor = tokens.tileSurface
             ),
             modifier = Modifier.height(34.dp)
         )
