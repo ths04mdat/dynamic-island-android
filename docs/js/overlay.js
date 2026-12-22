@@ -1262,17 +1262,20 @@
     pill.style.borderColor = m.borderCol;
     pill.classList.toggle('is-expanded', disp.displayMode === 'EXPANDED');
 
-    // Static GPU Ambient Glow inside Expanded Panel
+    // Static Obsidian Matte OLED Backdrop inside Expanded Panel (matches Android AmbientPanelBackdrop)
     if (disp.displayMode === 'EXPANDED' && p.ambientAlbumGlowEnabled) {
       const [amb1, amb2] = resolveAmbientColors(disp.primary, z);
       const inten = Math.max(0.25, Math.min(1.5, p.ambientGlowIntensity || 1));
       ambient.style.opacity = '1';
       ambient.style.background = `
-        linear-gradient(to bottom, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.45) 14%, transparent 28%),
-        radial-gradient(circle at 20% 34%, ${DI.themes.hexAlpha(amb1, Math.min(0.9, 0.56 * inten))} 0%, ${DI.themes.hexAlpha(amb2, Math.min(0.7, 0.30 * inten))} 45%, transparent 85%),
-        radial-gradient(circle at 84% 84%, ${DI.themes.hexAlpha(amb2, Math.min(0.85, 0.50 * inten))} 0%, ${DI.themes.hexAlpha(amb1, Math.min(0.5, 0.16 * inten))} 42%, transparent 78%),
+        linear-gradient(to bottom, #000000 0%, rgba(0,0,0,0.60) 12%, transparent 24%),
+        radial-gradient(circle at 22% 36%, ${DI.themes.hexAlpha(amb1, Math.min(0.28, 0.18 * inten))} 0%, ${DI.themes.hexAlpha(amb2, Math.min(0.16, 0.09 * inten))} 45%, transparent 84%),
+        radial-gradient(circle at 84% 84%, ${DI.themes.hexAlpha(amb2, Math.min(0.22, 0.14 * inten))} 0%, transparent 72%),
         ${z.overlayExpandedBg}
       `;
+    } else if (disp.displayMode === 'EXPANDED') {
+      ambient.style.opacity = '1';
+      ambient.style.background = z.overlayExpandedBg;
     } else {
       ambient.style.opacity = '0';
     }

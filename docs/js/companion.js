@@ -881,7 +881,7 @@
   function iconBadge(ic, tint, size) {
     const sz = size || 30;
     const icoSz = Math.round(sz * 0.54);
-    return `<span class="c-sq-ico glass" style="width:${sz}px;height:${sz}px;--ib-c:${tint};background:linear-gradient(145deg,${DI.themes.hexAlpha(tint, 0.24)},${DI.themes.hexAlpha(tint, 0.08)});border-color:${DI.themes.hexAlpha(tint, 0.34)};">${DI.icons.icon(ic, icoSz, tint)}</span>`;
+    return `<span class="c-sq-ico glass" style="width:${sz}px;height:${sz}px;--ib-c:${tint};background:color-mix(in srgb, ${tint} 18%, var(--surface-var));border-color:color-mix(in srgb, ${tint} 32%, var(--surface-var));">${DI.icons.icon(ic, icoSz, tint)}</span>`;
   }
 
   function switchHtml(checked, act, val, accentCol) {
