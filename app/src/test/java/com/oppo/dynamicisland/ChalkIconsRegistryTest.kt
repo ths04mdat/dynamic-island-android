@@ -1,8 +1,11 @@
 package com.oppo.dynamicisland
 
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.vector.VectorPath
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -40,6 +43,34 @@ class ChalkIconsRegistryTest {
                 val nodes = parser.parsePathString(stroke.d).toNodes()
                 assertTrue("Icon $name path[$idx] parsed 0 vector nodes", nodes.isNotEmpty())
             }
+        }
+    }
+
+    @Test
+    fun multiPathChalkIcon_preservesDistinctPathNodesPerStroke() {
+        val home = ChalkIcons.Home
+        val expectedCount = ChalkIcons.allIconSpecs["Home"]!!.size
+        assertTrue("Home must have >= 5 strokes", expectedCount >= 5)
+        assertEquals(expectedCount, home.root.size)
+
+        val firstPath = (home.root[0] as VectorPath).pathData
+        val lastPath = (home.root[expectedCount - 1] as VectorPath).pathData
+        assertNotEquals(
+            "PathParser reuse bug: first stroke pathData was overwritten by last stroke!",
+            lastPath,
+            firstPath
+        )
+
+        // Verify across EVERY multi-stroke icon that strokes retain distinct pathData lists
+        for ((name, specs) in ChalkIcons.allIconSpecs) {
+            if (specs.size < 2) continue
+            val vec = ChalkIcons.byName(name)
+            assertEquals("Icon $name child count mismatch", specs.size, vec.root.size)
+            val distinctSets = (0 until vec.root.size).map { (vec.root[it] as VectorPath).pathData }.toSet()
+            assertTrue(
+                "Icon $name collapsed all ${specs.size} strokes into 1 shared PathNode list!",
+                distinctSets.size > 1
+            )
         }
     }
 

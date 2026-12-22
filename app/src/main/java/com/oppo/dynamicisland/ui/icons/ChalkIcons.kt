@@ -202,9 +202,8 @@ object ChalkIcons {
             viewportWidth = 24f,
             viewportHeight = 24f
         )
-        val parser = PathParser()
         for (stroke in specs) {
-            val nodes = parser.parsePathString(stroke.d).toNodes()
+            val nodes = PathParser().parsePathString(stroke.d).toNodes().toList()
             builder.addPath(
                 pathData = nodes,
                 fill = null,

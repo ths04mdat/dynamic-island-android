@@ -406,15 +406,27 @@ fun MainScreen(
                 }
             }
 
-            // 3. Floating Opaque Tactile Bottom Navigation Dock (respects Android system gesture insets)
-            TactileBottomDock(
-                selectedTab = selectedTab,
-                onSelectTab = { selectedTab = it },
+            // 3. Floating Opaque 4-Station Chalk Dock with bottom matte fade scrim so scrolled content never clashes underneath
+            val dockScrimBg = LocalIslandZoneColors.current.bg
+            Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to Color.Transparent,
+                            0.38f to dockScrimBg.copy(alpha = 0.88f),
+                            1.0f to dockScrimBg
+                        )
+                    )
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
-            )
+            ) {
+                TactileBottomDock(
+                    selectedTab = selectedTab,
+                    onSelectTab = { selectedTab = it }
+                )
+            }
         }
     }
 }
@@ -677,14 +689,14 @@ private fun TactileBottomDock(
                 .fillMaxWidth()
                 .height(2.dp)
                 .align(Alignment.TopCenter)
-                .padding(horizontal = 28.dp)
-                .padding(top = 18.dp)
+                .padding(horizontal = 32.dp)
+                .padding(top = 20.dp)
         ) {
             drawLine(
-                color = dockTokens.chalkDivider,
+                color = palette.textPrimary.copy(alpha = 0.10f),
                 start = Offset(0f, 0f),
                 end = Offset(size.width, 0f),
-                strokeWidth = 1.4.dp.toPx(),
+                strokeWidth = 1.2.dp.toPx(),
                 cap = StrokeCap.Round,
                 pathEffect = railDash
             )
