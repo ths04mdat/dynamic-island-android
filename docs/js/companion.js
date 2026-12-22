@@ -1,4 +1,4 @@
-/* Dynamic Island v5.1.0 — Streamlined Pastel 4-Tab Companion App, 9 Semantic Dialogs, Lockscreen, Bank App & ColorOS QS Shade */
+/* Dynamic Island v5.2.0 — Soft Pastel Bento 4-Tab Companion App, 9 Semantic Dialogs, Lockscreen, Bank App & ColorOS QS Shade */
 (function () {
   const DI = (window.DI = window.DI || {});
 
@@ -271,7 +271,7 @@
             </div>
             <div class="comp-title">${esc(tabTitles[st.appTab])}</div>
           </div>
-          <span class="tnum" style="font-size:9.5px;font-weight:700;color:${activeTabCol};background:${DI.themes.hexAlpha(activeTabCol, 0.15)};border:1px solid ${DI.themes.hexAlpha(activeTabCol, 0.36)};border-radius:9px;padding:2px 7px;white-space:nowrap;">v5.1.0 · 120Hz</span>
+          <span class="tnum" style="font-size:9.5px;font-weight:700;color:${activeTabCol};background:${DI.themes.hexAlpha(activeTabCol, 0.16)};border-radius:999px;padding:2.5px 8px;white-space:nowrap;">v5.2.0 · 120Hz</span>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div class="comp-sub" style="color:${activeTabCol};font-weight:600;">OPPO CPH2781</div>
@@ -336,7 +336,7 @@
             </div>
             <div class="c-row gap6" style="margin-top:5px;">
               <span class="c-zone-badge" style="--zb-c:${heroCol};">${esc(badgeTxt)}</span>
-              <span class="c-muted tnum">v5.1.0 • Streamlined Pastel</span>
+              <span class="c-muted tnum">v5.2.0 • Soft Pastel Bento</span>
             </div>
           </div>
           ${switchHtml(p.masterEnabled, 'toggle-master', '', heroCol)}
@@ -879,9 +879,9 @@
   }
 
   function iconBadge(ic, tint, size) {
-    const sz = size || 30;
+    const sz = size || 32;
     const icoSz = Math.round(sz * 0.54);
-    return `<span class="c-sq-ico glass" style="width:${sz}px;height:${sz}px;--ib-c:${tint};background:color-mix(in srgb, ${tint} 18%, var(--surface-var));border-color:color-mix(in srgb, ${tint} 32%, var(--surface-var));">${DI.icons.icon(ic, icoSz, tint)}</span>`;
+    return `<span class="c-sq-ico glass" style="width:${sz}px;height:${sz}px;--ib-c:${tint};background:color-mix(in srgb, ${tint} 18%, var(--surface-var));">${DI.icons.icon(ic, icoSz, tint)}</span>`;
   }
 
   function switchHtml(checked, act, val, accentCol) {
@@ -1560,7 +1560,7 @@
           break;
         }
         case 'copy-diag': {
-          const txt = `DynamicIsland v5.1.0 | Pack=${p.appColorPack} | Host=${p.overlayHostMode === 0 ? 'BANKING_SAFE' : 'FULL'} | Redacted=true`;
+          const txt = `DynamicIsland v5.2.0 | Pack=${p.appColorPack} | Host=${p.overlayHostMode === 0 ? 'BANKING_SAFE' : 'FULL'} | Redacted=true`;
           if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
           st.showToast('Copied redacted diagnostic log (12 entries) ✓');
           break;

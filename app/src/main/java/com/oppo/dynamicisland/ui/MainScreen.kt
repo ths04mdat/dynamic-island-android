@@ -87,6 +87,7 @@ import com.oppo.dynamicisland.ui.theme.OppoTextPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextSecondary
 import com.oppo.dynamicisland.ui.theme.TactileBentoCanvas
 import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.tactilePressClickable
 import com.oppo.dynamicisland.ui.theme.ZoneBright
 import com.oppo.dynamicisland.ui.theme.ZoneComms
 import com.oppo.dynamicisland.ui.theme.ZoneEnergy
@@ -435,26 +436,17 @@ private fun TactileTopHeader(
     val palette = LocalIslandZoneColors.current
     val tokens = TactileSurfaceTokens.resolve(palette, accent)
     val pillFill = tokens.cardSurface
-    val pillBorder = tokens.hairlineBorder
-    val capsuleShape = RoundedCornerShape(13.dp)
+    val capsuleShape = CircleShape
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(tokens.canvasBg)
-            .drawBehind {
-                drawLine(
-                    color = tokens.hairlineBorder,
-                    start = Offset(0f, size.height),
-                    end = Offset(size.width, size.height),
-                    strokeWidth = 0.75.dp.toPx()
-                )
-            }
             .statusBarsPadding()
-            .padding(start = 16.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 16.dp, end = 14.dp, top = 10.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Row 1: Mini-Island Emblem + Full Tab Title + Compact Version/Hz Badge (0% truncation on 360dp!)
+        // Row 1: Mini-Island Emblem + Full Tab Title + Compact Version/Hz Pill (0% truncation on 360dp!)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -470,8 +462,8 @@ private fun TactileTopHeader(
                         .clip(CircleShape)
                         .background(Color(0xFF000000))
                         .border(
-                            width = 0.9.dp,
-                            color = blendColor(Color(0xFF000000), accent, 0.58f),
+                            width = 0.75.dp,
+                            color = blendColor(Color(0xFF000000), accent, 0.36f),
                             shape = CircleShape
                         )
                         .padding(horizontal = 7.dp),
@@ -483,7 +475,6 @@ private fun TactileTopHeader(
                             .size(9.dp)
                             .clip(CircleShape)
                             .background(Color(0xFF121520))
-                            .border(0.6.dp, Color(0xFF2B3144), CircleShape)
                     )
                     StatusDot(active = isIslandRunning, activeColor = liveStatusColor)
                 }
@@ -505,10 +496,9 @@ private fun TactileTopHeader(
 
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(9.dp))
+                    .clip(CircleShape)
                     .background(tokens.zoneBadgeBg)
-                    .border(0.75.dp, blendColor(tokens.zoneBadgeBg, accent, 0.28f), RoundedCornerShape(9.dp))
-                    .padding(horizontal = 6.dp, vertical = 2.5.dp)
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = versionHzBadge,
@@ -547,8 +537,7 @@ private fun TactileTopHeader(
                     modifier = Modifier
                         .clip(capsuleShape)
                         .background(pillFill)
-                        .border(0.8.dp, pillBorder, capsuleShape)
-                        .padding(2.5.dp),
+                        .padding(3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     listOf(
@@ -559,7 +548,7 @@ private fun TactileTopHeader(
                         val selected = themeMode == mode
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
                                 .background(if (selected) OppoEmerald else Color.Transparent)
                                 .clickable(role = Role.RadioButton) { onSelectThemeMode(mode) }
                                 .padding(horizontal = 6.5.dp, vertical = 5.dp),
@@ -579,18 +568,17 @@ private fun TactileTopHeader(
                     modifier = Modifier
                         .clip(capsuleShape)
                         .background(pillFill)
-                        .border(0.8.dp, pillBorder, capsuleShape)
-                        .padding(2.5.dp),
+                        .padding(3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AppLanguage.entries.forEach { lang ->
                         val selected = appLanguage == lang
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
                                 .background(if (selected) OppoEmerald else Color.Transparent)
                                 .clickable(role = Role.RadioButton) { onSelectLanguage(lang) }
-                                .padding(horizontal = 6.dp, vertical = 4.5.dp),
+                                .padding(horizontal = 6.5.dp, vertical = 4.5.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -630,17 +618,19 @@ private fun TactileBottomDock(
     )
     val activeAccent = tabs.getOrNull(selectedTab)?.accent ?: ZoneSystem
     val dockTokens = TactileSurfaceTokens.resolve(palette, activeAccent)
-    val dockShape = RoundedCornerShape(TactileSurfaceTokens.DOCK_CORNER_DP.dp)
+    val dockShape = CircleShape
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(dockShape)
             .background(dockTokens.dockSurface)
-            .border(
-                width = 1.dp,
-                color = dockTokens.hairlineBorder,
-                shape = dockShape
+            .then(
+                if (!palette.isDark) {
+                    Modifier.border(width = 0.6.dp, color = dockTokens.hairlineBorder, shape = dockShape)
+                } else {
+                    Modifier
+                }
             )
             .padding(horizontal = 6.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -651,38 +641,26 @@ private fun TactileBottomDock(
             val tabTokens = TactileSurfaceTokens.resolve(palette, tab.accent)
             val pillBg by animateColorAsState(
                 targetValue = if (isSelected) tabTokens.tileSelected else Color.Transparent,
-                animationSpec = tween(200),
+                animationSpec = tween(220),
                 label = "dockPill_${tab.index}"
             )
             val contentTint by animateColorAsState(
                 targetValue = if (isSelected) tab.accent else OppoTextSecondary,
-                animationSpec = tween(200),
+                animationSpec = tween(220),
                 label = "dockTint_${tab.index}"
             )
-            val itemShape = RoundedCornerShape(20.dp)
 
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .height(52.dp)
-                    .clip(itemShape)
+                    .clip(CircleShape)
                     .background(pillBg)
-                    .then(
-                        if (isSelected) {
-                            Modifier.border(
-                                width = 0.85.dp,
-                                color = blendColor(tabTokens.tileSelected, tab.accent, 0.42f),
-                                shape = itemShape
-                            )
-                        } else {
-                            Modifier
-                        }
-                    )
                     .semantics {
                         selected = isSelected
                         contentDescription = tab.label
                     }
-                    .clickable(role = Role.Tab) { onSelectTab(tab.index) },
+                    .tactilePressClickable(pressedScale = 0.94f, role = Role.Tab) { onSelectTab(tab.index) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {

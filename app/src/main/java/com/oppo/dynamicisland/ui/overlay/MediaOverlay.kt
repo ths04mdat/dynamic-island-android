@@ -90,6 +90,7 @@ import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
 import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
 import com.oppo.dynamicisland.ui.theme.blendColor
+import com.oppo.dynamicisland.ui.theme.tactilePressClickable
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -225,7 +226,7 @@ internal fun ExpandedMediaContent(
         }
     }
 
-    val artShape = RoundedCornerShape(18.dp)
+    val artShape = RoundedCornerShape(20.dp)
     val hasMultiSession = availableMediaSessions.size > 1
     val safeMarqueeVel = marqueeSpeedDp.coerceIn(18f, 60f)
 
@@ -251,11 +252,11 @@ internal fun ExpandedMediaContent(
                         else mediaChipBg
                     )
                     .border(
-                        width = 1.dp,
+                        width = 0.65.dp,
                         color = if (item.albumArt == null && item.appIcon != null) {
                             mediaTokens.matteOverlayBorder
                         } else {
-                            mediaChipBorder
+                            blendColor(overlayZones.overlayExpandedBg, accent, 0.30f)
                         },
                         shape = artShape
                     )
@@ -307,9 +308,8 @@ internal fun ExpandedMediaContent(
                     ) {
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
                                 .background(mediaChipBg)
-                                .border(0.75.dp, mediaChipBorder, RoundedCornerShape(10.dp))
                                 .then(
                                     if (hasMultiSession) {
                                         Modifier.clickable { coordinator.cycleNextMediaSession() }
@@ -352,10 +352,9 @@ internal fun ExpandedMediaContent(
                         }
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
                                 .background(mediaChipBg)
-                                .border(0.75.dp, mediaChipBorder, RoundedCornerShape(10.dp))
-                                .padding(horizontal = 5.5.dp, vertical = 2.dp),
+                                .padding(horizontal = 6.5.dp, vertical = 2.5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -570,8 +569,7 @@ internal fun ExpandedMediaContent(
                     .size(32.dp)
                     .clip(CircleShape)
                     .background(mediaTokens.matteOverlayTile)
-                    .border(0.75.dp, mediaTokens.matteOverlayBorder, CircleShape)
-                    .clickable { coordinator.closeActiveMediaPlayer() },
+                    .tactilePressClickable(pressedScale = 0.92f) { coordinator.closeActiveMediaPlayer() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -637,17 +635,12 @@ internal fun ExpandedMediaContent(
 
             Spacer(modifier = Modifier.width(6.dp))
 
-            // Unified Matte OLED Utility Dock Capsule (Like / Sleep / Lyrics / Queue)
+            // Unified Velvety Matte OLED Full-Pill Utility Dock (Like / Sleep / Lyrics / Queue)
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(13.dp))
+                    .clip(CircleShape)
                     .background(mediaContainerBg)
-                    .border(
-                        width = 0.75.dp,
-                        color = mediaTokens.matteOverlayBorder,
-                        shape = RoundedCornerShape(13.dp)
-                    )
-                    .padding(2.5.dp),
+                    .padding(3.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -745,17 +738,15 @@ private fun MediaLyricsStage(
     val maxStageHeight = if (twoLineMode && !isStatusText) 108.dp else 82.dp
 
     val overlayZones = LocalIslandZoneColors.current
-    val stageBg = TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.10f)
-    val stageBorder = blendColor(overlayZones.overlayExpandedBg, accent, 0.34f)
+    val stageBg = TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.12f)
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = minStageHeight, max = maxStageHeight)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(stageBg)
-            .border(0.75.dp, stageBorder, RoundedCornerShape(14.dp))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 12.dp, vertical = 5.dp),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -895,10 +886,10 @@ private fun LyricMicroChip(
     }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(CircleShape)
             .background(chipBg)
             .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 1.5.dp),
+            .padding(horizontal = 7.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -922,15 +913,13 @@ private fun MediaSleepTimerBar(
     val s = LocalIslandStrings.current
     val overlayZones = LocalIslandZoneColors.current
     val sleepTokens = TactileSurfaceTokens.resolve(overlayZones, accent)
-    val sleepBarBg = TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.10f)
-    val sleepBarBorder = blendColor(overlayZones.overlayExpandedBg, accent, 0.34f)
+    val sleepBarBg = TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.12f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(CircleShape)
             .background(sleepBarBg)
-            .border(0.75.dp, sleepBarBorder, RoundedCornerShape(12.dp))
-            .padding(horizontal = 7.dp, vertical = 5.dp),
+            .padding(horizontal = 8.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -961,7 +950,7 @@ private fun MediaSleepTimerBar(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(CircleShape)
                     .background(if (selected) accent else sleepTokens.matteOverlayTile)
                     .clickable { onSelectMode(mode) }
                     .padding(vertical = 3.5.dp),
@@ -997,17 +986,15 @@ private fun MediaPlayQueueDrawer(
     }
 
     val overlayZones = LocalIslandZoneColors.current
-    val queueTokens = TactileSurfaceTokens.resolve(overlayZones, accent)
-    val queueBg = TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.09f)
+    val queueBg = TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.11f)
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .height(106.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(queueBg)
-            .border(0.75.dp, queueTokens.matteOverlayBorder, RoundedCornerShape(14.dp))
-            .padding(horizontal = 9.dp, vertical = 6.dp),
+            .padding(horizontal = 11.dp, vertical = 7.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Row(

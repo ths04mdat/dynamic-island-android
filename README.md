@@ -1,7 +1,7 @@
-# Dynamic Island for Android (`v5.1.0` — Streamlined Pastel & Liquid Glass Edition)
+# Dynamic Island for Android (`v5.2.0` — Soft Pastel Bento & Velvety OLED Edition)
 
 [![Android CI](https://github.com/ths04mdat/dynamic-island-android/actions/workflows/android-ci.yml/badge.svg)](https://github.com/ths04mdat/dynamic-island-android/actions/workflows/android-ci.yml)
-[![Version](https://img.shields.io/badge/release-v5.1.0-89B4FA?style=flat)](https://github.com/ths04mdat/dynamic-island-android/releases/tag/v5.1.0)
+[![Version](https://img.shields.io/badge/release-v5.2.0-89B4FA?style=flat)](https://github.com/ths04mdat/dynamic-island-android/releases/tag/v5.2.0)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0%20%2B%20Compose-CBA6F7?style=flat)](https://kotlinlang.org/)
 [![Android](https://img.shields.io/badge/Android-12%E2%80%9315%20(API%2031--35)-A6E3A1?style=flat)](https://developer.android.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F9E2AF?style=flat)](LICENSE)

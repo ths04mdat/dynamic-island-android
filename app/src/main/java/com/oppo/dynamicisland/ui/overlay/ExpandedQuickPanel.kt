@@ -246,13 +246,8 @@ internal fun ExpandedQuickActionsContent(
         ) {
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(CircleShape)
                     .background(quickTokens.matteOverlayTile)
-                    .border(
-                        width = 0.8.dp,
-                        color = quickTokens.matteOverlayBorder,
-                        shape = RoundedCornerShape(14.dp)
-                    )
                     .padding(3.dp),
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -310,10 +305,9 @@ internal fun ExpandedQuickActionsContent(
                         QuickActionsNetSpeedBadge(coordinator)
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
                                 .background(quickTokens.matteOverlayTile)
-                                .border(0.75.dp, quickTokens.matteOverlayBorder, RoundedCornerShape(10.dp))
-                                .padding(horizontal = 5.dp, vertical = 2.5.dp),
+                                .padding(horizontal = 6.dp, vertical = 2.5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -338,11 +332,10 @@ internal fun ExpandedQuickActionsContent(
                 1 -> {
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(11.dp))
+                            .clip(CircleShape)
                             .background(quickTokens.matteOverlayTileActive)
-                            .border(0.75.dp, quickTokens.matteOverlayBorderActive, RoundedCornerShape(11.dp))
                             .clickable { coordinator.openQuickAppsManager() }
-                            .padding(horizontal = 9.dp, vertical = 4.dp),
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = s.editApps, tint = PastelBlueAccent, modifier = Modifier.size(12.5.dp))
@@ -669,10 +662,9 @@ private fun QuickControlsPage(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(30.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(CircleShape)
                     .background(pinTokens.matteOverlayTileActive)
-                    .border(0.85.dp, pinTokens.matteOverlayBorderActive, RoundedCornerShape(12.dp))
-                    .padding(start = 10.dp, end = 4.dp),
+                    .padding(start = 11.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Icons.Rounded.PushPin, contentDescription = null, tint = ZoneTimeAccent, modifier = Modifier.size(12.5.dp))
@@ -714,9 +706,8 @@ private fun QuickControlsPage(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(28.dp)
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(CircleShape)
                     .background(pinTokens.matteOverlayTileActive)
-                    .border(0.75.dp, pinTokens.matteOverlayBorderActive, RoundedCornerShape(11.dp))
                     .clickable {
                         pinDraft = quickStudyPinText
                         isEditingPin = true
@@ -760,9 +751,8 @@ private fun QuickControlsPage(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(26.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(CircleShape)
                     .background(pinTokens.matteOverlayTile)
-                    .border(0.75.dp, pinTokens.matteOverlayBorder, RoundedCornerShape(10.dp))
                     .clickable {
                         pinDraft = ""
                         isEditingPin = true
@@ -791,10 +781,9 @@ private fun QuickControlsPage(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(CircleShape)
                     .background(torchTokens.matteOverlayTileActive)
-                    .border(0.75.dp, torchTokens.matteOverlayBorderActive, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

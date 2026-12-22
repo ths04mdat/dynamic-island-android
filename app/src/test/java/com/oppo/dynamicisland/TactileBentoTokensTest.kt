@@ -30,6 +30,7 @@ class TactileBentoTokensTest {
                     tokens.dockSurface,
                     tokens.hairlineBorder,
                     tokens.focusBorder,
+                    tokens.dividerColor,
                     tokens.iconBadgeBg,
                     tokens.zoneBadgeBg
                 ).forEach { color ->
@@ -120,10 +121,11 @@ class TactileBentoTokensTest {
     }
 
     @Test
-    fun geometryConstants_matchTactileBentoSpec() {
-        assertEquals(24f, TactileSurfaceTokens.CARD_CORNER_DP, 0.01f)
-        assertEquals(16f, TactileSurfaceTokens.TILE_CORNER_DP, 0.01f)
-        assertEquals(26f, TactileSurfaceTokens.DIALOG_CORNER_DP, 0.01f)
-        assertEquals(26f, TactileSurfaceTokens.DOCK_CORNER_DP, 0.01f)
+    fun geometryConstants_matchSoftPastelBentoSpec() {
+        assertEquals(28f, TactileSurfaceTokens.CARD_CORNER_DP, 0.01f)
+        assertEquals(20f, TactileSurfaceTokens.TILE_CORNER_DP, 0.01f)
+        assertEquals(28f, TactileSurfaceTokens.DIALOG_CORNER_DP, 0.01f)
+        assertEquals(32f, TactileSurfaceTokens.DOCK_CORNER_DP, 0.01f)
+        assertEquals(999f, TactileSurfaceTokens.PILL_CORNER_DP, 0.01f)
     }
 }

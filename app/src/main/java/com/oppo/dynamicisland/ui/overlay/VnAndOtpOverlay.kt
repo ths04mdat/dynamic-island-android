@@ -170,10 +170,9 @@ internal fun ExpandedVnLiveActivityContent(
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(CircleShape)
                         .background(etaTokens.matteOverlayTileActive)
-                        .border(0.85.dp, etaTokens.matteOverlayBorderActive, RoundedCornerShape(10.dp))
-                        .padding(horizontal = 9.dp, vertical = 5.dp)
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
                 ) {
                     Text(
                         text = item.etaText,
@@ -226,11 +225,10 @@ internal fun TransientOtpContent(
             val otpTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, accent)
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(CircleShape)
                     .background(otpTokens.matteOverlayTileActive)
-                    .border(0.85.dp, otpTokens.matteOverlayBorderActive, RoundedCornerShape(10.dp))
                     .clickable { coordinator.copyOtpCodeToClipboard(item.otpCode) }
-                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(3.5.dp)
             ) {

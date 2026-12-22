@@ -472,14 +472,13 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                     (state.primaryItem is ChargingIslandItem && prefs.superVoocEffectEnabled) ||
                                         state.primaryItem is CallIslandItem ||
                                         state.primaryItem is AlarmRingingIslandItem ||
-                                        state.primaryItem is WalletPaymentIslandItem ||
-                                        isExpandedNow -> 1.05.dp
-                                    else -> 0.85.dp
+                                        state.primaryItem is WalletPaymentIslandItem -> 0.85.dp
+                                    else -> 0.75.dp
                                 }
                                 val matteBorderColor = when {
-                                    isExpandedNow -> blendColor(overlayZones.overlayExpandedBg, borderColor, 0.44f)
+                                    isExpandedNow -> blendColor(overlayZones.overlayExpandedBg, borderColor, 0.26f)
                                     isPureIdleVisual -> borderColor.copy(alpha = idleBorderBrightness.coerceIn(0.18f, 1f))
-                                    else -> blendColor(AmoledBlack, borderColor, 0.56f)
+                                    else -> blendColor(AmoledBlack, borderColor, 0.38f)
                                 }
                                 Modifier.border(
                                     width = resolvedWidth,

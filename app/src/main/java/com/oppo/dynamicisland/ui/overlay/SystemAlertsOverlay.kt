@@ -963,11 +963,10 @@ internal fun ExpandedAlarmRingingContent(
             val snoozeTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, alarmColor)
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(CircleShape)
                     .background(snoozeTokens.matteOverlayTile)
-                    .border(0.8.dp, snoozeTokens.matteOverlayBorder, RoundedCornerShape(14.dp))
                     .clickable { coordinator.snoozeRingingAlarm() }
-                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Icons.Rounded.Snooze, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
@@ -976,15 +975,14 @@ internal fun ExpandedAlarmRingingContent(
             }
         }
 
-        // Tactile Swipe-to-Dismiss matte bar (swiping left/right anywhere on panel OR tapping stops alarm!)
+        // Tactile Swipe-to-Dismiss soft pill bar (swiping left/right anywhere on panel OR tapping stops alarm!)
         val dismissTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, CallRed)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(38.dp)
-                .clip(RoundedCornerShape(19.dp))
+                .clip(CircleShape)
                 .background(dismissTokens.matteOverlayTileActive)
-                .border(0.9.dp, dismissTokens.matteOverlayBorderActive, RoundedCornerShape(19.dp))
                 .clickable { coordinator.dismissRingingAlarm() }
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -1244,11 +1244,11 @@ button {
 .comp-sub { font-size: 9.4px; color: var(--tab-accent, var(--z1)); font-weight: 600; }
 .comp-top-actions { display: flex; align-items: center; gap: 4px; flex: none; }
 .comp-seg-mini {
-  display: inline-flex; padding: 2px; border-radius: 10px;
+  display: inline-flex; padding: 2.5px; border-radius: 999px;
   background: var(--surface);
-  border: 1px solid var(--surface-var);
+  border: none;
 }
-.comp-seg-mini button { padding: 3px 5px; border-radius: 7px; font-size: 9.2px; font-weight: 700; color: var(--text-secondary); display: inline-flex; align-items: center; justify-content: center; }
+.comp-seg-mini button { padding: 3px 6px; border-radius: 999px; font-size: 9.2px; font-weight: 700; color: var(--text-secondary); display: inline-flex; align-items: center; justify-content: center; }
 .comp-seg-mini button.on { background: var(--z1); color: var(--on-primary); }
 
 .comp-scroll {
@@ -1268,39 +1268,40 @@ button {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 3px;
-  background: var(--surface);
-  border: 1px solid var(--surface-var);
-  border-radius: 24px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.26);
+  background: color-mix(in srgb, var(--surface) 88%, var(--surface-var));
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
   padding: 5px;
   z-index: 6;
 }
-.comp-nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border-radius: 18px; font-size: 9.4px; font-weight: 600; color: var(--text-secondary); transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
+.comp-nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border-radius: 999px; font-size: 9.4px; font-weight: 600; color: var(--text-secondary); transition: background-color 200ms ease, color 200ms ease, transform 160ms ease; }
+.comp-nav-item:active { transform: scale(0.95); }
 .comp-nav-item.on {
   color: var(--nav-c, var(--z1));
   font-weight: 800;
-  background: color-mix(in srgb, var(--nav-c, var(--z1)) 18%, var(--surface-var));
-  box-shadow: inset 0 0 0 0.85px color-mix(in srgb, var(--nav-c, var(--z1)) 42%, var(--surface-var));
+  background: color-mix(in srgb, var(--nav-c, var(--z1)) 20%, var(--surface-var));
+  box-shadow: none;
 }
 .comp-nav-pill { padding: 1px 8px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; }
 .comp-nav-item.on .comp-nav-pill { background: transparent; }
 
-/* Companion Cards & Tactile Bento Widgets (100% Opaque Tonal Layering) */
+/* Companion Cards & Soft Pastel Bento Widgets (100% Opaque Borderless Tonal Nesting) */
 .c-card {
-  background: var(--surface);
-  border: 1px solid var(--surface-var);
-  border-radius: 22px;
-  padding: 12px;
+  background: color-mix(in srgb, var(--surface) 97%, var(--card-c, var(--z1)));
+  border: none;
+  border-radius: 26px;
+  padding: 13px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 .c-card.hero {
-  border-radius: 24px;
-  padding: 13px;
+  border-radius: 26px;
+  padding: 14px;
   gap: 9px;
-  border-color: color-mix(in srgb, var(--card-c, var(--z1)) 44%, var(--surface-var));
-  background: color-mix(in srgb, var(--surface) 88%, var(--surface-var));
+  border: 0.9px solid color-mix(in srgb, var(--card-c, var(--z1)) 36%, var(--surface-var));
+  background: color-mix(in srgb, var(--surface) 86%, var(--surface-var));
 }
 .c-card.acc { padding: 0; overflow: hidden; }
 .c-card.acc.open { border-color: color-mix(in srgb, var(--card-c, var(--z1)) 42%, var(--surface-var)); }
@@ -1429,18 +1430,18 @@ button {
   justify-content: center;
 }
 
-.c-seg-bar { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 82%, transparent); border: 1px solid color-mix(in srgb, var(--seg-c, var(--z1)) 22%, var(--surface-var)); }
-.c-seg-bar button { flex: 1; padding: 5.5px 4px; border-radius: 8.5px; font-size: 10.2px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background-color 150ms ease, color 150ms ease; }
-.c-seg-bar button.on { background: var(--seg-c, var(--z1)); color: var(--on-primary); box-shadow: 0 2px 8px color-mix(in srgb, var(--seg-c, var(--z1)) 32%, transparent); }
-.c-mini-seg { flex: 1; padding: 5px 2px; border-radius: 8px; background: color-mix(in srgb, var(--bg) 75%, transparent); border: 0.75px solid var(--surface-var); font-size: 9.8px; font-weight: 700; color: var(--text-secondary); }
-.c-mini-seg.on { background: var(--ms-c); border-color: var(--ms-c); color: var(--on-primary); }
+.c-seg-bar { display: flex; gap: 3px; padding: 3.5px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 50%, var(--surface-var)); border: none; }
+.c-seg-bar button { flex: 1; padding: 5.5px 4px; border-radius: 999px; font-size: 10.2px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background-color 160ms ease, color 160ms ease; }
+.c-seg-bar button.on { background: var(--seg-c, var(--z1)); color: var(--on-primary); box-shadow: none; }
+.c-mini-seg { flex: 1; padding: 5px 2px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 50%, var(--surface-var)); border: none; font-size: 9.8px; font-weight: 700; color: var(--text-secondary); }
+.c-mini-seg.on { background: var(--ms-c); color: var(--on-primary); }
 
 .c-switch-row, .c-action-row { display: flex; align-items: center; gap: 9px; padding: 5px 2px; width: 100%; text-align: left; }
-.c-sq-ico { width: 30px; height: 30px; border-radius: 10px; background: var(--surface-var); display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.c-sq-ico.glass { border: 0.85px solid transparent; }
-.c-circle-ico { width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--bg) 74%, transparent); border: 0.8px solid var(--surface-var); display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.c-badge-sm { font-size: 9.8px; font-weight: 700; padding: 3px 7.5px; border-radius: 8px; background: color-mix(in srgb, var(--bd-c, var(--z1)) 14%, transparent); border: 0.75px solid color-mix(in srgb, var(--bd-c, var(--z1)) 32%, transparent); color: var(--bd-c, var(--text-primary)); white-space: nowrap; }
-.c-perm-pill { font-size: 9.8px; font-weight: 700; padding: 4px 8px; border-radius: 8px; background: var(--z1); border: 0.75px solid transparent; color: var(--on-primary); white-space: nowrap; }
+.c-sq-ico { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-var); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.c-sq-ico.glass { border: none; }
+.c-circle-ico { width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--surface) 50%, var(--surface-var)); border: none; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.c-badge-sm { font-size: 9.8px; font-weight: 700; padding: 3px 8.5px; border-radius: 999px; background: color-mix(in srgb, var(--bd-c, var(--z1)) 16%, var(--surface)); border: none; color: var(--bd-c, var(--text-primary)); white-space: nowrap; }
+.c-perm-pill { font-size: 9.8px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--z1); border: none; color: var(--on-primary); white-space: nowrap; }
 .c-perm-pill.done { background: var(--surface-var); color: var(--z1); }
 
 .c-slider-block { display: flex; flex-direction: column; gap: 3px; padding: 2px 0; }
@@ -1701,13 +1702,15 @@ button {
 .dlg-pack-mini.on { border-color: var(--pm-c, var(--z1)); background: color-mix(in srgb, var(--pm-c, var(--z1)) 16%, transparent); }
 .dlg-pack-mini i { width: 6.5px; height: 6.5px; border-radius: 50%; }
 
-/* Light Mode Tactile Bento Contrast Parity (WCAG AA) */
+/* Light Mode Soft Pastel Bento Contrast Parity (WCAG AA) */
 [data-theme="light"] .c-card {
+  border: 0.6px solid color-mix(in srgb, var(--surface-var) 60%, var(--bg));
   box-shadow: none;
 }
 [data-theme="light"] .comp-navbar {
   background: var(--surface);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.10);
+  border: 0.6px solid color-mix(in srgb, var(--surface-var) 60%, var(--bg));
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
 }
 [data-theme="light"] .studio-col {
   box-shadow: none;

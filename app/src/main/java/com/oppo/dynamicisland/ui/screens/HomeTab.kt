@@ -88,6 +88,7 @@ import com.oppo.dynamicisland.core.model.RingerModeType
 import com.oppo.dynamicisland.ui.PermissionSnapshot
 import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
 import com.oppo.dynamicisland.ui.theme.blendColor
+import com.oppo.dynamicisland.ui.theme.tactilePressClickable
 import com.oppo.dynamicisland.ui.theme.LiquidGlassActionButton
 import com.oppo.dynamicisland.ui.theme.LiquidGlassCard
 import com.oppo.dynamicisland.ui.theme.LiquidGlassDialogSurface
@@ -250,11 +251,11 @@ fun HomeTab(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = FloatingDockBottomClearance),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 1. Hero Tactile Bento Mission Control Card
+        // 1. Hero Soft Pastel Bento Mission Control Card
         item {
             LiquidGlassCard(
                 zoneAccent = modeBadgeColor,
-                cornerRadius = 24.dp,
+                cornerRadius = 28.dp,
                 elevated = true,
                 focused = isLiveActive,
                 contentPadding = PaddingValues(16.dp)
@@ -270,11 +271,11 @@ fun HomeTab(
                             .clip(CircleShape)
                             .background(Color(0xFF000000))
                             .border(
-                                width = 1.dp,
+                                width = 0.75.dp,
                                 color = blendColor(
                                     Color(0xFF000000),
                                     modeBadgeColor,
-                                    if (isLiveActive) 0.58f else 0.30f
+                                    if (isLiveActive) 0.38f else 0.22f
                                 ),
                                 shape = CircleShape
                             )
@@ -733,13 +734,13 @@ fun HomeTab(
             }
         }
 
-        // 4. Interactive 9-Zone Test Studio (4x3 Tactile Bento Grid)
+        // 4. Interactive 9-Zone Test Studio (4x3 Soft Pastel Bento Grid)
         item {
             SectionLabel(text = s.testStudio, zoneColor = ZoneStyle)
             LiquidGlassCard(
                 zoneAccent = ZoneStyle,
-                cornerRadius = 24.dp,
-                contentPadding = PaddingValues(14.dp)
+                cornerRadius = 28.dp,
+                contentPadding = PaddingValues(16.dp)
             ) {
                 Text(
                     text = s.homeLivePreviewHint,
@@ -809,14 +810,13 @@ private fun TelemetryMiniTile(
 ) {
     val palette = LocalIslandZoneColors.current
     val tokens = TactileSurfaceTokens.resolve(palette, tint)
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(TactileSurfaceTokens.TILE_CORNER_DP.dp)
     Column(
         modifier = modifier
             .clip(shape)
             .background(tokens.tileSurface)
-            .border(0.75.dp, blendColor(tokens.hairlineBorder, tint, 0.24f), shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 9.dp, vertical = 8.dp),
+            .tactilePressClickable(pressedScale = 0.96f, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 11.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         Row(
@@ -853,16 +853,15 @@ private fun GlassWarningBanner(
 ) {
     val palette = LocalIslandZoneColors.current
     val tokens = TactileSurfaceTokens.resolve(palette, tint)
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(18.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 44.dp)
             .clip(shape)
             .background(tokens.zoneBadgeBg)
-            .border(0.85.dp, blendColor(tokens.zoneBadgeBg, tint, 0.35f), shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .tactilePressClickable(pressedScale = 0.98f, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
@@ -888,19 +887,13 @@ private fun QuickPillChip(
 ) {
     val palette = LocalIslandZoneColors.current
     val tokens = TactileSurfaceTokens.resolve(palette, tint)
-    val shape = RoundedCornerShape(14.dp)
     Row(
         modifier = modifier
             .height(44.dp)
-            .clip(shape)
+            .clip(CircleShape)
             .background(tokens.tileSurface)
-            .border(
-                width = 0.8.dp,
-                color = blendColor(tokens.hairlineBorder, tint, 0.24f),
-                shape = shape
-            )
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 6.dp),
+            .tactilePressClickable(pressedScale = 0.95f, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
@@ -934,21 +927,15 @@ private fun TestGridTile(
         modifier = modifier
             .clip(shape)
             .background(tokens.tileSurface)
-            .border(
-                width = 0.8.dp,
-                color = blendColor(tokens.hairlineBorder, tint, 0.22f),
-                shape = shape
-            )
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 11.dp, horizontal = 6.dp),
+            .tactilePressClickable(pressedScale = 0.94f, role = Role.Button, onClick = onClick)
+            .padding(vertical = 12.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         LiquidGlassIconBadge(
             icon = icon,
             tint = tint,
-            size = 34.dp,
-            iconSize = 18.dp,
-            cornerRadius = 12.dp
+            size = 36.dp,
+            iconSize = 18.dp
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(

@@ -1262,15 +1262,15 @@
     pill.style.borderColor = m.borderCol;
     pill.classList.toggle('is-expanded', disp.displayMode === 'EXPANDED');
 
-    // Static Obsidian Matte OLED Backdrop inside Expanded Panel (matches Android AmbientPanelBackdrop)
+    // Static Velvety Matte OLED Backdrop inside Expanded Panel (matches Android v5.2.0 AmbientPanelBackdrop)
     if (disp.displayMode === 'EXPANDED' && p.ambientAlbumGlowEnabled) {
       const [amb1, amb2] = resolveAmbientColors(disp.primary, z);
       const inten = Math.max(0.25, Math.min(1.5, p.ambientGlowIntensity || 1));
       ambient.style.opacity = '1';
       ambient.style.background = `
         linear-gradient(to bottom, #000000 0%, rgba(0,0,0,0.60) 12%, transparent 24%),
-        radial-gradient(circle at 22% 36%, ${DI.themes.hexAlpha(amb1, Math.min(0.28, 0.18 * inten))} 0%, ${DI.themes.hexAlpha(amb2, Math.min(0.16, 0.09 * inten))} 45%, transparent 84%),
-        radial-gradient(circle at 84% 84%, ${DI.themes.hexAlpha(amb2, Math.min(0.22, 0.14 * inten))} 0%, transparent 72%),
+        radial-gradient(circle at 22% 36%, ${DI.themes.hexAlpha(amb1, Math.min(0.40, 0.28 * inten))} 0%, ${DI.themes.hexAlpha(amb2, Math.min(0.24, 0.14 * inten))} 45%, transparent 88%),
+        radial-gradient(circle at 82% 84%, ${DI.themes.hexAlpha(amb2, Math.min(0.28, 0.18 * inten))} 0%, transparent 78%),
         ${z.overlayExpandedBg}
       `;
     } else if (disp.displayMode === 'EXPANDED') {

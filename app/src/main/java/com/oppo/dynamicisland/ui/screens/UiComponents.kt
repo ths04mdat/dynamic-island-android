@@ -83,7 +83,7 @@ fun SectionLabel(
             if (zoneColor != null) {
                 Box(
                     modifier = Modifier
-                        .size(width = 7.dp, height = 7.dp)
+                        .size(width = 4.dp, height = 13.dp)
                         .clip(CircleShape)
                         .background(zoneColor)
                 )
@@ -92,7 +92,7 @@ fun SectionLabel(
                 text = text.uppercase(),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 0.9.sp,
+                letterSpacing = 0.6.sp,
                 color = if (zoneColor != null) {
                     blendColor(OppoTextSecondary, zoneColor, 0.35f)
                 } else {
@@ -121,7 +121,7 @@ fun SettingsGroupCard(
         zoneAccent = zoneAccent,
         cornerRadius = TactileSurfaceTokens.CARD_CORNER_DP.dp,
         elevated = elevated,
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         content = content
     )
 }
@@ -131,9 +131,9 @@ fun GroupDivider() {
     val palette = LocalIslandZoneColors.current
     val tokens = TactileSurfaceTokens.resolve(palette)
     HorizontalDivider(
-        color = tokens.hairlineBorder,
-        thickness = 0.75.dp,
-        modifier = Modifier.padding(start = 46.dp)
+        color = tokens.dividerColor,
+        thickness = 0.5.dp,
+        modifier = Modifier.padding(start = 54.dp)
     )
 }
 
@@ -160,9 +160,8 @@ fun SettingSwitchRow(
         TactileIconBadge(
             icon = icon,
             tint = if (enabled) iconTint else OppoTextSecondary.copy(alpha = 0.55f),
-            size = 34.dp,
-            iconSize = 18.dp,
-            cornerRadius = 12.dp
+            size = 36.dp,
+            iconSize = 18.dp
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -189,14 +188,10 @@ fun SettingSwitchRow(
             colors = SwitchDefaults.colors(
                 checkedThumbColor = OppoOnPrimary,
                 checkedTrackColor = iconTint,
-                checkedBorderColor = iconTint.copy(alpha = 0.75f),
+                checkedBorderColor = Color.Transparent,
                 uncheckedThumbColor = OppoTextSecondary,
-                uncheckedTrackColor = if (palette.isDark) {
-                    palette.bg
-                } else {
-                    palette.surfaceVariant
-                },
-                uncheckedBorderColor = OppoSurfaceVariant
+                uncheckedTrackColor = TactileSurfaceTokens.resolve(palette, iconTint).tileSurface,
+                uncheckedBorderColor = Color.Transparent
             )
         )
     }
@@ -224,9 +219,8 @@ fun SettingActionRow(
         TactileIconBadge(
             icon = icon,
             tint = iconTint,
-            size = 34.dp,
-            iconSize = 18.dp,
-            cornerRadius = 12.dp
+            size = 36.dp,
+            iconSize = 18.dp
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -250,10 +244,9 @@ fun SettingActionRow(
             Spacer(modifier = Modifier.width(6.dp))
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(9.dp))
+                    .clip(CircleShape)
                     .background(badgeTokens.zoneBadgeBg)
-                    .border(0.75.dp, blendColor(badgeTokens.zoneBadgeBg, iconTint, 0.28f), RoundedCornerShape(9.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.5.dp)
+                    .padding(horizontal = 9.dp, vertical = 3.5.dp)
             ) {
                 Text(
                     text = trailingBadge,
@@ -284,13 +277,11 @@ fun SegmentedPillBar(
 ) {
     val palette = LocalIslandZoneColors.current
     val tokens = TactileSurfaceTokens.resolve(palette, activeColor)
-    val outerShape = RoundedCornerShape(TactileSurfaceTokens.TILE_CORNER_DP.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(outerShape)
+            .clip(CircleShape)
             .background(tokens.tileSurface)
-            .border(0.85.dp, tokens.hairlineBorder, outerShape)
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -298,20 +289,19 @@ fun SegmentedPillBar(
             val selected = index == selectedIndex
             val bgColor by animateColorAsState(
                 targetValue = if (selected) activeColor else Color.Transparent,
-                animationSpec = tween(180),
+                animationSpec = tween(200),
                 label = "segBg_$index"
             )
             val txtColor by animateColorAsState(
                 targetValue = if (selected) OppoOnPrimary else OppoTextSecondary,
-                animationSpec = tween(180),
+                animationSpec = tween(200),
                 label = "segTxt_$index"
             )
-            val pillShape = RoundedCornerShape(12.dp)
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .height(38.dp)
-                    .clip(pillShape)
+                    .clip(CircleShape)
                     .background(bgColor)
                     .clickable(role = Role.Tab) { onSelect(index) },
                 contentAlignment = Alignment.Center
@@ -357,10 +347,9 @@ fun CompactSliderRow(
             Spacer(modifier = Modifier.width(8.dp))
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(9.dp))
+                    .clip(CircleShape)
                     .background(tokens.zoneBadgeBg)
-                    .border(0.75.dp, blendColor(tokens.zoneBadgeBg, accent, 0.28f), RoundedCornerShape(9.dp))
-                    .padding(horizontal = 8.dp, vertical = 2.5.dp)
+                    .padding(horizontal = 9.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = valueText,

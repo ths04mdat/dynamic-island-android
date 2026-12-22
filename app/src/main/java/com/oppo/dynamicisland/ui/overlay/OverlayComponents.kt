@@ -97,6 +97,7 @@ import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
 import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
 import com.oppo.dynamicisland.ui.theme.blendColor
+import com.oppo.dynamicisland.ui.theme.tactilePressClickable
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.time.LocalDate
@@ -175,26 +176,26 @@ internal fun AmbientPanelBackdrop(
     val opaqueBase = baseColor.copy(alpha = 1f)
     Canvas(modifier = Modifier.fillMaxSize()) {
         drawRect(color = opaqueBase)
-        // Restrained matte tonal wash (keeps album-art & 9-Zone identity without milky glass glare)
+        // Velvety matte pastel bloom (warm album-art & 9-Zone harmony with 0% white glass glare)
         drawRect(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    primaryGlow.copy(alpha = (0.18f * scale).coerceIn(0.03f, 0.28f)),
-                    secondaryGlow.copy(alpha = (0.09f * scale).coerceIn(0.02f, 0.16f)),
+                    primaryGlow.copy(alpha = (0.28f * scale).coerceIn(0.05f, 0.40f)),
+                    secondaryGlow.copy(alpha = (0.14f * scale).coerceIn(0.03f, 0.24f)),
                     Color.Transparent
                 ),
                 center = Offset(size.width * 0.22f, size.height * 0.36f),
-                radius = size.width * 0.84f
+                radius = size.width * 0.88f
             )
         )
         drawRect(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    secondaryGlow.copy(alpha = (0.14f * scale).coerceIn(0.02f, 0.22f)),
+                    secondaryGlow.copy(alpha = (0.18f * scale).coerceIn(0.03f, 0.28f)),
                     Color.Transparent
                 ),
-                center = Offset(size.width * 0.84f, size.height * 0.84f),
-                radius = size.width * 0.72f
+                center = Offset(size.width * 0.82f, size.height * 0.84f),
+                radius = size.width * 0.78f
             )
         )
         if (blendTopCutout) {
@@ -406,14 +407,9 @@ internal fun FrostedCircleIconButton(
     val palette = LocalIslandZoneColors.current
     val tokens = TactileSurfaceTokens.resolve(palette, accent)
     val fill = if (highlighted) {
-        TactileSurfaceTokens.resolveMediaTonalSurface(palette.overlayExpandedBg, accent, 0.22f)
+        TactileSurfaceTokens.resolveMediaTonalSurface(palette.overlayExpandedBg, accent, 0.24f)
     } else {
         tokens.matteOverlayTile
-    }
-    val rim = if (highlighted) {
-        blendColor(palette.overlayExpandedBg, accent, 0.52f)
-    } else {
-        tokens.matteOverlayBorder
     }
 
     Box(
@@ -421,8 +417,7 @@ internal fun FrostedCircleIconButton(
             .size(size)
             .clip(CircleShape)
             .background(fill)
-            .border(width = 0.85.dp, color = rim, shape = CircleShape)
-            .clickable(onClick = onClick),
+            .tactilePressClickable(pressedScale = 0.92f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(iconSize))
@@ -594,14 +589,12 @@ internal fun SoftMediaTransportButton(
 ) {
     val palette = LocalIslandZoneColors.current
     val tokens = TactileSurfaceTokens.resolve(palette)
-    val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = Modifier
             .size(42.dp)
-            .clip(shape)
+            .clip(CircleShape)
             .background(tokens.matteOverlayTile)
-            .border(width = 0.75.dp, color = tokens.matteOverlayBorder, shape = shape)
-            .clickable(onClick = onClick),
+            .tactilePressClickable(pressedScale = 0.92f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -651,7 +644,7 @@ internal fun SoftMorphPlayPauseButton(
                 .size(48.dp)
                 .clip(shape)
                 .background(buttonFill)
-                .clickable(onClick = onClick),
+                .tactilePressClickable(pressedScale = 0.93f, onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -700,18 +693,12 @@ internal fun SoftMediaUtilityIcon(
         animationSpec = tween(180),
         label = "utilTint"
     )
-    val borderColor = if (active) {
-        blendColor(palette.overlayExpandedBg, accent, 0.54f)
-    } else {
-        tokens.matteOverlayBorder
-    }
     Box(
         modifier = Modifier
             .size(26.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(CircleShape)
             .background(bg)
-            .border(width = 0.75.dp, color = borderColor, shape = RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick),
+            .tactilePressClickable(pressedScale = 0.91f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(14.dp))
@@ -1035,15 +1022,13 @@ internal fun NotificationPillAction(
     val palette = LocalIslandZoneColors.current
     val tokens = TactileSurfaceTokens.resolve(palette, accent)
     val fill = if (highlighted) tokens.matteOverlayTileActive else tokens.matteOverlayTile
-    val border = if (highlighted) tokens.matteOverlayBorderActive else tokens.matteOverlayBorder
     Row(
         modifier = modifier
             .height(35.dp)
-            .clip(RoundedCornerShape(17.5.dp))
+            .clip(CircleShape)
             .background(fill)
-            .border(width = 0.85.dp, color = border, shape = RoundedCornerShape(17.5.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp),
+            .tactilePressClickable(pressedScale = 0.95f, onClick = onClick)
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
@@ -1075,21 +1060,19 @@ internal fun FrostedQuickTile(
     val palette = LocalIslandZoneColors.current
     val tokens = TactileSurfaceTokens.resolve(palette, highlightAccent)
     val fill = if (highlighted) tokens.matteOverlayTileActive else tokens.matteOverlayTile
-    val border = if (highlighted) tokens.matteOverlayBorderActive else tokens.matteOverlayBorder
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .clip(RoundedCornerShape(16.dp))
+            .tactilePressClickable(pressedScale = 0.93f, onClick = onClick)
             .padding(horizontal = 5.dp, vertical = 3.dp)
     ) {
         Box(
             modifier = Modifier
                 .size(circleSize)
                 .clip(CircleShape)
-                .background(fill)
-                .border(width = 0.9.dp, color = border, shape = CircleShape),
+                .background(fill),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -1368,24 +1351,16 @@ internal fun ExpressivePillButton(
 ) {
     val palette = LocalIslandZoneColors.current
     val tokens = TactileSurfaceTokens.resolve(palette, accent)
-    val shape = RoundedCornerShape(19.dp)
     val bgColor = if (filled) accent else tokens.matteOverlayTileActive
     val fgColor = if (filled) OverlayOnAccent else Color.White.copy(alpha = 0.94f)
     val iconTint = if (filled) OverlayOnAccent else accent
     Row(
         modifier = modifier
             .height(38.dp)
-            .clip(shape)
+            .clip(CircleShape)
             .background(bgColor)
-            .then(
-                if (!filled) {
-                    Modifier.border(0.85.dp, tokens.matteOverlayBorderActive, shape)
-                } else {
-                    Modifier
-                }
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 13.dp),
+            .tactilePressClickable(pressedScale = 0.95f, onClick = onClick)
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {

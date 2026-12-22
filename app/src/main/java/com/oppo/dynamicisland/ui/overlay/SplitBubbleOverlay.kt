@@ -123,9 +123,9 @@ private fun SecondarySplitBubble(
         else -> Color(item.accentColor)
     }
     val bubbleRimColor = if (adaptiveGlow) {
-        blendColor(AmoledBlack, accent, 0.56f)
+        blendColor(AmoledBlack, accent, 0.38f)
     } else {
-        blendColor(AmoledBlack, PastelBlueAccent, 0.36f)
+        blendColor(AmoledBlack, PastelBlueAccent, 0.24f)
     }
     Box(
         modifier = Modifier
@@ -134,7 +134,7 @@ private fun SecondarySplitBubble(
             .clip(CircleShape)
             .background(AmoledBlack)
             .border(
-                width = 0.95.dp,
+                width = 0.75.dp,
                 color = bubbleRimColor,
                 shape = CircleShape
             )

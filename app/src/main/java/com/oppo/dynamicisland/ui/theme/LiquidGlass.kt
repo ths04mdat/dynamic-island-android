@@ -126,13 +126,13 @@ fun LiquidGlassCard(
     cornerRadius: Dp = TactileSurfaceTokens.CARD_CORNER_DP.dp,
     elevated: Boolean = false,
     focused: Boolean = false,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
     TactileBentoCard(
         modifier = modifier,
         zoneAccent = zoneAccent,
-        cornerRadius = cornerRadius,
+        cornerRadius = cornerRadius.coerceAtLeast(TactileSurfaceTokens.CARD_CORNER_DP.dp),
         elevated = elevated,
         focused = focused,
         contentPadding = contentPadding,

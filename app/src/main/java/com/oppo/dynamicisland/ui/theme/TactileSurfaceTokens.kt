@@ -7,15 +7,16 @@ import kotlin.math.min
 import kotlin.math.pow
 
 /**
- * 100% opaque Tactile Bento (Companion App) + Obsidian Matte OLED (Dynamic Island Overlay)
+ * 100% opaque Soft Pastel Bento (Companion App) + Velvety Matte OLED (Dynamic Island Overlay)
  * surface tokens derived strictly from the active [IslandZonePalette].
  *
- * Guarantees zero translucent glass alpha overdraw, clear tonal step separation across
- * all 6 Color Packs (Dark & Light), and WCAG AA (>= 4.5:1) primary text contrast.
+ * Combines Material 3 Expressive pill/squircle softness with warm pastel tonal nesting
+ * (borderless inner tiles, whisper-soft outer seams, zero translucent glass overdraw)
+ * while guaranteeing WCAG AA (>= 4.5:1) primary text contrast across all 6 Color Packs.
  */
 @Immutable
 data class TactileSurfaceSet(
-    // Companion App — Modular Bento Tonal Layering (all alpha == 1f)
+    // Companion App — Soft Pastel Bento Tonal Layering (all alpha == 1f)
     val canvasBg: Color,
     val cardSurface: Color,
     val cardElevated: Color,
@@ -25,10 +26,11 @@ data class TactileSurfaceSet(
     val dockSurface: Color,
     val hairlineBorder: Color,
     val focusBorder: Color,
+    val dividerColor: Color,
     val iconBadgeBg: Color,
     val zoneBadgeBg: Color,
 
-    // Dynamic Island Overlay — Obsidian Matte OLED Hardware (all alpha == 1f)
+    // Dynamic Island Overlay — Velvety Matte OLED Hardware (all alpha == 1f)
     val matteOverlayBase: Color,
     val matteOverlayTile: Color,
     val matteOverlayTileActive: Color,
@@ -37,13 +39,14 @@ data class TactileSurfaceSet(
 )
 
 object TactileSurfaceTokens {
-    const val CARD_CORNER_DP = 24f
-    const val TILE_CORNER_DP = 16f
-    const val DIALOG_CORNER_DP = 26f
-    const val DOCK_CORNER_DP = 26f
+    const val CARD_CORNER_DP = 28f
+    const val TILE_CORNER_DP = 20f
+    const val DIALOG_CORNER_DP = 28f
+    const val DOCK_CORNER_DP = 32f
+    const val PILL_CORNER_DP = 999f
 
     /**
-     * Resolves opaque Tactile Bento & Matte OLED surface tokens from [palette] and [zoneAccent].
+     * Resolves opaque Soft Pastel Bento & Velvety Matte OLED surface tokens from [palette] and [zoneAccent].
      * Safe for pure JVM unit testing (no Android framework dependencies).
      */
     fun resolve(
@@ -51,11 +54,12 @@ object TactileSurfaceTokens {
         zoneAccent: Color = palette.z1System
     ): TactileSurfaceSet {
         val overlayBase = palette.overlayExpandedBg.copy(alpha = 1f)
-        val overlayTile = blendColor(
+        val overlayTileNeutral = blendColor(
             base = overlayBase,
             overlay = if (palette.isDark) palette.surfaceVariant else Color(0xFF2B2D3A),
-            ratio = 0.56f
+            ratio = 0.50f
         )
+        val overlayTile = blendColor(overlayTileNeutral, zoneAccent, 0.045f)
         val overlayTileActive = blendColor(
             base = overlayBase,
             overlay = zoneAccent,
@@ -64,29 +68,34 @@ object TactileSurfaceTokens {
         val overlayBorder = blendColor(
             base = overlayBase,
             overlay = if (palette.isDark) palette.surfaceVariant else Color(0xFF3E4154),
-            ratio = 0.78f
+            ratio = 0.50f
         )
         val overlayBorderActive = blendColor(
             base = overlayBase,
             overlay = zoneAccent,
-            ratio = 0.54f
+            ratio = 0.42f
         )
 
         return if (palette.isDark) {
-            val elevatedBase = blendColor(palette.surface, palette.surfaceVariant, 0.34f)
-            val cardElevated = blendColor(elevatedBase, zoneAccent, 0.055f)
-            val tileSurface = blendColor(palette.surface, palette.surfaceVariant, 0.58f)
-            val tileSelected = blendColor(palette.surfaceVariant, zoneAccent, 0.20f)
-            val dialogSurface = blendColor(palette.surface, palette.surfaceVariant, 0.24f)
-            val dockSurface = blendColor(palette.surface, palette.bg, 0.14f)
-            val hairlineBorder = blendColor(palette.surface, palette.surfaceVariant, 0.82f)
-            val focusBorder = blendColor(palette.surfaceVariant, zoneAccent, 0.52f)
+            // Subtle warm pastel whisper infused into dark ceramic Bento tiers
+            val cardSurface = blendColor(palette.surface.copy(alpha = 1f), zoneAccent, 0.03f)
+            val elevatedBase = blendColor(palette.surface, palette.surfaceVariant, 0.28f)
+            val cardElevated = blendColor(elevatedBase, zoneAccent, 0.07f)
+            val tileBase = blendColor(palette.surface, palette.surfaceVariant, 0.50f)
+            val tileSurface = blendColor(tileBase, zoneAccent, 0.055f)
+            val tileSelected = blendColor(palette.surfaceVariant, zoneAccent, 0.22f)
+            val dialogSurface = blendColor(palette.surface, palette.surfaceVariant, 0.20f)
+            val dockSurface = blendColor(palette.surface, palette.surfaceVariant, 0.14f)
+            // Whisper-soft seams (used sparingly on focused cards & dialogs, omitted on nested tiles)
+            val hairlineBorder = blendColor(palette.surface, palette.surfaceVariant, 0.44f)
+            val focusBorder = blendColor(palette.surfaceVariant, zoneAccent, 0.38f)
+            val dividerColor = blendColor(palette.surface, palette.surfaceVariant, 0.36f)
             val iconBadgeBg = blendColor(palette.surfaceVariant, zoneAccent, 0.18f)
             val zoneBadgeBg = blendColor(palette.surface, zoneAccent, 0.16f)
 
             TactileSurfaceSet(
                 canvasBg = palette.bg.copy(alpha = 1f),
-                cardSurface = palette.surface.copy(alpha = 1f),
+                cardSurface = cardSurface,
                 cardElevated = cardElevated,
                 tileSurface = tileSurface,
                 tileSelected = tileSelected,
@@ -94,6 +103,7 @@ object TactileSurfaceTokens {
                 dockSurface = dockSurface,
                 hairlineBorder = hairlineBorder,
                 focusBorder = focusBorder,
+                dividerColor = dividerColor,
                 iconBadgeBg = iconBadgeBg,
                 zoneBadgeBg = zoneBadgeBg,
                 matteOverlayBase = overlayBase,
@@ -104,13 +114,15 @@ object TactileSurfaceTokens {
             )
         } else {
             val cardSurface = palette.surface.copy(alpha = 1f)
-            val cardElevated = blendColor(cardSurface, zoneAccent, 0.045f)
-            val tileSurface = blendColor(palette.bg, palette.surfaceVariant, 0.42f)
-            val tileSelected = blendColor(cardSurface, zoneAccent, 0.12f)
+            val cardElevated = blendColor(cardSurface, zoneAccent, 0.055f)
+            val tileBase = blendColor(palette.bg, palette.surfaceVariant, 0.30f)
+            val tileSurface = blendColor(tileBase, zoneAccent, 0.045f)
+            val tileSelected = blendColor(cardSurface, zoneAccent, 0.13f)
             val dialogSurface = cardSurface
             val dockSurface = cardSurface
-            val hairlineBorder = blendColor(palette.surfaceVariant, palette.bg, 0.22f)
-            val focusBorder = blendColor(palette.surfaceVariant, zoneAccent, 0.48f)
+            val hairlineBorder = blendColor(palette.surfaceVariant, palette.bg, 0.42f)
+            val focusBorder = blendColor(palette.surfaceVariant, zoneAccent, 0.36f)
+            val dividerColor = blendColor(cardSurface, palette.surfaceVariant, 0.52f)
             val iconBadgeBg = blendColor(cardSurface, zoneAccent, 0.13f)
             val zoneBadgeBg = blendColor(cardSurface, zoneAccent, 0.12f)
 
@@ -124,6 +136,7 @@ object TactileSurfaceTokens {
                 dockSurface = dockSurface,
                 hairlineBorder = hairlineBorder,
                 focusBorder = focusBorder,
+                dividerColor = dividerColor,
                 iconBadgeBg = iconBadgeBg,
                 zoneBadgeBg = zoneBadgeBg,
                 matteOverlayBase = overlayBase,
@@ -136,7 +149,7 @@ object TactileSurfaceTokens {
     }
 
     /**
-     * Resolves an opaque Matte OLED surface tinted by an arbitrary Media album-art [albumAccent]
+     * Resolves an opaque Velvety Matte OLED surface tinted by an arbitrary Media album-art [albumAccent]
      * while guaranteeing high contrast for white typography on AMOLED dark.
      */
     fun resolveMediaTonalSurface(

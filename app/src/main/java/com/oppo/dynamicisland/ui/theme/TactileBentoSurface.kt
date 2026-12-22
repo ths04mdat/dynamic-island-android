@@ -1,8 +1,13 @@
 package com.oppo.dynamicisland.ui.theme
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,12 +33,15 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -44,7 +52,38 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Flat 100% opaque Tactile Bento canvas backdrop.
+ * Lightweight 120Hz tactile "mochi" press feedback modifier (0 idle loops, 0% battery overhead).
+ * Smoothly squishes to [pressedScale] while touched and springs back on release.
+ */
+fun Modifier.tactilePressClickable(
+    enabled: Boolean = true,
+    pressedScale: Float = 0.96f,
+    role: Role? = null,
+    onClick: () -> Unit
+): Modifier = composed {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (enabled && isPressed) pressedScale else 1f,
+        animationSpec = spring(dampingRatio = 0.65f, stiffness = 500f),
+        label = "tactilePressScale"
+    )
+    this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .clickable(
+            interactionSource = interactionSource,
+            indication = LocalIndication.current,
+            enabled = enabled,
+            role = role,
+            onClick = onClick
+        )
+}
+
+/**
+ * Flat 100% opaque Soft Pastel Bento canvas backdrop.
  * Zero radial gradients and zero animation loops -> zero GPU overdraw at 120Hz.
  */
 @Composable
@@ -60,8 +99,8 @@ fun TactileBentoCanvas(
 }
 
 /**
- * Modular Tactile Bento Card container with 100% opaque tonal surface elevation
- * and crisp solid hairline border (zero frosted translucency, zero radial lens glow).
+ * Modular Soft Pastel Bento Card container (v5.2.0):
+ * 28dp plush squircle, warm pastel tonal nesting, borderless in Dark mode (whisper-soft seam in Light/focused).
  */
 @Composable
 fun TactileBentoCard(
@@ -70,18 +109,17 @@ fun TactileBentoCard(
     cornerRadius: Dp = TactileSurfaceTokens.CARD_CORNER_DP.dp,
     elevated: Boolean = false,
     focused: Boolean = false,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalIslandZoneColors.current
     val tokens = remember(palette, zoneAccent) { TactileSurfaceTokens.resolve(palette, zoneAccent) }
     val shape: Shape = RoundedCornerShape(cornerRadius)
     val fill = if (elevated) tokens.cardElevated else tokens.cardSurface
-    val borderColor = if (focused) tokens.focusBorder else tokens.hairlineBorder
-    val borderWidth = when {
-        focused -> 1.1.dp
-        palette.isDark -> 0.75.dp
-        else -> 1.dp
+    val borderMod = when {
+        focused -> Modifier.border(width = 0.9.dp, color = tokens.focusBorder, shape = shape)
+        !palette.isDark -> Modifier.border(width = 0.6.dp, color = tokens.hairlineBorder, shape = shape)
+        else -> Modifier
     }
 
     Column(
@@ -89,14 +127,14 @@ fun TactileBentoCard(
             .fillMaxWidth()
             .clip(shape)
             .background(fill)
-            .border(width = borderWidth, color = borderColor, shape = shape)
+            .then(borderMod)
             .padding(contentPadding),
         content = content
     )
 }
 
 /**
- * Tactile Bento Modal Dialog Container with 100% opaque elevated surface and crisp solid rim.
+ * Soft Pastel Bento Modal Dialog Container (28dp plush radius, opaque warm surface, gentle tonal rim).
  */
 @Composable
 fun TactileBentoDialogSurface(
@@ -112,7 +150,7 @@ fun TactileBentoDialogSurface(
     Surface(
         modifier = modifier
             .clip(shape)
-            .border(width = 1.dp, color = tokens.focusBorder, shape = shape),
+            .border(width = 0.75.dp, color = tokens.focusBorder, shape = shape),
         shape = shape,
         color = tokens.dialogSurface,
         shadowElevation = if (palette.isDark) 6.dp else 10.dp
@@ -124,29 +162,26 @@ fun TactileBentoDialogSurface(
 }
 
 /**
- * Squircle opaque tonal icon container (100% opaque surface blended from semantic zone color).
+ * Soft circular borderless tonal icon badge (Material 3 Expressive pastel pebble).
  */
 @Composable
 fun TactileIconBadge(
     icon: ImageVector,
     tint: Color,
     modifier: Modifier = Modifier,
-    size: Dp = 34.dp,
+    size: Dp = 36.dp,
     iconSize: Dp = 18.dp,
-    cornerRadius: Dp = 12.dp,
+    @Suppress("UNUSED_PARAMETER") cornerRadius: Dp = TactileSurfaceTokens.PILL_CORNER_DP.dp,
     contentDescription: String? = null
 ) {
     val palette = LocalIslandZoneColors.current
     val tokens = remember(palette, tint) { TactileSurfaceTokens.resolve(palette, tint) }
-    val shape = RoundedCornerShape(cornerRadius)
-    val borderColor = blendColor(tokens.iconBadgeBg, tint, if (palette.isDark) 0.24f else 0.18f)
 
     Box(
         modifier = modifier
             .size(size)
-            .clip(shape)
-            .background(tokens.iconBadgeBg)
-            .border(width = 0.75.dp, color = borderColor, shape = shape),
+            .clip(CircleShape)
+            .background(tokens.iconBadgeBg),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -159,7 +194,7 @@ fun TactileIconBadge(
 }
 
 /**
- * Compact opaque semantic status pill with optional 6dp status LED dot.
+ * Compact borderless Full-Pill semantic status badge with optional 6dp pastel LED dot.
  */
 @Composable
 fun TactileZoneBadge(
@@ -171,15 +206,12 @@ fun TactileZoneBadge(
 ) {
     val palette = LocalIslandZoneColors.current
     val tokens = remember(palette, tint) { TactileSurfaceTokens.resolve(palette, tint) }
-    val shape = RoundedCornerShape(9.dp)
-    val borderColor = blendColor(tokens.zoneBadgeBg, tint, if (palette.isDark) 0.30f else 0.24f)
 
     Row(
         modifier = modifier
-            .clip(shape)
+            .clip(CircleShape)
             .background(tokens.zoneBadgeBg)
-            .border(0.75.dp, borderColor, shape)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = 9.dp, vertical = 3.5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
@@ -204,7 +236,7 @@ fun TactileZoneBadge(
 }
 
 /**
- * Tactile Bento solid action button with >=44dp hit target and crisp contrast.
+ * Soft Pastel Full-Pill tactile action button (>=44dp hit target, borderless tonal fill, spring press squish).
  */
 @Composable
 fun TactileActionButton(
@@ -220,19 +252,12 @@ fun TactileActionButton(
     val palette = LocalIslandZoneColors.current
     val effectiveAccent = if (danger) palette.z9Danger else accent
     val tokens = remember(palette, effectiveAccent) { TactileSurfaceTokens.resolve(palette, effectiveAccent) }
-    val shape = RoundedCornerShape(14.dp)
 
     val bgColor = when {
-        !enabled -> blendColor(palette.surface, palette.surfaceVariant, 0.50f)
+        !enabled -> blendColor(palette.surface, palette.surfaceVariant, 0.48f)
         filled -> effectiveAccent
-        danger -> blendColor(palette.surface, effectiveAccent, if (palette.isDark) 0.18f else 0.12f)
+        danger -> blendColor(palette.surface, effectiveAccent, if (palette.isDark) 0.18f else 0.13f)
         else -> tokens.tileSurface
-    }
-    val borderColor = when {
-        !enabled -> tokens.hairlineBorder
-        filled -> effectiveAccent
-        danger -> blendColor(bgColor, effectiveAccent, 0.42f)
-        else -> blendColor(tokens.hairlineBorder, effectiveAccent, 0.24f)
     }
     val contentColor = when {
         !enabled -> palette.textSecondary.copy(alpha = 0.55f)
@@ -249,11 +274,10 @@ fun TactileActionButton(
     Row(
         modifier = modifier
             .heightIn(min = 44.dp)
-            .clip(shape)
+            .clip(CircleShape)
             .background(bgColor)
-            .border(width = if (filled) 0.dp else 0.85.dp, color = borderColor, shape = shape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .tactilePressClickable(enabled = enabled, pressedScale = 0.96f, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -278,7 +302,7 @@ fun TactileActionButton(
 }
 
 /**
- * Reusable opaque Tactile Bento search field for App Pickers & Weather City dialog.
+ * Soft Pill search field for App Pickers & Weather City dialog (borderless until focused).
  */
 @Composable
 fun TactileSearchField(
@@ -327,10 +351,10 @@ fun TactileSearchField(
             }
         } else null,
         singleLine = true,
-        shape = RoundedCornerShape(15.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = accent,
-            unfocusedBorderColor = tokens.hairlineBorder,
+            unfocusedBorderColor = Color.Transparent,
             focusedContainerColor = tokens.tileSurface,
             unfocusedContainerColor = tokens.tileSurface,
             focusedTextColor = palette.textPrimary,
