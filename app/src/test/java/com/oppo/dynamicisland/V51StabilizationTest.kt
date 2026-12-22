@@ -198,6 +198,10 @@ class V51StabilizationTest {
         // Narrow pill below 140dp tightens horizontal padding so tabular timer fits around cutout
         assertEquals(7f, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(124f), 0.01f)
         assertEquals(11f, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(190f), 0.01f)
+        assertTrue(IslandOverlayLayoutPolicy.isCompactPercentageNarrow(170f))
+        assertFalse(IslandOverlayLayoutPolicy.isCompactPercentageNarrow(210f))
+        assertEquals(9f, IslandOverlayLayoutPolicy.resolveIdleHorizontalPadDp(182f), 0.01f)
+        assertEquals(7f, IslandOverlayLayoutPolicy.resolveIdleHorizontalPadDp(145f), 0.01f)
     }
 
     @Test

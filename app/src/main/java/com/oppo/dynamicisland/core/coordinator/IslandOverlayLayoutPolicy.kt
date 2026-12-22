@@ -51,6 +51,22 @@ object IslandOverlayLayoutPolicy {
         return isSplitDual || pillWidthDp < NARROW_DOWNLOAD_THRESHOLD_DP
     }
 
+    /**
+     * Unified threshold for compact pills showing a progress ring + 3-4 char percentage ("30%", "100%")
+     * (Download/Upload, Charging, Bluetooth Earbuds).
+     */
+    fun isCompactPercentageNarrow(pillWidthDp: Float, isSplitDual: Boolean = false): Boolean {
+        return isSplitDual || pillWidthDp < NARROW_DOWNLOAD_THRESHOLD_DP
+    }
+
+    fun resolveIdleHorizontalPadDp(pillWidthDp: Float): Float {
+        return when {
+            pillWidthDp < 155f -> 7f
+            pillWidthDp < 195f -> 9f
+            else -> 12f
+        }
+    }
+
     fun isCompactNotificationMinimal(pillWidthDp: Float): Boolean {
         return pillWidthDp < MINIMAL_NOTIF_THRESHOLD_DP
     }

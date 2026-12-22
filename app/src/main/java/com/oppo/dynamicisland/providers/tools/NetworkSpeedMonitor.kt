@@ -107,7 +107,7 @@ class NetworkSpeedMonitor(private val context: Context) {
         val compact = if (!connected) {
             "Off"
         } else when {
-            bps >= 1_048_576L -> "%.1fM".format(bps / 1_048_576f)
+            bps >= 1_048_576L -> String.format(java.util.Locale.US, "%.1fM", bps / 1_048_576f)
             bps >= 1_024L -> "${bps / 1_024L}K"
             else -> "0K"
         }
@@ -115,7 +115,7 @@ class NetworkSpeedMonitor(private val context: Context) {
             "Offline"
         } else {
             val speed = when {
-                bps >= 1_048_576L -> "%.1f MB/s".format(bps / 1_048_576f)
+                bps >= 1_048_576L -> String.format(java.util.Locale.US, "%.1f MB/s", bps / 1_048_576f)
                 bps >= 1_024L -> "${bps / 1_024L} KB/s"
                 else -> "0 KB/s"
             }

@@ -383,14 +383,15 @@ internal fun MiniCircularRingBadge(
                 )
             }
         }
-        Spacer(modifier = Modifier.width(5.dp))
+        Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = label,
             color = color,
-            fontSize = 11.5.sp,
+            fontSize = 11.2.sp,
             fontWeight = FontWeight.Bold,
             style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
-            maxLines = 1
+            maxLines = 1,
+            softWrap = false
         )
     }
 }

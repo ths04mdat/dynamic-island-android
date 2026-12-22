@@ -623,7 +623,8 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                 batteryPct = state.batteryPct,
                                 isCharging = state.isCharging,
                                 cameraGapDp = cameraGapDp,
-                                horizontalPadDp = pillHorizontalPad
+                                horizontalPadDp = pillHorizontalPad,
+                                pillWidthDp = targetWidth
                             )
                             IslandDisplayMode.COMPACT_SINGLE, IslandDisplayMode.SPLIT_DUAL -> {
                                 if (item == null) {
@@ -639,7 +640,8 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                         batteryPct = state.batteryPct,
                                         isCharging = state.isCharging,
                                         cameraGapDp = cameraGapDp,
-                                        horizontalPadDp = pillHorizontalPad
+                                        horizontalPadDp = pillHorizontalPad,
+                                        pillWidthDp = targetWidth
                                     )
                                 } else {
                                     when (item) {
@@ -693,8 +695,8 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                         hPad = pillHorizontalPad,
                                         pillWidthDp = targetWidth
                                     )
-                                    is ChargingIslandItem -> TransientChargingContent(item, prefs.superVoocEffectEnabled, cameraGapDp, pillHorizontalPad)
-                                    is BluetoothIslandItem -> TransientBluetoothContent(item, cameraGapDp, pillHorizontalPad)
+                                    is ChargingIslandItem -> TransientChargingContent(item, prefs.superVoocEffectEnabled, cameraGapDp, pillHorizontalPad, targetWidth)
+                                    is BluetoothIslandItem -> TransientBluetoothContent(item, cameraGapDp, pillHorizontalPad, targetWidth)
                                     is RingerIslandItem -> TransientRingerContent(item, cameraGapDp, pillHorizontalPad)
                                     is WalletPaymentIslandItem -> TransientWalletContent(item, cameraGapDp, pillHorizontalPad)
                                     is OtpIslandItem -> TransientOtpContent(item, coordinator, cameraGapDp, pillHorizontalPad)

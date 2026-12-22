@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -72,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy
 import com.oppo.dynamicisland.core.coordinator.IslandStateCoordinator
 import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.model.AlarmRingingIslandItem
@@ -99,7 +101,8 @@ internal fun AlwaysOnPillContent(
     batteryPct: Int,
     isCharging: Boolean,
     cameraGapDp: Dp,
-    horizontalPadDp: Dp
+    horizontalPadDp: Dp,
+    pillWidthDp: Dp = 182.dp
 ) {
     if (!showInfoStrip && !showPrivacyDots) {
         Box(modifier = Modifier.fillMaxSize())
@@ -130,28 +133,37 @@ internal fun AlwaysOnPillContent(
         batteryPct <= 20 -> WarmAmber.copy(alpha = 0.85f)
         else -> Color.White.copy(alpha = 0.74f)
     }
+    val adaptivePad = minOf(
+        horizontalPadDp.value,
+        IslandOverlayLayoutPolicy.resolveIdleHorizontalPadDp(pillWidthDp.value)
+    ).dp
+    val tightIdle = pillWidthDp.value < 186f
+    val idleFontSp = if (pillWidthDp.value < 165f) 9.5.sp else 10.sp
 
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
-        horizontalPadDp = horizontalPadDp,
+        horizontalPadDp = adaptivePad,
         left = {
             when (infoMode) {
                 IdlePillInfoMode.NET_AND_BATTERY -> {
                     val netSpeed by coordinator.networkSpeedMonitor.speedState.collectAsState()
-                    Icon(
-                        imageVector = if (netSpeed.transportLabel == "Wi-Fi") Icons.Rounded.Wifi else Icons.Rounded.SignalCellularAlt,
-                        contentDescription = null,
-                        tint = PastelBlueAccent.copy(alpha = 0.82f),
-                        modifier = Modifier.size(11.5.dp)
-                    )
-                    Spacer(modifier = Modifier.width(3.5.dp))
+                    if (pillWidthDp.value >= 148f) {
+                        Icon(
+                            imageVector = if (netSpeed.transportLabel == "Wi-Fi") Icons.Rounded.Wifi else Icons.Rounded.SignalCellularAlt,
+                            contentDescription = null,
+                            tint = PastelBlueAccent.copy(alpha = 0.82f),
+                            modifier = Modifier.size(if (tightIdle) 10.5.dp else 11.5.dp)
+                        )
+                        Spacer(modifier = Modifier.width(if (tightIdle) 2.5.dp else 3.5.dp))
+                    }
                     Text(
                         text = netSpeed.formatCompact(),
-                        color = Color.White.copy(alpha = 0.74f),
-                        fontSize = 10.sp,
+                        color = Color.White.copy(alpha = 0.78f),
+                        fontSize = idleFontSp,
                         style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
                 IdlePillInfoMode.WEATHER_AND_BATTERY -> {
@@ -164,14 +176,15 @@ internal fun AlwaysOnPillContent(
                             tint = ZoneWeatherAccent.copy(alpha = 0.82f),
                             modifier = Modifier.size(11.dp)
                         )
-                        Spacer(modifier = Modifier.width(3.dp))
+                        Spacer(modifier = Modifier.width(2.5.dp))
                         Text(
                             text = "--°C",
                             color = Color.White.copy(alpha = 0.65f),
-                            fontSize = 10.sp,
+                            fontSize = idleFontSp,
                             style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                             fontWeight = FontWeight.SemiBold,
-                            maxLines = 1
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -186,43 +199,49 @@ internal fun AlwaysOnPillContent(
                             delay(remMs.coerceIn(1_000L, 60_000L) + 50L)
                         }
                     }
-                    Icon(
-                        imageVector = Icons.Rounded.Schedule,
-                        contentDescription = null,
-                        tint = ZoneTimeAccent.copy(alpha = 0.82f),
-                        modifier = Modifier.size(11.dp)
-                    )
-                    Spacer(modifier = Modifier.width(3.5.dp))
+                    if (pillWidthDp.value >= 152f) {
+                        Icon(
+                            imageVector = Icons.Rounded.Schedule,
+                            contentDescription = null,
+                            tint = ZoneTimeAccent.copy(alpha = 0.82f),
+                            modifier = Modifier.size(if (tightIdle) 10.5.dp else 11.dp)
+                        )
+                        Spacer(modifier = Modifier.width(if (tightIdle) 2.5.dp else 3.5.dp))
+                    }
                     Text(
                         text = clockText,
-                        color = Color.White.copy(alpha = 0.80f),
-                        fontSize = 10.sp,
+                        color = Color.White.copy(alpha = 0.82f),
+                        fontSize = idleFontSp,
                         style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
         },
         right = {
             if (showPrivacyDots) {
-                PrivacyGlowDots(cameraActive = cameraActive, micActive = micActive, dotSize = 5.5.dp)
-                Spacer(modifier = Modifier.width(4.dp))
+                PrivacyGlowDots(cameraActive = cameraActive, micActive = micActive, dotSize = 5.dp)
+                Spacer(modifier = Modifier.width(3.dp))
             }
-            Icon(
-                imageVector = if (isCharging) Icons.Rounded.Bolt else Icons.Rounded.BatteryStd,
-                contentDescription = null,
-                tint = batteryTint,
-                modifier = Modifier.size(11.5.dp)
-            )
-            Spacer(modifier = Modifier.width(2.dp))
+            if (!(showPrivacyDots && pillWidthDp.value < 200f) && pillWidthDp.value >= 148f) {
+                Icon(
+                    imageVector = if (isCharging) Icons.Rounded.Bolt else Icons.Rounded.BatteryStd,
+                    contentDescription = null,
+                    tint = batteryTint,
+                    modifier = Modifier.size(if (tightIdle) 10.5.dp else 11.5.dp)
+                )
+                Spacer(modifier = Modifier.width(1.5.dp))
+            }
             Text(
                 text = "$batteryPct%",
                 color = batteryTint,
-                fontSize = 10.sp,
+                fontSize = idleFontSp,
                 style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false
             )
         }
     )
@@ -277,34 +296,71 @@ internal fun TransientUnlockContent(cameraGapDp: Dp, hPad: Dp) {
 
 
 @Composable
-internal fun TransientChargingContent(item: ChargingIslandItem, superVoocEffectEnabled: Boolean, cameraGapDp: Dp, hPad: Dp) {
+internal fun TransientChargingContent(
+    item: ChargingIslandItem,
+    superVoocEffectEnabled: Boolean,
+    cameraGapDp: Dp,
+    hPad: Dp,
+    pillWidthDp: Dp = 216.dp
+) {
     val accent = if (item.isSuperVooc || item.isFastCharging) SuperVoocGreen else PastelMintSoft
+    val isNarrow = IslandOverlayLayoutPolicy.isCompactPercentageNarrow(pillWidthDp.value)
+    val adaptivePad = minOf(hPad.value, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(pillWidthDp.value)).dp
+    val ringProg = (item.batteryPct / 100f).coerceIn(0f, 1f)
 
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
-        horizontalPadDp = hPad,
+        horizontalPadDp = adaptivePad,
         left = {
-            PastelIconBadge(
-                icon = if (item.isSuperVooc && superVoocEffectEnabled) Icons.Rounded.Bolt else Icons.Rounded.BatteryChargingFull,
-                accent = accent,
-                size = 22.dp,
-                iconSize = 13.dp,
-                cornerRadius = 11.dp
-            )
+            if (isNarrow) {
+                Box(modifier = Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+                    Canvas(modifier = Modifier.fillMaxSize().padding(1.dp)) {
+                        val sw = 2.dp.toPx()
+                        drawArc(accent.copy(alpha = 0.24f), 0f, 360f, false, style = Stroke(width = sw))
+                        drawArc(accent, -90f, 360f * ringProg, false, style = Stroke(width = sw, cap = StrokeCap.Round))
+                    }
+                    Icon(
+                        imageVector = if (item.isSuperVooc && superVoocEffectEnabled) Icons.Rounded.Bolt else Icons.Rounded.BatteryChargingFull,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(11.5.dp)
+                    )
+                }
+            } else {
+                PastelIconBadge(
+                    icon = if (item.isSuperVooc && superVoocEffectEnabled) Icons.Rounded.Bolt else Icons.Rounded.BatteryChargingFull,
+                    accent = accent,
+                    size = 22.dp,
+                    iconSize = 13.dp,
+                    cornerRadius = 11.dp
+                )
+            }
             val wattLabel = item.estimatedWatts?.takeIf { it >= 10f }?.let { "${it.roundToInt()}W" }
                 ?: if (item.isSuperVooc) "VOOC" else ""
-            if (wattLabel.isNotBlank()) {
+            if (wattLabel.isNotBlank() && pillWidthDp.value >= 168f) {
                 Spacer(modifier = Modifier.width(5.dp))
-                Text(wattLabel, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(wattLabel, color = Color.White, fontSize = 10.8.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
         },
         right = {
-            MiniCircularRingBadge(
-                progress = item.batteryPct / 100f,
-                color = accent,
-                label = "${item.batteryPct}%",
-                ringSize = 18.dp
-            )
+            if (isNarrow) {
+                Text(
+                    text = "${item.batteryPct}%",
+                    color = accent,
+                    fontSize = if (pillWidthDp.value < 145f) 10.sp else 11.2.sp,
+                    fontWeight = FontWeight.Bold,
+                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            } else {
+                MiniCircularRingBadge(
+                    progress = ringProg,
+                    color = accent,
+                    label = "${item.batteryPct}%",
+                    ringSize = 18.dp
+                )
+            }
         }
     )
 }
@@ -421,38 +477,76 @@ internal fun ExpandedChargingContent(
  * Cutout-safe Bluetooth Earbuds alert: pastel headphone badge left of camera + circular battery ring & % right of camera!
  */
 @Composable
-internal fun TransientBluetoothContent(item: BluetoothIslandItem, cameraGapDp: Dp, hPad: Dp) {
+internal fun TransientBluetoothContent(
+    item: BluetoothIslandItem,
+    cameraGapDp: Dp,
+    hPad: Dp,
+    pillWidthDp: Dp = 216.dp
+) {
     val s = LocalIslandStrings.current
     val tint = if (item.isConnected) ZoneAudioAccent else Color.White.copy(alpha = 0.65f)
+    val pct = item.batteryPct
+    val isNarrow = IslandOverlayLayoutPolicy.isCompactPercentageNarrow(pillWidthDp.value)
+    val adaptivePad = minOf(hPad.value, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(pillWidthDp.value)).dp
+    val ringColor = if (pct != null && pct <= 20) WarmAmber else ZoneAudioAccent
+
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
-        horizontalPadDp = hPad,
+        horizontalPadDp = adaptivePad,
         left = {
-            PastelIconBadge(
-                icon = Icons.Rounded.Headphones,
-                accent = tint,
-                size = 22.dp,
-                iconSize = 13.dp,
-                cornerRadius = 11.dp,
-                contentDescription = item.deviceName
-            )
+            if (isNarrow && item.isConnected && pct != null) {
+                Box(modifier = Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+                    Canvas(modifier = Modifier.fillMaxSize().padding(1.dp)) {
+                        val sw = 2.dp.toPx()
+                        drawArc(ringColor.copy(alpha = 0.24f), 0f, 360f, false, style = Stroke(width = sw))
+                        drawArc(ringColor, -90f, 360f * (pct / 100f).coerceIn(0f, 1f), false, style = Stroke(width = sw, cap = StrokeCap.Round))
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.Headphones,
+                        contentDescription = item.deviceName,
+                        tint = tint,
+                        modifier = Modifier.size(11.5.dp)
+                    )
+                }
+            } else {
+                PastelIconBadge(
+                    icon = Icons.Rounded.Headphones,
+                    accent = tint,
+                    size = 22.dp,
+                    iconSize = 13.dp,
+                    cornerRadius = 11.dp,
+                    contentDescription = item.deviceName
+                )
+            }
         },
         right = {
-            val pct = item.batteryPct
             if (item.isConnected && pct != null) {
-                MiniCircularRingBadge(
-                    progress = pct / 100f,
-                    color = if (pct <= 20) WarmAmber else ZoneAudioAccent,
-                    label = "$pct%",
-                    ringSize = 18.dp
-                )
+                if (isNarrow) {
+                    Text(
+                        text = "$pct%",
+                        color = ringColor,
+                        fontSize = if (pillWidthDp.value < 145f) 10.sp else 11.2.sp,
+                        fontWeight = FontWeight.Bold,
+                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                } else {
+                    MiniCircularRingBadge(
+                        progress = pct / 100f,
+                        color = ringColor,
+                        label = "$pct%",
+                        ringSize = 18.dp
+                    )
+                }
             } else {
                 Text(
                     text = if (item.isConnected) s.earbudsPaired else s.earbudsDisconnected,
                     color = tint,
-                    fontSize = 11.5.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
