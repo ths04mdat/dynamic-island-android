@@ -2138,3 +2138,53 @@ input[type="range"].c-slider {
 .c-zone-badge {
   border-style: dashed;
 }
+
+/* Pure Chalk + ToQGer Train Express Media Deck & Station Badges */
+.ov-source-pill {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  border: 1.15px dashed !important;
+  padding: 2.5px 8px !important;
+}
+.ov-art-btn {
+  border: 1.3px dashed rgba(242, 239, 233, 0.45) !important;
+  box-shadow: none !important;
+}
+.ov-play-halo {
+  background: #11141B !important;
+  border: 1.5px dashed color-mix(in srgb, var(--btn-c, #93E1D8) 70%, transparent) !important;
+  border-radius: 20px !important;
+  padding: 3.5px !important;
+}
+.ov-play-morph {
+  background: #F2EFE9 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+.ov-play-morph.playing {
+  background: var(--btn-c, #93E1D8) !important;
+}
+.ov-transport-btn {
+  background: #141820 !important;
+  border: 1.25px dashed rgba(242, 239, 233, 0.34) !important;
+  border-radius: 15px !important;
+}
+.ov-soft-toggle {
+  background: #13161D !important;
+  border: 1.2px dashed rgba(242, 239, 233, 0.22) !important;
+  border-radius: 14px !important;
+}
+.ov-soft-toggle.on {
+  background: #1A202A !important;
+  border-color: color-mix(in srgb, var(--btn-c, #93E1D8) 68%, transparent) !important;
+}
+.ov-close-player-btn,
+.ov-circle-btn,
+.ov-util-btn,
+.ov-mini-chip {
+  border: 1.1px dashed rgba(242, 239, 233, 0.26) !important;
+}
+.c-ico-box {
+  border: 1.1px dashed color-mix(in srgb, currentColor 38%, transparent) !important;
+}

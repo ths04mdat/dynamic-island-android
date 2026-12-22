@@ -535,7 +535,7 @@
         <div class="ov-media-info">
           <div class="ov-media-strip">
             <div class="ov-row gap4">
-              <button type="button" class="ov-source-pill" data-action="cycle-media" style="color:${acc};background:${DI.themes.hexAlpha(acc, 0.16)};border-color:${DI.themes.hexAlpha(acc, 0.38)};">${esc(item.appName)} ▾</button>
+              <button type="button" class="ov-source-pill" data-action="cycle-media" style="color:${acc};background:#141820;border-color:${DI.themes.hexAlpha(acc, 0.56)};">${DI.icons.icon('trainBadge', 11, acc)}<span>${esc(item.appName)} ▾</span></button>
               ${visualizerHtml(item.isPlaying, acc, p.powerMode, true)}
             </div>
             <div class="ov-row gap4">

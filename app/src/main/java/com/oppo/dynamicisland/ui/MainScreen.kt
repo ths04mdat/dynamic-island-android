@@ -502,16 +502,34 @@ private fun TactileTopHeader(
                 modifier = Modifier
                     .clip(CircleShape)
                     .background(tokens.zoneBadgeBg)
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                    .chalkDashedBorder(
+                        color = accent.copy(alpha = 0.48f),
+                        cornerRadius = 999.dp,
+                        strokeWidth = 1.15.dp,
+                        dashOn = 4.5.dp,
+                        dashOff = 3.dp
+                    )
+                    .padding(horizontal = 8.5.dp, vertical = 3.5.dp)
             ) {
-                Text(
-                    text = versionHzBadge,
-                    fontSize = 9.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = accent,
-                    maxLines = 1,
-                    softWrap = false
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = ChalkIcons.TrainBadge,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(11.dp)
+                    )
+                    Text(
+                        text = versionHzBadge,
+                        fontSize = 9.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = accent,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
         }
 
@@ -541,6 +559,13 @@ private fun TactileTopHeader(
                     modifier = Modifier
                         .clip(capsuleShape)
                         .background(pillFill)
+                        .chalkDashedBorder(
+                            color = tokens.chalkBorder,
+                            cornerRadius = 999.dp,
+                            strokeWidth = 1.1.dp,
+                            dashOn = 4.dp,
+                            dashOff = 3.dp
+                        )
                         .padding(3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -572,6 +597,13 @@ private fun TactileTopHeader(
                     modifier = Modifier
                         .clip(capsuleShape)
                         .background(pillFill)
+                        .chalkDashedBorder(
+                            color = tokens.chalkBorder,
+                            cornerRadius = 999.dp,
+                            strokeWidth = 1.1.dp,
+                            dashOn = 4.dp,
+                            dashOff = 3.dp
+                        )
                         .padding(3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {

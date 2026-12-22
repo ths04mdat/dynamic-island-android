@@ -297,29 +297,12 @@ internal fun ExpandedMediaContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(mediaChipBg)
-                                .then(
-                                    if (hasMultiSession) {
-                                        Modifier.clickable { coordinator.cycleNextMediaSession() }
-                                    } else {
-                                        Modifier
-                                    }
-                                )
-                                .padding(horizontal = 7.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = if (hasMultiSession) "${item.appName} ▾" else item.appName,
-                                color = accent,
-                                fontSize = 8.8.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.45.sp,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
+                        ChalkStationBoardBadge(
+                            label = if (hasMultiSession) "${item.appName} ▾" else item.appName,
+                            accent = accent,
+                            icon = ChalkIcons.TrainBadge,
+                            onClick = if (hasMultiSession) { { coordinator.cycleNextMediaSession() } } else null
+                        )
                         BatteryFriendlyVisualizerBars(
                             active = item.isPlaying && isScreenOn,
                             powerMode = powerMode,
@@ -344,7 +327,14 @@ internal fun ExpandedMediaContent(
                         Row(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(mediaChipBg)
+                                .background(Color(0xFF141820))
+                                .chalkDashedBorder(
+                                    color = accent.copy(alpha = 0.44f),
+                                    cornerRadius = 999.dp,
+                                    strokeWidth = 1.dp,
+                                    dashOn = 4.dp,
+                                    dashOff = 3.dp
+                                )
                                 .padding(horizontal = 6.5.dp, vertical = 2.5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -555,19 +545,26 @@ internal fun ExpandedMediaContent(
                 else coordinator.mediaTransportHandler?.onCycleLoopMode()
             }
 
-            // Soft circular Close Player button seamlessly integrated beside Repeat
+            // Chalk-framed circular Close Player button seamlessly integrated beside Repeat
             Box(
                 modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(mediaTokens.matteOverlayTile)
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(Color(0xFF141820))
+                    .chalkDashedBorder(
+                        color = Color(0xFFF2EFE9).copy(alpha = 0.24f),
+                        cornerRadius = 13.dp,
+                        strokeWidth = 1.15.dp,
+                        dashOn = 4.dp,
+                        dashOff = 3.dp
+                    )
                     .tactilePressClickable(pressedScale = 0.92f) { coordinator.closeActiveMediaPlayer() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = ChalkIcons.Close,
                     contentDescription = s.closePlayerCd,
-                    tint = Color.White.copy(alpha = 0.78f),
+                    tint = Color(0xFFF2EFE9).copy(alpha = 0.84f),
                     modifier = Modifier.size(15.dp)
                 )
             }

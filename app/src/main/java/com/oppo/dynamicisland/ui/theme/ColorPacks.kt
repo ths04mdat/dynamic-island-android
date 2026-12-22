@@ -378,7 +378,7 @@ val GraphiteProLightPalette = IslandZonePalette(
 )
 
 fun resolveAppZonePalette(pack: AppColorPack, isDark: Boolean): IslandZonePalette = when (pack) {
-    AppColorPack.CATPPUCCIN -> if (isDark) CatppuccinMochaPalette else CatppuccinLattePalette
+    AppColorPack.CATPPUCCIN -> if (isDark) RainbowChalkDarkPalette else RainbowChalkLightPalette
     AppColorPack.PASTEL_OCEAN -> if (isDark) PastelOceanDarkPalette else PastelOceanLightPalette
     AppColorPack.ROSE_PINE -> if (isDark) RosePineDarkPalette else RosePineLightPalette
     AppColorPack.NORD_ARCTIC -> if (isDark) NordArcticDarkPalette else NordArcticLightPalette
@@ -391,7 +391,7 @@ fun resolveAppZonePalette(pack: AppColorPack, isDark: Boolean): IslandZonePalett
  * so it consistently uses the dark-tuned pastel variant of the chosen Color Pack.
  */
 fun resolveOverlayZonePalette(pack: AppColorPack): IslandZonePalette = when (pack) {
-    AppColorPack.CATPPUCCIN -> CatppuccinMochaPalette
+    AppColorPack.CATPPUCCIN -> RainbowChalkDarkPalette
     AppColorPack.PASTEL_OCEAN -> PastelOceanDarkPalette
     AppColorPack.ROSE_PINE -> RosePineDarkPalette
     AppColorPack.NORD_ARCTIC -> NordArcticDarkPalette
@@ -426,4 +426,4 @@ fun IslandZonePalette.eventColorSwatch(index: Int): Color = when (index.coerceIn
     else -> z7Style
 }
 
-val LocalIslandZoneColors = staticCompositionLocalOf { CatppuccinMochaPalette }
+val LocalIslandZoneColors = staticCompositionLocalOf { RainbowChalkDarkPalette }

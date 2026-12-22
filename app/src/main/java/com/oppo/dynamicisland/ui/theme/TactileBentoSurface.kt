@@ -285,7 +285,14 @@ fun TactileIconBadge(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(tokens.iconBadgeBg),
+            .background(tokens.iconBadgeBg)
+            .chalkDashedBorder(
+                color = tint.copy(alpha = 0.42f),
+                cornerRadius = 999.dp,
+                strokeWidth = 1.1.dp,
+                dashOn = 4.dp,
+                dashOff = 3.dp
+            ),
         contentAlignment = Alignment.Center
     ) {
         Icon(

@@ -481,6 +481,13 @@ fun SegmentedPillBar(
             .fillMaxWidth()
             .clip(CircleShape)
             .background(tokens.tileSurface)
+            .chalkDashedBorder(
+                color = tokens.chalkBorder,
+                cornerRadius = 999.dp,
+                strokeWidth = 1.25.dp,
+                dashOn = 5.dp,
+                dashOff = 3.5.dp
+            )
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {

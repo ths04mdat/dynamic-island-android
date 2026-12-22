@@ -54,7 +54,9 @@ import com.oppo.dynamicisland.core.model.NavigationIslandItem
 import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.core.model.TimerIslandItem
 import com.oppo.dynamicisland.core.model.TimerKind
+import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -155,7 +157,17 @@ internal fun ExpandedTimerContent(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 Box(
-                    modifier = Modifier.size(40.dp).clip(CircleShape).background(accent.copy(alpha = 0.20f)),
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(accent.copy(alpha = 0.20f))
+                        .chalkDashedBorder(
+                            color = accent.copy(alpha = 0.56f),
+                            cornerRadius = 999.dp,
+                            strokeWidth = 1.2.dp,
+                            dashOn = 4.dp,
+                            dashOff = 3.dp
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -173,7 +185,15 @@ internal fun ExpandedTimerContent(
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(item.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        text = item.label,
+                        fontFamily = LocalIslandDisplayFontFamily.current,
+                        color = Color(0xFFF2EFE9),
+                        fontSize = 17.sp,
+                        lineHeight = 22.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     Text(
                         text = if (showDailyStats) {
                             "${if (item.isRunning) s.timerRunning else s.timerPaused} • ${s.dailyFocusShort(dailyFocusSessions, dailyFocusMinutes)}"

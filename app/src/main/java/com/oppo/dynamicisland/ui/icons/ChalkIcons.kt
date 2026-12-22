@@ -43,6 +43,7 @@ object ChalkIcons {
         "QueueMusic",
         "Repeat",
         "SelfImprovement",
+        "Shuffle",
         "SkipNext",
         "SkipPrevious",
         "Swipe",
@@ -136,7 +137,7 @@ object ChalkIcons {
         "OpenInNew" to listOf(ChalkStrokePath("M18.4 13.4 L18.4 18.6 Q12.0 19.4 5.4 18.6 Q4.8 12.2 5.4 5.6 L10.6 5.6", 1.85f), ChalkStrokePath("M14.4 4.4 L19.6 4.4 L19.6 9.6 M11.6 12.4 Q15.4 8.6 19.2 4.8", 1.85f)),
         "Palette" to listOf(ChalkStrokePath("M12.2 3.4 Q18.8 3.6 20.4 9.2 Q21.2 13.4 16.8 13.8 Q14.4 14.0 14.6 16.4 Q14.8 19.8 11.4 20.4 Q5.2 20.6 3.6 14.6 Q2.6 8.8 6.8 5.2 Q8.4 3.9 10.4 3.6", 1.85f), ChalkStrokePath("M7.6 11.2 L7.7 11.2 M10.2 7.8 L10.3 7.8 M14.4 7.8 L14.5 7.8 M16.8 10.6 L16.9 10.6", 2.3f)),
         "Password" to listOf(ChalkStrokePath("M4.4 12.0 Q4.6 8.6 8.0 8.4 Q11.4 8.6 11.6 12.0 Q11.4 15.4 8.0 15.6 Q5.4 15.4 4.6 13.4", 1.85f), ChalkStrokePath("M11.8 12.0 Q15.8 11.8 19.8 12.0 M16.4 12.2 L16.4 15.4 M19.2 12.2 L19.2 14.8", 1.85f)),
-        "Pause" to listOf(ChalkStrokePath("M8.3 5.2 Q8.0 12.0 8.4 18.8", 2.05f), ChalkStrokePath("M15.7 5.2 Q16.0 12.0 15.6 18.8", 2.05f), ChalkStrokePath("M6.8 18.8 Q8.3 19.0 9.8 18.8 M14.2 18.8 Q15.7 19.0 17.2 18.8", 1.4f)),
+        "Pause" to listOf(ChalkStrokePath("M8.2 7.6 Q8.0 12.8 8.3 18.2", 1.95f), ChalkStrokePath("M6.9 5.3 Q6.9 4.1 8.2 4.1 Q9.5 4.1 9.5 5.3 Q9.5 6.4 8.2 6.4 Q7.1 6.4 6.9 5.6", 1.5f), ChalkStrokePath("M15.8 7.6 Q16.0 12.8 15.7 18.2", 1.95f), ChalkStrokePath("M14.5 5.3 Q14.5 4.1 15.8 4.1 Q17.1 4.1 17.1 5.3 Q17.1 6.4 15.8 6.4 Q14.7 6.4 14.5 5.6", 1.5f), ChalkStrokePath("M5.6 19.8 Q8.2 19.5 10.6 19.8 M13.4 19.8 Q15.8 19.5 18.4 19.8", 1.45f)),
         "PauseCircleOutline" to listOf(ChalkStrokePath("M12.0 3.2 Q19.2 3.3 20.6 10.6 Q21.2 16.4 16.2 19.8 Q10.0 21.8 5.2 17.8 Q2.4 13.0 4.6 7.4 Q6.4 4.3 9.6 3.5", 1.8f), ChalkStrokePath("M9.8 8.6 Q9.6 12.0 9.8 15.4 M14.2 8.6 Q14.4 12.0 14.2 15.4", 1.85f)),
         "Person" to listOf(ChalkStrokePath("M8.8 7.8 Q9.0 4.4 12.0 4.4 Q15.0 4.4 15.2 7.8 Q15.0 11.0 12.0 11.0 Q9.6 11.0 9.0 9.4", 1.85f), ChalkStrokePath("M4.8 19.8 Q5.4 14.6 12.0 14.4 Q18.6 14.6 19.2 19.8", 1.85f)),
         "PhoneAndroid" to listOf(ChalkStrokePath("M6.8 4.4 Q10.0 3.7 13.2 4.4 Q13.8 7.6 13.6 11.4", 1.85f), ChalkStrokePath("M13.0 14.3 Q10.0 14.9 6.8 14.3 Q6.2 9.6 6.8 4.4", 1.85f), ChalkStrokePath("M10.0 14.9 Q10.1 17.7 10.0 20.2", 1.85f), ChalkStrokePath("M5.2 20.4 Q10.2 20.0 18.8 20.4", 1.65f), ChalkStrokePath("M8.8 7.5 Q8.8 6.3 10.0 6.3 Q11.2 6.3 11.2 7.5 Q11.2 8.7 10.0 8.7 Q8.8 8.7 8.8 7.5", 1.55f), ChalkStrokePath("M8.8 11.6 Q10.0 11.1 11.2 11.6", 1.7f), ChalkStrokePath("M13.8 8.4 Q16.6 7.3 19.8 5.6", 1.85f), ChalkStrokePath("M16.2 7.2 L16.2 14.6", 1.5f)),
@@ -148,7 +149,7 @@ object ChalkIcons {
         "PushPin" to listOf(ChalkStrokePath("M8.6 4.4 Q12.0 4.0 15.4 4.4 M9.4 4.8 L9.0 10.4 Q6.8 11.6 6.4 13.8 Q12.0 14.2 17.6 13.8 Q17.2 11.6 15.0 10.4 L14.6 6.8", 1.85f), ChalkStrokePath("M12.0 14.2 Q11.8 17.4 12.0 20.4", 1.85f)),
         "QueueMusic" to listOf(ChalkStrokePath("M3.8 6.8 Q8.6 6.5 13.4 6.8 M3.8 11.2 Q8.4 10.9 13.0 11.2 M3.8 15.6 Q7.4 15.4 10.6 15.6", 1.8f), ChalkStrokePath("M16.8 16.6 Q16.7 11.6 16.9 7.2 Q18.8 6.8 20.6 6.4", 1.85f), ChalkStrokePath("M13.6 17.2 Q13.7 15.5 15.3 15.5 Q16.8 15.5 16.8 17.1 Q16.7 18.8 15.1 18.8 Q13.7 18.8 13.6 17.2", 1.8f)),
         "Refresh" to listOf(ChalkStrokePath("M19.2 12.0 Q19.2 18.2 12.4 19.4 Q6.4 19.6 4.8 13.8 Q3.8 8.0 8.8 5.2 Q13.6 3.4 17.8 6.8", 1.85f), ChalkStrokePath("M15.4 7.6 L18.6 7.4 L18.4 4.2", 1.85f)),
-        "Repeat" to listOf(ChalkStrokePath("M4.4 11.6 Q4.4 6.8 9.2 6.8 Q14.4 6.6 18.8 6.8", 1.85f), ChalkStrokePath("M16.2 4.2 Q17.8 5.5 19.4 6.8 Q17.8 8.1 16.2 9.4", 1.85f), ChalkStrokePath("M19.6 12.4 Q19.6 17.2 14.8 17.2 Q9.6 17.4 5.2 17.2", 1.85f), ChalkStrokePath("M7.8 14.6 Q6.2 15.9 4.6 17.2 Q6.2 18.5 7.8 19.8", 1.85f)),
+        "Repeat" to listOf(ChalkStrokePath("M4.2 11.4 Q4.0 6.4 9.2 6.4 Q14.2 6.1 18.8 6.4", 1.85f), ChalkStrokePath("M16.2 3.8 Q17.8 5.1 19.4 6.4 Q17.8 7.7 16.2 9.0", 1.8f), ChalkStrokePath("M19.8 12.6 Q20.0 17.6 14.8 17.6 Q9.8 17.9 5.2 17.6", 1.85f), ChalkStrokePath("M7.8 15.0 Q6.2 16.3 4.6 17.6 Q6.2 18.9 7.8 20.2", 1.8f), ChalkStrokePath("M10.4 5.1 L10.0 7.7 M13.8 16.3 L13.4 18.9", 1.4f)),
         "Reply" to listOf(ChalkStrokePath("M9.6 7.0 Q7.0 9.4 4.6 11.6 Q7.1 13.8 9.6 16.2", 1.85f), ChalkStrokePath("M5.4 11.6 Q12.8 11.2 16.4 13.2 Q18.6 14.6 19.2 18.0", 1.85f)),
         "Restore" to listOf(ChalkStrokePath("M5.2 12.0 Q5.2 18.2 12.0 19.4 Q18.0 19.4 19.4 13.4 Q20.0 7.6 14.8 5.0 Q10.0 3.6 6.2 7.0", 1.85f), ChalkStrokePath("M5.4 4.4 L5.4 7.6 L8.6 7.6", 1.85f), ChalkStrokePath("M12.0 8.8 L12.0 12.6 L14.8 14.2", 1.7f)),
         "Schedule" to listOf(ChalkStrokePath("M12.0 3.4 Q19.0 3.6 20.4 10.6 Q21.0 16.6 16.0 19.8 Q9.8 21.6 5.2 17.4 Q2.4 12.6 4.8 7.0 Q6.6 4.3 9.8 3.6", 1.85f), ChalkStrokePath("M12.0 7.6 L12.0 12.4 L15.6 14.4", 1.8f)),
@@ -160,9 +161,10 @@ object ChalkIcons {
         "Send" to listOf(ChalkStrokePath("M4.2 5.2 Q12.0 8.4 19.8 12.0 Q12.0 15.6 4.2 18.8 Q5.4 15.2 6.4 12.0 Q5.6 9.8 5.0 7.6", 1.85f), ChalkStrokePath("M6.6 12.0 Q10.0 11.8 12.8 12.0", 1.7f)),
         "Settings" to listOf(ChalkStrokePath("M12.0 8.6 Q15.2 8.7 15.4 12.0 Q15.2 15.3 12.0 15.4 Q8.8 15.2 8.6 12.0 Q8.8 9.8 10.4 9.0", 1.8f), ChalkStrokePath("M12.0 3.6 L12.0 5.8 M12.0 18.2 L12.0 20.4 M3.6 12.0 L5.8 12.0 M18.2 12.0 L20.4 12.0", 1.85f), ChalkStrokePath("M6.0 6.0 L7.6 7.6 M16.4 16.4 L18.0 18.0 M18.0 6.0 L16.4 7.6 M7.6 16.4 L6.0 18.0", 1.8f)),
         "Shield" to listOf(ChalkStrokePath("M12.0 3.2 Q15.8 4.8 19.2 5.6 Q19.2 11.2 17.6 15.2", 1.85f), ChalkStrokePath("M15.8 17.8 Q14.0 19.6 12.0 20.8 Q6.4 18.2 4.8 12.2 Q4.6 8.8 4.8 5.6 Q8.2 4.8 12.0 3.2", 1.85f)),
+        "Shuffle" to listOf(ChalkStrokePath("M3.2 7.2 Q8.8 7.0 12.0 12.0 Q15.2 17.0 19.6 16.8", 1.85f), ChalkStrokePath("M3.2 16.8 Q7.2 17.0 9.6 14.4", 1.85f), ChalkStrokePath("M14.2 9.6 Q16.6 7.0 19.6 7.2", 1.85f), ChalkStrokePath("M17.0 4.6 Q18.6 5.9 20.2 7.2 Q18.6 8.5 17.0 9.8", 1.8f), ChalkStrokePath("M17.0 14.2 Q18.6 15.5 20.2 16.8 Q18.6 18.1 17.0 19.4", 1.8f), ChalkStrokePath("M5.4 5.8 L5.0 8.6 M5.4 15.4 L5.0 18.2", 1.4f)),
         "SignalCellularAlt" to listOf(ChalkStrokePath("M5.8 19.4 Q5.6 17.0 5.8 15.0", 2f), ChalkStrokePath("M10.0 19.4 Q9.8 15.0 10.0 11.6", 2f), ChalkStrokePath("M14.2 19.4 Q14.0 13.4 14.2 8.4", 2f), ChalkStrokePath("M18.4 19.4 Q18.2 12.0 18.4 5.0", 2f)),
-        "SkipNext" to listOf(ChalkStrokePath("M17.8 6.0 Q18.0 12.0 17.8 18.0", 1.9f), ChalkStrokePath("M6.4 6.7 Q10.6 9.6 14.2 12.0 Q10.6 14.5 6.4 17.3", 1.85f), ChalkStrokePath("M6.3 9.6 Q6.1 12.0 6.3 14.6", 1.7f)),
-        "SkipPrevious" to listOf(ChalkStrokePath("M6.2 6.0 Q6.0 12.0 6.2 18.0", 1.9f), ChalkStrokePath("M17.6 6.7 Q13.4 9.6 9.8 12.0 Q13.4 14.5 17.6 17.3", 1.85f), ChalkStrokePath("M17.7 9.6 Q17.9 12.0 17.7 14.6", 1.7f)),
+        "SkipNext" to listOf(ChalkStrokePath("M18.4 5.8 Q18.6 12.0 18.4 18.2", 1.95f), ChalkStrokePath("M16.8 18.4 Q18.4 18.1 19.8 18.4", 1.45f), ChalkStrokePath("M6.8 6.0 Q7.2 5.1 8.2 5.6 Q11.8 8.2 15.0 11.4 Q15.7 12.0 15.0 12.6 Q11.8 15.8 8.2 18.4 Q7.2 18.9 6.8 18.0", 1.85f), ChalkStrokePath("M6.6 8.8 Q6.4 12.0 6.6 15.2", 1.8f), ChalkStrokePath("M3.0 10.4 Q3.6 10.3 4.4 10.4 M2.8 13.6 Q3.5 13.5 4.2 13.6", 1.4f)),
+        "SkipPrevious" to listOf(ChalkStrokePath("M5.6 5.8 Q5.4 12.0 5.6 18.2", 1.95f), ChalkStrokePath("M4.2 18.4 Q5.6 18.1 7.2 18.4", 1.45f), ChalkStrokePath("M17.2 6.0 Q16.8 5.1 15.8 5.6 Q12.2 8.2 9.0 11.4 Q8.3 12.0 9.0 12.6 Q12.2 15.8 15.8 18.4 Q16.8 18.9 17.2 18.0", 1.85f), ChalkStrokePath("M17.4 8.8 Q17.6 12.0 17.4 15.2", 1.8f), ChalkStrokePath("M19.6 10.4 Q20.4 10.3 21.0 10.4 M19.8 13.6 Q20.5 13.5 21.2 13.6", 1.4f)),
         "Snooze" to listOf(ChalkStrokePath("M12.0 5.4 Q17.6 5.6 18.8 11.4 Q19.4 16.6 14.6 19.4 Q9.4 20.8 5.8 16.6 Q3.8 12.0 6.8 7.6 Q8.2 6.0 10.2 5.6", 1.8f), ChalkStrokePath("M4.2 6.2 Q5.8 4.4 7.6 3.6 M19.8 6.2 Q18.2 4.4 16.4 3.6", 1.8f), ChalkStrokePath("M9.8 10.4 L14.2 10.4 L9.8 15.2 L14.2 15.2", 1.7f)),
         "Speed" to listOf(ChalkStrokePath("M4.6 17.4 Q3.4 12.4 6.2 8.2 Q9.8 4.4 15.0 5.8 Q19.4 7.4 19.8 13.0 Q19.8 15.4 18.8 17.4", 1.85f), ChalkStrokePath("M12.0 15.6 Q14.2 12.6 16.4 9.6", 1.85f), ChalkStrokePath("M10.8 16.0 Q12.0 14.8 13.2 16.0 Q12.0 17.2 10.8 16.0", 1.75f)),
         "Straight" to listOf(ChalkStrokePath("M12.0 20.0 Q11.8 12.6 12.0 5.0", 1.85f), ChalkStrokePath("M8.4 8.6 Q10.2 6.6 12.0 4.6 Q13.8 6.6 15.6 8.6", 1.85f)),
@@ -324,6 +326,7 @@ object ChalkIcons {
     val Send: ImageVector get() = byName("Send")
     val Settings: ImageVector get() = byName("Settings")
     val Shield: ImageVector get() = byName("Shield")
+    val Shuffle: ImageVector get() = byName("Shuffle")
     val SignalCellularAlt: ImageVector get() = byName("SignalCellularAlt")
     val SkipNext: ImageVector get() = byName("SkipNext")
     val SkipPrevious: ImageVector get() = byName("SkipPrevious")

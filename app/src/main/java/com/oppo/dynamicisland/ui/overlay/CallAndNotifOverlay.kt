@@ -499,7 +499,27 @@ internal fun ExpandedNotificationContent(
             .padding(top = topClearance, start = ExpandedHorizontalPadding, end = ExpandedHorizontalPadding, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Streamlined header: Avatar + mini app badge on left, Sender + relative timestamp + message (tap card to open / Floating Window)
+        // Station Board Header + Streamlined Notification Card (zero dust behind message body!)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            ChalkStationBoardBadge(
+                label = item.appName,
+                accent = accent,
+                icon = ChalkIcons.Notifications
+            )
+            Text(
+                text = timeLabel,
+                color = Color(0xFFB8B4AC),
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -513,7 +533,14 @@ internal fun ExpandedNotificationContent(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.20f)),
+                        .background(accent.copy(alpha = 0.20f))
+                        .chalkDashedBorder(
+                            color = accent.copy(alpha = 0.56f),
+                            cornerRadius = 999.dp,
+                            strokeWidth = 1.2.dp,
+                            dashOn = 4.dp,
+                            dashOff = 3.dp
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     val mainBmp = if (hidden) item.appIcon else (item.avatarIcon ?: item.appIcon)
