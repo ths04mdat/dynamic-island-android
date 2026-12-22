@@ -35,7 +35,14 @@ data class TactileSurfaceSet(
     val matteOverlayTile: Color,
     val matteOverlayTileActive: Color,
     val matteOverlayBorder: Color,
-    val matteOverlayBorderActive: Color
+    val matteOverlayBorderActive: Color,
+
+    // Chalk-on-Blackboard Overlay & Bento Stroke Tokens (v5.3.0 Rainbow Line Chalk)
+    val chalkBorder: Color,
+    val chalkBorderActive: Color,
+    val chalkInnerSeam: Color,
+    val chalkDivider: Color,
+    val chalkDustAlpha: Float
 )
 
 object TactileSurfaceTokens {
@@ -44,6 +51,12 @@ object TactileSurfaceTokens {
     const val DIALOG_CORNER_DP = 28f
     const val DOCK_CORNER_DP = 32f
     const val PILL_CORNER_DP = 999f
+
+    // Chalk-on-Blackboard stroke & dust constants (strictly <= 5% dust opacity)
+    const val CHALK_STROKE_DP = 1.5f
+    const val CHALK_DASH_ON_DP = 6f
+    const val CHALK_DASH_OFF_DP = 4f
+    const val MAX_CHALK_DUST_ALPHA = 0.045f
 
     /**
      * Resolves opaque Soft Pastel Bento & Velvety Matte OLED surface tokens from [palette] and [zoneAccent].
@@ -110,7 +123,12 @@ object TactileSurfaceTokens {
                 matteOverlayTile = overlayTile,
                 matteOverlayTileActive = overlayTileActive,
                 matteOverlayBorder = overlayBorder,
-                matteOverlayBorderActive = overlayBorderActive
+                matteOverlayBorderActive = overlayBorderActive,
+                chalkBorder = palette.textPrimary.copy(alpha = 0.28f),
+                chalkBorderActive = zoneAccent.copy(alpha = 0.56f),
+                chalkInnerSeam = palette.textPrimary.copy(alpha = 0.09f),
+                chalkDivider = palette.textPrimary.copy(alpha = 0.16f),
+                chalkDustAlpha = 0.04f
             )
         } else {
             val cardSurface = palette.surface.copy(alpha = 1f)
@@ -143,7 +161,12 @@ object TactileSurfaceTokens {
                 matteOverlayTile = overlayTile,
                 matteOverlayTileActive = overlayTileActive,
                 matteOverlayBorder = overlayBorder,
-                matteOverlayBorderActive = overlayBorderActive
+                matteOverlayBorderActive = overlayBorderActive,
+                chalkBorder = palette.textPrimary.copy(alpha = 0.26f),
+                chalkBorderActive = zoneAccent.copy(alpha = 0.60f),
+                chalkInnerSeam = palette.textPrimary.copy(alpha = 0.08f),
+                chalkDivider = palette.textPrimary.copy(alpha = 0.18f),
+                chalkDustAlpha = 0.025f
             )
         }
     }

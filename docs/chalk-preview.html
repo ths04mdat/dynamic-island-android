@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Island v5.2.0 × Rainbow Line Chalk — Vertical Slice Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <style>
+    /* Bundled local Be Vietnam Pro for crisp offline Vietnamese body/settings text */
+    @font-face {
+      font-family: 'Be Vietnam Pro';
+      src: url('assets/fonts/be_vietnam_pro_regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Be Vietnam Pro';
+      src: url('assets/fonts/be_vietnam_pro_medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Be Vietnam Pro';
+      src: url('assets/fonts/be_vietnam_pro_semibold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Be Vietnam Pro';
+      src: url('assets/fonts/be_vietnam_pro_bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      /* 100% Opaque Matte Blackboard OLED Surface Stack */
+      --oled-black: #000000;
+      --chalk-board: #0D0F12;
+      --chalk-card: #15181E;
+      --chalk-card-elev: #1B1F27;
+      --chalk-tile: #1F242E;
+      --chalk-tile-active: #272D3A;
+      --chalk-dock: #13161C;
+
+      /* Chalk Ink Hierarchy (WCAG AA >= 4.5:1 verified) */
+      --chalk-white: #F2EFE9;
+      --chalk-dust: #B8B4AC;
+      --chalk-faint: #8E8B84;
+      --chalk-on-accent: #111318;
+
+      /* ToQGer Rainbow Line Pastel Chalk Accents (Z1..Z9) */
+      --chalk-blue: #8ECAE6;     /* Z1 — Ga 1 Trang chủ */
+      --chalk-sky: #93E1D8;      /* Z2 — Media / Audio */
+      --chalk-yellow: #F6D88C;   /* Z3 — Brightness / Torch */
+      --chalk-lavender: #C5B8F6; /* Z4 — Timer / Schedule */
+      --chalk-pink: #F4A7B9;     /* Z5 — Ga 3 Giao diện / Notifs */
+      --chalk-green: #9BE0A5;    /* Z6 — Ga 2 Tính năng / SuperVOOC */
+      --chalk-mauve: #D8B4F8;    /* Z7 — Geometry / Split */
+      --chalk-orange: #F7B28B;   /* Z8 — Ga 4 Hệ thống / Alarm */
+      --chalk-red: #F2919B;      /* Z9 — Danger / Stop */
+
+      --rainbow-rail: linear-gradient(90deg, #F2919B 0%, #F7B28B 20%, #F6D88C 40%, #9BE0A5 60%, #8ECAE6 80%, #F4A7B9 100%);
+      --active-accent: var(--chalk-blue);
+
+      /* Typography */
+      --font-display: 'Patrick Hand', 'Mali', cursive;
+      --font-body: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Interactive Tokens */
+      --chalk-dust-opacity: 0.04;
+      --icon-preview-size: 24px;
+      --stroke-weight: 1.85;
+      --ease-mochi: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-display-font="mali"] {
+      --font-display: 'Mali', 'Patrick Hand', cursive;
+    }
+
+    [data-dust="off"] {
+      --chalk-dust-opacity: 0;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--chalk-board);
+      color: var(--chalk-white);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--active-accent);
+      outline-offset: 2px;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .font-chalk {
+      font-family: var(--font-display);
+      letter-spacing: 0.015em;
+    }
+
+    /* Subtle pure-CSS Chalk Dust texture (<= 5% opacity, ZERO SVG filter/feTurbulence!)
+       Applied ONLY to outer Bento cards, dialogs & expanded pill shell — NEVER over small text blocks */
+    .chalk-surface {
+      position: relative;
+      isolation: isolate;
+    }
+    .chalk-surface::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--chalk-dust-opacity);
+      background-image:
+        radial-gradient(circle at 14% 22%, #F2EFE9 0.7px, transparent 1.1px),
+        radial-gradient(circle at 68% 18%, #F2EFE9 0.6px, transparent 1px),
+        radial-gradient(circle at 39% 64%, #F2EFE9 0.8px, transparent 1.2px),
+        radial-gradient(circle at 84% 72%, #F2EFE9 0.6px, transparent 1px),
+        radial-gradient(circle at 22% 86%, #F2EFE9 0.7px, transparent 1.1px),
+        radial-gradient(circle at 55% 42%, #F2EFE9 0.5px, transparent 0.9px);
+      background-size: 46px 46px, 62px 58px, 54px 48px, 70px 64px, 42px 52px, 38px 36px;
+    }
+    .chalk-surface > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===================== TOP REVIEW STUDIO HEADER ===================== */
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--chalk-dock);
+      border-bottom: 1.5px dashed rgba(242, 239, 233, 0.2);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge-pill {
+      width: 68px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--oled-black);
+      border: 1.5px dashed rgba(142, 202, 230, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 9px;
+      flex-shrink: 0;
+    }
+    .brand-cam {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #141821;
+      border: 1px solid rgba(242, 239, 233, 0.22);
+    }
+    .brand-rails {
+      display: flex;
+      gap: 2.5px;
+      align-items: flex-end;
+      height: 12px;
+    }
+    .brand-rails i {
+      display: block;
+      width: 2.5px;
+      border-radius: 99px;
+    }
+    .brand-rails i:nth-child(1) { height: 7px; background: var(--chalk-red); }
+    .brand-rails i:nth-child(2) { height: 11px; background: var(--chalk-yellow); }
+    .brand-rails i:nth-child(3) { height: 9px; background: var(--chalk-green); }
+    .brand-rails i:nth-child(4) { height: 6px; background: var(--chalk-blue); }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--chalk-white);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-tag {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(155, 224, 165, 0.14);
+      border: 1px dashed rgba(155, 224, 165, 0.55);
+      color: var(--chalk-green);
+    }
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--chalk-dust);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--chalk-card);
+      border: 1px dashed rgba(242, 239, 233, 0.22);
+      border-radius: 14px;
+      padding: 4px;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--chalk-faint);
+      padding: 0 8px 0 6px;
+      white-space: nowrap;
+    }
+    .seg-btn {
+      min-height: 32px;
+      padding: 4px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--chalk-dust);
+      transition: background-color 140ms var(--ease-mochi), color 140ms var(--ease-mochi);
+    }
+    .seg-btn:hover {
+      color: var(--chalk-white);
+      background: var(--chalk-tile);
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--chalk-tile-active);
+      color: var(--chalk-white);
+      border: 1px solid rgba(142, 202, 230, 0.55);
+    }
+
+    /* ===================== MAIN WORKSPACE LAYOUT ===================== */
+    .workspace {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 24px 48px;
+      display: grid;
+      grid-template-columns: minmax(380px, 420px) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      .spec-column {
+        width: 100%;
+      }
+    }
+
+    /* ===================== LEFT COLUMN: OPPO A6 PRO 5G VERTICAL SLICE ===================== */
+    .phone-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      max-width: 410px;
+    }
+
+    .island-switcher-bar {
+      width: 100%;
+      background: var(--chalk-card);
+      border: 1.5px dashed rgba(242, 239, 233, 0.22);
+      border-radius: 20px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .switcher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .switcher-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: var(--chalk-white);
+    }
+    .pill-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .pill-tab-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: var(--chalk-tile);
+      border: 1.5px dashed transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--chalk-dust);
+      transition: transform 120ms var(--ease-mochi), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .pill-tab-btn:active {
+      transform: scale(0.97);
+    }
+    .pill-tab-btn[aria-selected="true"] {
+      background: var(--chalk-tile-active);
+      color: var(--chalk-white);
+      border-color: var(--active-accent);
+    }
+    .mode-mini-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--chalk-tile);
+      border: 1px dashed rgba(242, 239, 233, 0.28);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--chalk-dust);
+    }
+    .mode-mini-btn:hover {
+      color: var(--chalk-white);
+      border-color: var(--chalk-white);
+    }
+
+    /* OPPO A6 Pro 5G Hardware Frame */
+    .phone-frame {
+      width: 386px;
+      max-width: 100%;
+      background: #07080A;
+      border-radius: 46px;
+      padding: 11px;
+      border: 2px solid #252932;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      position: relative;
+    }
+
+    .phone-screen {
+      width: 100%;
+      min-height: 752px;
+      background: var(--chalk-board);
+      border-radius: 36px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #1E222B;
+    }
+
+    /* Status Bar & Physical Punch-Hole */
+    .phone-status-bar {
+      height: 44px;
+      padding: 12px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--chalk-dust);
+      position: relative;
+      z-index: 2;
+    }
+
+    .punch-hole {
+      position: absolute;
+      top: 13px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #020305;
+      border: 1.5px solid #191D26;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .punch-hole::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #232C42;
+    }
+
+    /* ===================== DYNAMIC ISLAND OVERLAY HOST ===================== */
+    .island-stage {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      margin-top: -36px; /* Wraps seamlessly around centered punch-hole */
+      min-height: 44px;
+    }
+
+    .di-pill {
+      background: var(--oled-black);
+      color: var(--chalk-white);
+      border: 1.5px dashed rgba(147, 225, 216, 0.52);
+      border-radius: 26px;
+      width: 100%;
+      transition:
+        width 220ms var(--ease-mochi),
+        border-radius 220ms var(--ease-mochi),
+        border-color 200ms ease,
+        padding 220ms var(--ease-mochi);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .di-pill.no-dashed-border {
+      border-style: solid;
+      border-color: rgba(242, 239, 233, 0.16);
+    }
+    /* Optional subtle inner double-chalk seam on Expanded Pill */
+    .di-pill.is-expanded::after {
+      content: "";
+      position: absolute;
+      inset: 3.5px;
+      border-radius: 25px;
+      border: 1px dashed rgba(242, 239, 233, 0.11);
+      pointer-events: none;
+    }
+    .di-pill.no-dashed-border.is-expanded::after {
+      opacity: 0;
+    }
+
+    .di-pill.is-compact {
+      width: 244px;
+      min-height: 36px;
+      border-radius: 999px;
+      padding: 6px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .di-pill.is-expanded {
+      width: 342px;
+      border-radius: 28px;
+      padding: 36px 16px 15px; /* Top padding clears punch-hole safely */
+      cursor: default;
+    }
+
+    .di-pill.theme-media {
+      border-color: rgba(147, 225, 216, 0.56);
+    }
+    .di-pill.theme-notif {
+      border-color: rgba(244, 167, 185, 0.58);
+    }
+
+    /* Compact Island Content */
+    .compact-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .compact-left, .compact-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .compact-camera-gap {
+      width: 24px;
+      flex-shrink: 0;
+    }
+    .compact-art-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: #1A1F29;
+      border: 1px dashed var(--chalk-sky);
+      display: grid;
+      place-items: center;
+      color: var(--chalk-sky);
+      flex-shrink: 0;
+    }
+    .compact-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--chalk-white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 78px;
+    }
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+    }
+    .eq-bars span {
+      width: 2.5px;
+      border-radius: 99px;
+      background: var(--chalk-sky);
+      animation: chalkEq 0.9s ease-in-out infinite alternate;
+    }
+    .eq-bars span:nth-child(1) { height: 6px; background: var(--chalk-red); animation-delay: 0s; }
+    .eq-bars span:nth-child(2) { height: 13px; background: var(--chalk-yellow); animation-delay: 0.18s; }
+    .eq-bars span:nth-child(3) { height: 9px; background: var(--chalk-green); animation-delay: 0.34s; }
+    .eq-bars span:nth-child(4) { height: 11px; background: var(--chalk-blue); animation-delay: 0.5s; }
+    .eq-bars.paused span {
+      animation: none;
+      height: 4px !important;
+      opacity: 0.55;
+    }
+    @keyframes chalkEq {
+      from { transform: scaleY(0.38); }
+      to { transform: scaleY(1); }
+    }
+
+    /* Expanded Media Island */
+    .di-station-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: var(--chalk-dust);
+    }
+    .station-pill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #14171D;
+      border: 1px dashed rgba(147, 225, 216, 0.45);
+      color: var(--chalk-sky);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .di-collapse-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: var(--chalk-dust);
+      background: #14171D;
+      transition: transform 110ms var(--ease-mochi), color 120ms ease;
+    }
+    .di-collapse-btn:hover { color: var(--chalk-white); }
+    .di-collapse-btn:active { transform: scale(0.94); }
+
+    .media-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .media-artwork {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: #141820;
+      border: 1.5px dashed rgba(246, 216, 140, 0.6);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .media-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .media-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--chalk-white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .media-artist {
+      font-size: 12px;
+      color: var(--chalk-dust);
+      margin-top: 2px;
+    }
+
+    /* Chalk Railway Track Seekbar (Media Progress Bar) */
+    .railway-seek-wrap {
+      margin: 4px 0 12px;
+    }
+    .railway-track-control {
+      position: relative;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .railway-svg {
+      width: 100%;
+      height: 24px;
+      display: block;
+      pointer-events: none;
+    }
+    .railway-range-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      margin: 0;
+    }
+    .seek-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--chalk-faint);
+      margin-top: 1px;
+    }
+
+    .media-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .media-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: var(--chalk-white);
+      transition: transform 110ms var(--ease-mochi), background-color 140ms ease, color 140ms ease;
+    }
+    .media-btn:hover {
+      background: #171B23;
+    }
+    .media-btn:active {
+      transform: scale(0.94);
+    }
+    .media-btn.is-liked {
+      color: var(--chalk-pink);
+    }
+    .media-btn.is-primary {
+      width: 50px;
+      height: 50px;
+      border-radius: 18px;
+      background: var(--chalk-sky);
+      color: var(--chalk-on-accent);
+      border: 1.5px solid rgba(242, 239, 233, 0.35);
+    }
+    .media-btn.is-primary:hover {
+      background: #A5EAE2;
+    }
+
+    /* Expanded Notification Island */
+    .notif-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 10px;
+    }
+    .notif-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: #1C1821;
+      border: 1.5px dashed var(--chalk-pink);
+      display: grid;
+      place-items: center;
+      color: var(--chalk-pink);
+      flex-shrink: 0;
+    }
+    .notif-sender-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .notif-sender {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--chalk-white);
+    }
+    .notif-time {
+      font-size: 11px;
+      color: var(--chalk-faint);
+    }
+    .notif-app-label {
+      font-size: 11px;
+      color: var(--chalk-pink);
+      font-weight: 600;
+    }
+    /* Clean Matte Text Area — ZERO chalk dust noise behind message text */
+    .notif-message-box {
+      background: #12151B;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--chalk-white);
+      margin-bottom: 12px;
+    }
+    .notif-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .chalk-action-pill {
+      flex: 1;
+      min-height: 40px;
+      padding: 7px 11px;
+      border-radius: 14px;
+      background: #161A22;
+      border: 1.5px dashed rgba(244, 167, 185, 0.52);
+      color: var(--chalk-white);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 110ms var(--ease-mochi), background-color 140ms ease;
+    }
+    .chalk-action-pill:hover {
+      background: #202531;
+    }
+    .chalk-action-pill:active {
+      transform: scale(0.96);
+    }
+    .chalk-action-pill.secondary {
+      border-color: rgba(155, 224, 165, 0.48);
+      color: var(--chalk-green);
+    }
+    .quick-reply-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(242, 239, 233, 0.14);
+    }
+    .quick-reply-chip {
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #1A1F29;
+      border: 1px dashed rgba(142, 202, 230, 0.45);
+      color: var(--chalk-blue);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .quick-reply-chip:hover {
+      background: #232A37;
+    }
+    .notif-sent-banner {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(155, 224, 165, 0.12);
+      border: 1px dashed rgba(155, 224, 165, 0.45);
+      color: var(--chalk-green);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ===================== COMPANION APP BENTO SETTINGS GROUP ===================== */
+    .companion-body {
+      flex: 1;
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .station-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+    }
+    .station-heading {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--chalk-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .station-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--active-accent);
+      display: inline-block;
+    }
+    .station-code {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--chalk-card);
+      border: 1px dashed rgba(242, 239, 233, 0.24);
+      color: var(--active-accent);
+    }
+
+    .section-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--chalk-dust);
+    }
+
+    /* Bento Settings Group Card (Chalk Dust <= 4% + Dashed Chalk Border) */
+    .bento-chalk-card {
+      background: var(--chalk-card);
+      border: 1.5px dashed rgba(242, 239, 233, 0.28);
+      border-radius: 26px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 180ms ease;
+    }
+    .bento-chalk-card::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 23px;
+      border: 1px dashed rgba(242, 239, 233, 0.07);
+      pointer-events: none;
+    }
+
+    .setting-row {
+      min-height: 56px;
+      padding: 8px 6px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background-color 140ms ease;
+    }
+    .setting-row:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .setting-icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: var(--chalk-tile);
+      display: grid;
+      place-items: center;
+      color: var(--active-accent);
+      flex-shrink: 0;
+    }
+    .setting-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .setting-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--chalk-white);
+      line-height: 1.3;
+    }
+    .setting-desc {
+      font-size: 11.5px;
+      color: var(--chalk-dust);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .chalk-divider {
+      height: 1px;
+      margin: 2px 6px 2px 54px;
+      border-top: 1px dashed rgba(242, 239, 233, 0.14);
+    }
+
+    /* Chalk Toggle Switch (>= 48px touch wrapper, 50x28 visual track) */
+    .chalk-switch {
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--chalk-tile);
+      border: 1.5px dashed rgba(184, 180, 172, 0.45);
+      position: relative;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-mochi), border-color 160ms ease;
+    }
+    .chalk-switch[aria-checked="true"] {
+      background: rgba(142, 202, 230, 0.22);
+      border-style: solid;
+      border-color: var(--active-accent);
+    }
+    .chalk-switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: var(--chalk-dust);
+      border: 1.5px solid var(--chalk-board);
+      transition: transform 180ms var(--ease-mochi), background-color 160ms ease;
+    }
+    .chalk-switch[aria-checked="true"] .chalk-switch-thumb {
+      transform: translateX(22px);
+      background: var(--active-accent);
+    }
+
+    /* Chalk Railway Slider Row */
+    .slider-block {
+      padding: 10px 8px 6px;
+      background: var(--chalk-tile);
+      border-radius: 18px;
+      margin-top: 4px;
+    }
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .slider-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--chalk-white);
+    }
+    .slider-val-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--chalk-yellow);
+      background: #15181E;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px dashed rgba(246, 216, 140, 0.45);
+    }
+
+    /* ===================== FLOATING 4-STATION BOTTOM DOCK ===================== */
+    .dock-wrapper {
+      padding: 8px 14px 14px;
+      margin-top: auto;
+    }
+    .station-dock {
+      background: var(--chalk-dock);
+      border: 1.5px dashed rgba(242, 239, 233, 0.26);
+      border-radius: 28px;
+      padding: 7px 6px 8px;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    /* Subtle railway line connecting the 4 stations */
+    .station-dock-rail {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      top: 23px;
+      height: 1.5px;
+      border-top: 1.5px dashed rgba(242, 239, 233, 0.14);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .station-tab {
+      position: relative;
+      z-index: 1;
+      min-height: 52px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--chalk-dust);
+      transition: background-color 160ms var(--ease-mochi), color 160ms ease, transform 110ms var(--ease-mochi);
+    }
+    .station-tab:active {
+      transform: scale(0.96);
+    }
+    .station-tab[aria-selected="true"] {
+      background: var(--chalk-tile);
+      color: var(--tab-accent);
+    }
+    .station-tab-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .station-tab-underline {
+      width: 22px;
+      height: 3px;
+      border-radius: 99px;
+      background: transparent;
+      transition: background-color 160ms ease;
+    }
+    .station-tab[aria-selected="true"] .station-tab-underline {
+      background: var(--tab-accent);
+    }
+
+    .gesture-bar {
+      width: 112px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(242, 239, 233, 0.25);
+      margin: 8px auto 2px;
+    }
+
+    /* ===================== RIGHT COLUMN: 10 REPRESENTATIVE ICONS + STROKE ANATOMY ===================== */
+    .spec-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .panel-card {
+      background: var(--chalk-card);
+      border: 1.5px dashed rgba(242, 239, 233, 0.24);
+      border-radius: 26px;
+      padding: 20px 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--chalk-white);
+      line-height: 1.2;
+    }
+    .panel-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--chalk-dust);
+    }
+
+    .ratio-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--chalk-tile);
+      border: 1px dashed rgba(246, 216, 140, 0.5);
+      color: var(--chalk-yellow);
+      white-space: nowrap;
+    }
+
+    .group-subhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(242, 239, 233, 0.14);
+    }
+    .group-subhead:first-of-type {
+      margin-top: 0;
+    }
+    .group-subhead h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--chalk-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tier-pill {
+      font-family: var(--font-body);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .tier-pill.hero20 {
+      background: rgba(244, 167, 185, 0.16);
+      color: var(--chalk-pink);
+      border: 1px dashed rgba(244, 167, 185, 0.5);
+    }
+    .tier-pill.sys80 {
+      background: rgba(142, 202, 230, 0.16);
+      color: var(--chalk-blue);
+      border: 1px dashed rgba(142, 202, 230, 0.5);
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .icon-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .icon-tile {
+      background: var(--chalk-tile);
+      border: 1.5px dashed transparent;
+      border-radius: 18px;
+      padding: 14px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      text-align: center;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 110ms var(--ease-mochi);
+    }
+    .icon-tile:hover {
+      background: var(--chalk-tile-active);
+    }
+    .icon-tile:active {
+      transform: scale(0.97);
+    }
+    .icon-tile[aria-pressed="true"] {
+      background: var(--chalk-tile-active);
+      border-color: var(--tile-accent);
+    }
+    .icon-stage-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--oled-black);
+      border: 1px dashed rgba(242, 239, 233, 0.16);
+      display: grid;
+      place-items: center;
+      color: var(--tile-accent);
+    }
+    .icon-stage-box svg {
+      width: var(--icon-preview-size);
+      height: var(--icon-preview-size);
+    }
+    .icon-tile-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--chalk-white);
+      line-height: 1.25;
+    }
+    .icon-tile-meta {
+      font-size: 10.5px;
+      color: var(--chalk-dust);
+      line-height: 1.25;
+    }
+
+    /* Stroke Anatomy Inspector */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 164px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      .inspector-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .blueprint-box {
+      width: 164px;
+      height: 164px;
+      border-radius: 20px;
+      background-color: var(--oled-black);
+      background-image:
+        linear-gradient(to right, rgba(242, 239, 233, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242, 239, 233, 0.06) 1px, transparent 1px);
+      background-size: 13.66px 13.66px;
+      border: 1.5px dashed rgba(242, 239, 233, 0.25);
+      display: grid;
+      place-items: center;
+      position: relative;
+      margin: 0 auto;
+    }
+    .blueprint-box svg {
+      width: 112px;
+      height: 112px;
+    }
+    .blueprint-grid-tag {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      font-size: 10px;
+      color: var(--chalk-faint);
+      font-weight: 600;
+    }
+
+    .inspector-meta h4 {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--chalk-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .inspector-notes {
+      margin: 0 0 10px;
+      font-size: 12.5px;
+      color: var(--chalk-dust);
+    }
+    .inspector-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .spec-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--chalk-tile);
+      color: var(--chalk-white);
+      border: 1px dashed rgba(242, 239, 233, 0.18);
+    }
+    .code-snippet {
+      background: var(--oled-black);
+      border: 1px dashed rgba(242, 239, 233, 0.2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--chalk-sky);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 0;
+    }
+
+    /* Palette & Typography Quick Check Strip */
+    .palette-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .swatch-card {
+      background: var(--chalk-tile);
+      border-radius: 14px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .swatch-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      border: 1.5px dashed rgba(17, 19, 24, 0.35);
+    }
+    .swatch-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--chalk-white);
+      line-height: 1.2;
+    }
+    .swatch-hex {
+      font-size: 10.5px;
+      color: var(--chalk-dust);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-display-font="patrick" data-dust="on">
+  <!-- TOP REVIEW HEADER -->
+  <header class="studio-header">
+    <div class="brand-block">
+      <div class="brand-badge-pill" aria-hidden="true">
+        <span class="brand-cam"></span>
+        <span class="brand-rails"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div>
+        <h1 class="brand-title">
+          Dynamic Island × Rainbow Line Chalk
+          <span class="brand-tag">Vertical Slice v5.2.0 · Zero-Filter Vector</span>
+        </h1>
+        <p class="brand-sub">Bảng đen OLED lì • Phấn cầu vồng ToQGer • Luật 80/20 cho 125 icon (SVG ↔ Android VectorDrawable)</p>
+      </div>
+    </div>
+
+    <div class="toolbar-controls" role="region" aria-label="Công cụ duyệt nét vẽ">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Font tiêu đề</span>
+        <button type="button" class="seg-btn" id="font-patrick" aria-pressed="true">Patrick Hand</button>
+        <button type="button" class="seg-btn" id="font-mali" aria-pressed="false">Mali Bold</button>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Cỡ icon</span>
+        <button type="button" class="seg-btn size-btn" data-size="16" aria-pressed="false">16px</button>
+        <button type="button" class="seg-btn size-btn" data-size="20" aria-pressed="false">20px</button>
+        <button type="button" class="seg-btn size-btn" data-size="24" aria-pressed="true">24px</button>
+        <button type="button" class="seg-btn size-btn" data-size="32" aria-pressed="false">32px</button>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Bụi phấn</span>
+        <button type="button" class="seg-btn" id="dust-on" aria-pressed="true">4% ON</button>
+        <button type="button" class="seg-btn" id="dust-off" aria-pressed="false">0% OFF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT: LIVE OPPO A6 PRO 5G VERTICAL SLICE -->
+    <section class="phone-column" aria-label="Mô phỏng điện thoại OPPO A6 Pro 5G">
+      <div class="island-switcher-bar chalk-surface">
+        <div class="switcher-row">
+          <span class="switcher-title">2 Trạng thái Dynamic Island</span>
+          <button type="button" class="mode-mini-btn" id="btn-toggle-expand">Đang mở rộng · Thu gọn</button>
+        </div>
+        <div class="pill-tabs" role="tablist" aria-label="Chọn trạng thái Dynamic Island">
+          <button type="button" class="pill-tab-btn" id="tab-island-media" role="tab" aria-selected="true">
+            <span id="tab-media-ico" aria-hidden="true"></span>
+            <span>Media (Đường ray)</span>
+          </button>
+          <button type="button" class="pill-tab-btn" id="tab-island-notif" role="tab" aria-selected="false">
+            <span id="tab-notif-ico" aria-hidden="true"></span>
+            <span>Thông báo (Ga)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="phone-frame">
+        <div class="phone-screen" id="phone-screen">
+          <!-- Status bar + Centered Punch Hole -->
+          <div class="phone-status-bar">
+            <span class="tnum">09:42</span>
+            <span class="tnum">5G · 88%</span>
+          </div>
+          <div class="punch-hole" aria-hidden="true"></div>
+
+          <!-- DYNAMIC ISLAND OVERLAY (Media / Notification, Compact / Expanded) -->
+          <div class="island-stage">
+            <div class="di-pill is-expanded theme-media chalk-surface" id="di-pill" role="region" aria-label="Dynamic Island Live Preview">
+              <!-- Populated interactively by JS -->
+            </div>
+          </div>
+
+          <!-- COMPANION APP: 1 SETTINGS GROUP (Bento Card + Toggle + Railway Slider) -->
+          <div class="companion-body">
+            <div class="station-banner">
+              <h2 class="station-heading" id="station-heading">
+                <span class="station-dot" aria-hidden="true"></span>
+                <span id="station-title-text">Ga 1 · Trang chủ</span>
+              </h2>
+              <span class="station-code tnum" id="station-code">TOQ-01</span>
+            </div>
+
+            <div class="section-eyebrow">
+              <span>Nhóm cài đặt · Bảng đen Bento</span>
+              <span class="tnum">v5.2.0 Chalk</span>
+            </div>
+
+            <div class="bento-chalk-card chalk-surface" id="bento-card">
+              <!-- Toggle 1: Rainbow Track -->
+              <div class="setting-row">
+                <div class="setting-icon-badge" id="row-ico-rainbow" aria-hidden="true"></div>
+                <div class="setting-text">
+                  <div class="setting-title">Đường ray cầu vồng (ToQGer)</div>
+                  <div class="setting-desc">Phủ phấn pastel 6 màu lên thanh tiến trình Media &amp; Slider</div>
+                </div>
+                <button type="button" class="chalk-switch" id="sw-rainbow" role="switch" aria-checked="true" aria-label="Bật đường ray cầu vồng">
+                  <span class="chalk-switch-thumb"></span>
+                </button>
+              </div>
+
+              <div class="chalk-divider"></div>
+
+              <!-- Toggle 2: Dashed Chalk Border -->
+              <div class="setting-row">
+                <div class="setting-icon-badge" id="row-ico-border" aria-hidden="true"></div>
+                <div class="setting-text">
+                  <div class="setting-title">Viền phấn đứt quanh viên thuốc</div>
+                  <div class="setting-desc">Nét đứt 1.5px &amp; viền kép mờ không làm rối chữ nhỏ</div>
+                </div>
+                <button type="button" class="chalk-switch" id="sw-border" role="switch" aria-checked="true" aria-label="Bật viền phấn đứt quanh viên thuốc">
+                  <span class="chalk-switch-thumb"></span>
+                </button>
+              </div>
+
+              <div class="chalk-divider"></div>
+
+              <!-- Interactive Chalk Railway Slider -->
+              <div class="slider-block">
+                <div class="slider-head">
+                  <span class="slider-label-wrap">
+                    <span id="row-ico-slider" aria-hidden="true"></span>
+                    <span>Độ dày nét phấn (1.5 – 2.2px)</span>
+                  </span>
+                  <span class="slider-val-chip tnum" id="stroke-val-readout">1.85 px</span>
+                </div>
+                <div class="railway-track-control" id="settings-slider-wrap">
+                  <svg class="railway-svg" id="settings-slider-svg" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"></svg>
+                  <input
+                    type="range"
+                    class="railway-range-input"
+                    id="stroke-range-input"
+                    min="150"
+                    max="220"
+                    step="5"
+                    value="185"
+                    aria-label="Điều chỉnh độ dày nét phấn"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FLOATING 4-STATION BOTTOM NAVIGATION BAR -->
+          <div class="dock-wrapper">
+            <nav class="station-dock chalk-surface" role="tablist" aria-label="Điều hướng 4 Nhà Ga">
+              <span class="station-dock-rail" aria-hidden="true"></span>
+              <button type="button" class="station-tab" data-station="0" role="tab" aria-selected="true" style="--tab-accent: var(--chalk-blue);">
+                <span class="dock-ico" data-icon="station_home" aria-hidden="true"></span>
+                <span class="station-tab-label">Trang chủ</span>
+                <span class="station-tab-underline" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="station-tab" data-station="1" role="tab" aria-selected="false" style="--tab-accent: var(--chalk-green);">
+                <span class="dock-ico" data-icon="station_modules" aria-hidden="true"></span>
+                <span class="station-tab-label">Tính năng</span>
+                <span class="station-tab-underline" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="station-tab" data-station="2" role="tab" aria-selected="false" style="--tab-accent: var(--chalk-pink);">
+                <span class="dock-ico" data-icon="station_appearance" aria-hidden="true"></span>
+                <span class="station-tab-label">Giao diện</span>
+                <span class="station-tab-underline" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="station-tab" data-station="3" role="tab" aria-selected="false" style="--tab-accent: var(--chalk-orange);">
+                <span class="dock-ico" data-icon="station_system" aria-hidden="true"></span>
+                <span class="station-tab-label">Hệ thống</span>
+                <span class="station-tab-underline" aria-hidden="true"></span>
+              </button>
+            </nav>
+            <div class="gesture-bar" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: 10 REPRESENTATIVE ICONS + STROKE ANATOMY INSPECTOR + PALETTE -->
+    <section class="spec-column" aria-label="Trình duyệt 10 icon đại diện và quy chuẩn nét phấn">
+      <!-- 10 REPRESENTATIVE ICONS -->
+      <div class="panel-card chalk-surface">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">10 Icon Đại Diện — Pure Vector Chalk (24×24)</h2>
+            <p class="panel-sub">Bấm vào từng icon để phóng to soi khe hở open-path &amp; kiểm tra đường path Android VectorDrawable.</p>
+          </div>
+          <span class="ratio-badge">Quy tắc 80 / 20 · 0 SVG Filter</span>
+        </div>
+
+        <div class="group-subhead">
+          <h3>Nhóm 20% — Icon Mặt Tiền (Motif ToQGer Railway) <span class="tier-pill hero20">5 Icon</span></h3>
+        </div>
+        <div class="icon-grid" id="grid-hero-20"></div>
+
+        <div class="group-subhead">
+          <h3>Nhóm 80% — Icon Hệ Thống (Giữ Form Chuẩn, Đổi Nét Phấn) <span class="tier-pill sys80">5 Icon</span></h3>
+        </div>
+        <div class="icon-grid" id="grid-sys-80"></div>
+      </div>
+
+      <!-- STROKE ANATOMY INSPECTOR -->
+      <div class="panel-card chalk-surface" aria-live="polite">
+        <div class="panel-head" style="margin-bottom: 12px;">
+          <div>
+            <h2 class="panel-title">Soi Cấu Trúc Nét Phấn &amp; Mã Android VectorDrawable</h2>
+            <p class="panel-sub">Mọi icon đều chỉ dùng đường <code>&lt;path&gt;</code> thuần, không filter, kéo thả thẳng sang Compose <code>ImageVector</code>.</p>
+          </div>
+        </div>
+        <div class="inspector-grid">
+          <div class="blueprint-box" id="inspector-blueprint">
+            <span class="blueprint-grid-tag tnum">24×24 dp</span>
+          </div>
+          <div class="inspector-meta">
+            <h4 id="inspector-title">station_home</h4>
+            <p class="inspector-notes" id="inspector-notes"></p>
+            <div class="inspector-chips" id="inspector-chips"></div>
+            <pre class="code-snippet" id="inspector-code"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOQGER RAINBOW CHALK PALETTE CHECK -->
+      <div class="panel-card chalk-surface">
+        <div class="panel-head" style="margin-bottom: 6px;">
+          <div>
+            <h2 class="panel-title">Bảng Màu Phấn Cầu Vồng ToQGer (Đạt chuẩn WCAG AA)</h2>
+            <p class="panel-sub">Tất cả màu phấn đều đạt tương phản từ 8.3:1 đến 18.2:1 trên nền bảng đen OLED <code>#15181E</code> / <code>#000000</code>.</p>
+          </div>
+        </div>
+        <div class="palette-row">
+          <div class="swatch-card"><span class="swatch-dot" style="background:#F2EFE9"></span><div><div class="swatch-name">Trắng Phấn</div><div class="swatch-hex tnum">#F2EFE9 · 15.6:1</div></div></div>
+          <div class="swatch-card"><span class="swatch-dot" style="background:#F2919B"></span><div><div class="swatch-name">ToQ 1gou Đỏ</div><div class="swatch-hex tnum">#F2919B · 8.3:1</div></div></div>
+          <div class="swatch-card"><span class="swatch-dot" style="background:#8ECAE6"></span><div><div class="swatch-name">ToQ 2gou Lam</div><div class="swatch-hex tnum">#8ECAE6 · 10.4:1</div></div></div>
+          <div class="swatch-card"><span class="swatch-dot" style="background:#F6D88C"></span><div><div class="swatch-name">ToQ 3gou Vàng</div><div class="swatch-hex tnum">#F6D88C · 12.9:1</div></div></div>
+          <div class="swatch-card"><span class="swatch-dot" style="background:#9BE0A5"></span><div><div class="swatch-name">ToQ 4gou Lục</div><div class="swatch-hex tnum">#9BE0A5 · 12.0:1</div></div></div>
+          <div class="swatch-card"><span class="swatch-dot" style="background:#F4A7B9"></span><div><div class="swatch-name">ToQ 5gou Hồng</div><div class="swatch-hex tnum">#F4A7B9 · 9.6:1</div></div></div>
+          <div class="swatch-card"><span class="swatch-dot" style="background:#F7B28B"></span><div><div class="swatch-name">ToQ 6gou Cam</div><div class="swatch-hex tnum">#F7B28B · 10.3:1</div></div></div>
+          <div class="swatch-card"><span class="swatch-dot" style="background:#93E1D8"></span><div><div class="swatch-name">Phấn Ngọc Z2</div><div class="swatch-hex tnum">#93E1D8 · 12.5:1</div></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      /* =========================================================================
+         100% PURE VECTOR PATH CHALK ICON LIBRARY (ZERO <filter> / feTurbulence)
+         Compatible 1:1 with Web SVG and Android VectorDrawable <path android:pathData>
+         ========================================================================= */
+      const CHALK_ICONS = {
+        /* --- 20% HERO / FRONT-FACING ICONS (ToQGer Rainbow Railway Motif) --- */
+        station_home: {
+          tier: '20%',
+          label: 'Ga 1 · Trang chủ',
+          role: 'Tab điều hướng 1',
+          color: '#8ECAE6',
+          gaps: 'Khe hở dưới mái phải & chân vòm',
+          note: 'Mái nhà ga cong hữu cơ (Q-curve) + cửa vòm phấn + vạch tà vẹt nhỏ ở chân đế.',
+          paths: [
+            { d: 'M3.2 10.7 Q7.5 6.8 12.0 3.9 Q16.6 6.9 20.8 10.5', w: 1 },
+            { d: 'M5.5 11.4 Q5.3 14.9 5.6 18.2', w: 1 },
+            { d: 'M18.5 13.4 Q18.6 15.9 18.4 18.2', w: 1 },
+            { d: 'M9.7 18.2 Q9.6 14.4 12.0 14.2 Q14.4 14.4 14.3 18.2', w: 0.92 },
+            { d: 'M3.8 20.5 Q12.0 20.1 20.2 20.5', w: 0.8 },
+            { d: 'M7.4 19.6 L6.8 21.3 M16.6 19.6 L17.2 21.3', w: 0.78 }
+          ]
+        },
+        station_modules: {
+          tier: '20%',
+          label: 'Ga 2 · Tính năng',
+          role: 'Tab điều hướng 2',
+          color: '#9BE0A5',
+          gaps: 'Khe hở khớp góc mỗi toa',
+          note: '4 toa tiện ích 2×2 bo tròn vẽ tay có thanh móc nối nhỏ ở hàng dưới.',
+          paths: [
+            { d: 'M4.2 7.6 Q4.1 4.3 7.2 4.2 Q9.9 4.2 10.0 7.0 L10.0 9.1', w: 1 },
+            { d: 'M4.3 9.5 Q5.0 10.2 7.8 10.1', w: 1 },
+            { d: 'M15.8 4.2 Q19.7 4.1 19.8 7.3 Q19.9 10.1 16.8 10.1 L14.1 10.0', w: 1 },
+            { d: 'M14.0 7.6 L14.0 6.1', w: 1 },
+            { d: 'M4.2 14.4 Q4.2 13.9 7.2 13.9 Q10.0 14.0 10.0 16.9 Q9.9 19.8 7.0 19.8 Q4.4 19.7 4.2 17.3', w: 1 },
+            { d: 'M14.0 16.3 Q14.0 13.9 17.0 13.9 Q19.9 14.0 19.8 17.0 Q19.7 19.9 16.3 19.8', w: 1 },
+            { d: 'M10.9 16.9 Q12.0 16.7 13.1 16.9', w: 0.8 }
+          ]
+        },
+        station_appearance: {
+          tier: '20%',
+          label: 'Ga 3 · Giao diện',
+          role: 'Tab điều hướng 3',
+          color: '#F4A7B9',
+          gaps: 'Đuôi 3 cung cầu vồng mở nét',
+          note: 'Vòng cung đường ray cầu vồng 3 lớp vẽ phấn + chấm tia sáng nhỏ ở góc trên phải.',
+          paths: [
+            { d: 'M3.4 17.8 Q4.1 7.2 12.2 6.8 Q19.7 7.1 20.6 15.8', w: 1 },
+            { d: 'M7.2 17.6 Q7.9 10.8 12.2 10.6 Q16.6 10.8 17.1 17.1', w: 0.92 },
+            { d: 'M10.2 17.5 Q10.6 14.3 12.3 14.3 Q13.9 14.4 14.1 17.0', w: 0.84 },
+            { d: 'M18.6 4.0 L18.6 6.4 M17.4 5.2 L19.8 5.2', w: 0.78 }
+          ]
+        },
+        station_system: {
+          tier: '20%',
+          label: 'Ga 4 · Hệ thống',
+          role: 'Tab điều hướng 4',
+          color: '#F7B28B',
+          gaps: 'Khe hở sườn phải hộp tín hiệu',
+          note: 'Trụ đèn tín hiệu & cần gạt chuyển ray đường sắt (2 bóng đèn + cần báo góc phải + vạch tà vẹt).',
+          paths: [
+            { d: 'M6.8 4.4 Q10.0 3.7 13.2 4.4 Q13.8 7.6 13.6 11.4', w: 1 },
+            { d: 'M13.0 14.3 Q10.0 14.9 6.8 14.3 Q6.2 9.6 6.8 4.4', w: 1 },
+            { d: 'M10.0 14.9 Q10.1 17.7 10.0 20.2', w: 1 },
+            { d: 'M5.2 20.4 Q10.2 20.0 18.8 20.4', w: 0.88 },
+            { d: 'M8.8 7.5 Q8.8 6.3 10.0 6.3 Q11.2 6.3 11.2 7.5 Q11.2 8.7 10.0 8.7 Q8.8 8.7 8.8 7.5', w: 0.85 },
+            { d: 'M8.8 11.6 Q10.0 11.1 11.2 11.6', w: 0.92 },
+            { d: 'M13.8 8.4 Q16.6 7.3 19.8 5.6', w: 1 },
+            { d: 'M16.2 7.2 L16.2 14.6', w: 0.8 }
+          ]
+        },
+        media_play_train: {
+          tier: '20%',
+          label: 'Chạy tàu · Play',
+          role: 'Nút Media mặt tiền',
+          color: '#93E1D8',
+          gaps: 'Hở 2 khớp cột trái tam giác',
+          note: 'Tam giác Play uốn cong kiểu mũi tàu cao tốc + 2 nét gió phấn phía sau.',
+          paths: [
+            { d: 'M7.0 5.6 Q7.4 4.5 8.6 5.1 Q14.3 8.0 18.8 11.2 Q19.6 11.9 18.7 12.7 Q14.1 16.1 8.5 18.8 Q7.3 19.4 7.0 18.3', w: 1 },
+            { d: 'M6.8 8.6 Q6.6 12.0 6.8 15.6', w: 1 },
+            { d: 'M3.2 10.2 Q4.1 10.1 4.8 10.2 M2.8 13.8 Q3.8 13.7 4.7 13.8', w: 0.78 }
+          ]
+        },
+
+        /* --- 80% SYSTEM / UTILITY ICONS (Standard Silhouette + Pure Chalk Stroke) --- */
+        notif_bell: {
+          tier: '80%',
+          label: 'Thông báo',
+          role: 'Icon hệ thống chuẩn',
+          color: '#F4A7B9',
+          gaps: 'Khe hở vành phải thân chuông',
+          note: 'Giữ 100% form chuông quen thuộc, chỉ đổi thành nét phấn bo tròn và ngắt nhẹ ở viền phải.',
+          paths: [
+            { d: 'M6.4 15.8 Q6.6 10.2 7.5 8.0 Q8.9 5.0 12.0 5.0 Q15.3 5.0 16.6 8.1 Q17.2 10.0 17.5 13.3', w: 1 },
+            { d: 'M4.5 16.8 Q12.0 16.3 19.4 16.9', w: 1 },
+            { d: 'M10.1 19.4 Q12.0 21.0 13.9 19.3', w: 0.92 },
+            { d: 'M11.1 4.5 Q12.0 3.0 12.9 4.5', w: 0.85 }
+          ]
+        },
+        battery_supervooc: {
+          tier: '80%',
+          label: 'Sạc SuperVOOC',
+          role: 'Icon hệ thống chuẩn',
+          color: '#9BE0A5',
+          gaps: 'Ngắt nhẹ ở khúc gấp giữa tia sét',
+          note: 'Tia sét 80W giữ nguyên nhận diện tức thời, đường chéo hơi cong hữu cơ kiểu phấn.',
+          paths: [
+            { d: 'M13.6 3.2 Q10.1 7.8 6.6 12.3 Q9.1 12.2 11.7 12.3', w: 1 },
+            { d: 'M14.0 11.8 Q15.8 11.8 17.4 11.9 Q13.8 16.5 10.4 20.8 Q11.0 17.7 11.5 15.3', w: 1 }
+          ]
+        },
+        torch_flash: {
+          tier: '80%',
+          label: 'Đèn pin',
+          role: 'Icon hệ thống chuẩn',
+          color: '#F6D88C',
+          gaps: 'Khe hở đáy tay cầm bên phải',
+          note: 'Form đèn pin truyền thống + 3 tia phấn ngắn phía trên, không nhồi chi tiết thừa.',
+          paths: [
+            { d: 'M7.2 7.0 Q12.0 6.5 16.8 7.0 L15.1 10.8 Q14.8 14.5 14.9 18.2', w: 1 },
+            { d: 'M7.2 7.0 L8.9 10.8 Q9.1 15.2 9.0 19.8 Q11.2 20.5 13.6 20.1', w: 1 },
+            { d: 'M12.0 13.6 L12.0 14.8', w: 0.95 },
+            { d: 'M12.0 3.0 L12.0 4.5 M7.8 3.8 L8.8 5.0 M16.2 3.8 L15.2 5.0', w: 0.8 }
+          ]
+        },
+        wifi_signal: {
+          tier: '80%',
+          label: 'Tốc độ Wi-Fi',
+          role: 'Icon hệ thống chuẩn',
+          color: '#8ECAE6',
+          gaps: 'Khe hở phấn trên vòng sóng ngoài',
+          note: '3 cung sóng Wi-Fi giữ bố cục tiêu chuẩn; cung ngoài ngắt nhẹ tạo chất nhấc phấn.',
+          paths: [
+            { d: 'M3.3 9.6 Q8.2 5.4 14.2 6.2', w: 1 },
+            { d: 'M16.7 7.1 Q18.8 8.0 20.6 9.6', w: 1 },
+            { d: 'M6.6 13.0 Q12.0 8.9 17.4 13.0', w: 0.96 },
+            { d: 'M9.7 16.2 Q12.0 14.3 14.3 16.2', w: 0.92 },
+            { d: 'M11.6 19.3 Q12.0 18.7 12.4 19.3 Q12.0 19.9 11.6 19.3', w: 0.95 }
+          ]
+        },
+        lock_shield: {
+          tier: '80%',
+          label: 'Khóa bảo mật',
+          role: 'Icon hệ thống chuẩn',
+          color: '#C5B8F6',
+          gaps: 'Khe hở góc trên phải thân khóa',
+          note: 'Ổ khóa Banking-Safe giữ dáng chuẩn, nét bo tròn mềm và hở khớp nhẹ giữa móc và thân.',
+          paths: [
+            { d: 'M8.4 10.4 L8.4 7.8 Q8.5 4.2 12.0 4.2 Q15.4 4.2 15.6 7.8 L15.6 8.8', w: 1 },
+            { d: 'M17.8 13.0 Q17.9 16.8 17.5 19.2 Q12.0 20.2 6.5 19.2 Q6.0 15.0 6.4 11.0 Q11.2 10.4 16.2 10.8', w: 1 },
+            { d: 'M12.0 13.8 L12.0 16.6', w: 0.92 }
+          ]
+        },
+
+        /* --- SUPPORTING CHALK ICONS USED INSIDE THE LIVE PHONE SLICE --- */
+        media_pause: {
+          tier: '20%',
+          label: 'Dừng ga · Pause',
+          paths: [
+            { d: 'M8.5 5.4 Q8.2 12.0 8.5 18.6', w: 1.15 },
+            { d: 'M15.5 5.4 Q15.8 12.0 15.5 18.6', w: 1.15 }
+          ]
+        },
+        media_prev: {
+          tier: '20%',
+          label: 'Lùi toa',
+          paths: [
+            { d: 'M6.2 6.2 Q6.0 12.0 6.2 17.8', w: 1 },
+            { d: 'M17.6 6.8 Q13.4 9.6 9.8 12.0 Q13.4 14.5 17.6 17.2', w: 1 },
+            { d: 'M17.7 9.6 Q17.9 12.0 17.7 14.6', w: 0.9 }
+          ]
+        },
+        media_next: {
+          tier: '20%',
+          label: 'Chuyển toa',
+          paths: [
+            { d: 'M17.8 6.2 Q18.0 12.0 17.8 17.8', w: 1 },
+            { d: 'M6.4 6.8 Q10.6 9.6 14.2 12.0 Q10.6 14.5 6.4 17.2', w: 1 },
+            { d: 'M6.3 9.6 Q6.1 12.0 6.3 14.6', w: 0.9 }
+          ]
+        },
+        heart_chalk: {
+          tier: '80%',
+          label: 'Yêu thích',
+          paths: [
+            { d: 'M12.0 19.6 Q6.0 15.4 4.4 10.6 Q3.4 6.6 7.0 5.4 Q9.8 4.6 12.0 7.6 Q14.2 4.6 17.0 5.4 Q20.4 6.5 19.6 10.5 Q18.6 13.8 14.8 17.2', w: 1 }
+          ]
+        },
+        lyrics_chalk: {
+          tier: '80%',
+          label: 'Lời bài hát',
+          paths: [
+            { d: 'M5.2 6.8 Q11.5 6.4 18.2 6.8', w: 0.95 },
+            { d: 'M5.2 11.4 Q10.4 11.1 15.6 11.4', w: 0.95 },
+            { d: 'M5.2 16.0 Q8.8 15.8 11.8 16.0', w: 0.95 },
+            { d: 'M15.8 18.2 Q15.8 14.8 16.0 12.8 L19.4 11.8', w: 0.9 },
+            { d: 'M14.3 18.4 Q14.3 17.4 15.2 17.4 Q16.1 17.4 16.1 18.4 Q16.1 19.3 15.2 19.3 Q14.3 19.3 14.3 18.4', w: 0.85 }
+          ]
+        },
+        reply_chalk: {
+          tier: '80%',
+          label: 'Trả lời nhanh',
+          paths: [
+            { d: 'M9.6 7.0 Q7.0 9.4 4.6 11.6 Q7.1 13.8 9.6 16.2', w: 1 },
+            { d: 'M5.4 11.6 Q12.8 11.2 16.4 13.2 Q18.6 14.6 19.2 18.0', w: 1 }
+          ]
+        },
+        check_chalk: {
+          tier: '80%',
+          label: 'Đã đọc',
+          paths: [
+            { d: 'M4.8 12.8 Q7.2 15.4 9.6 17.8 Q13.8 12.2 19.4 6.8', w: 1.05 }
+          ]
+        },
+        collapse_chalk: {
+          tier: '80%',
+          label: 'Thu gọn',
+          paths: [
+            { d: 'M6.8 14.4 Q9.4 11.6 12.0 9.4 Q14.6 11.6 17.2 14.4', w: 1 }
+          ]
+        },
+        train_badge: {
+          tier: '20%',
+          label: 'Đầu tàu ToQGer',
+          paths: [
+            { d: 'M6.4 14.8 Q6.2 7.2 7.2 5.4 Q12.0 4.2 16.8 5.4 Q17.6 7.4 17.6 12.6', w: 1 },
+            { d: 'M6.6 16.4 Q12.0 17.1 17.4 16.4', w: 1 },
+            { d: 'M8.6 9.8 Q12.0 9.5 15.4 9.8', w: 0.85 },
+            { d: 'M9.0 13.4 L9.2 13.4 M14.8 13.4 L15.0 13.4', w: 1.3 },
+            { d: 'M8.2 17.8 L6.2 20.6 M15.8 17.8 L17.8 20.6', w: 0.88 }
+          ]
+        },
+        sliders_chalk: {
+          tier: '80%',
+          label: 'Cỡ nét phấn',
+          paths: [
+            { d: 'M4.2 8.2 Q8.0 8.0 10.6 8.2 M14.8 8.2 Q17.6 8.0 19.8 8.2', w: 0.95 },
+            { d: 'M11.2 8.2 Q11.2 6.6 12.7 6.6 Q14.2 6.6 14.2 8.2 Q14.2 9.8 12.7 9.8 Q11.2 9.8 11.2 8.2', w: 0.95 },
+            { d: 'M4.2 16.0 Q6.4 15.8 8.2 16.0 M12.6 16.0 Q16.2 15.8 19.8 16.0', w: 0.95 },
+            { d: 'M8.8 16.0 Q8.8 14.4 10.3 14.4 Q11.8 14.4 11.8 16.0 Q11.8 17.6 10.3 17.6 Q8.8 17.6 8.8 16.0', w: 0.95 }
+          ]
+        }
+      };
+
+      const HERO_KEYS = ['station_home', 'station_modules', 'station_appearance', 'station_system', 'media_play_train'];
+      const SYS_KEYS = ['notif_bell', 'battery_supervooc', 'torch_flash', 'wifi_signal', 'lock_shield'];
+
+      const STATIONS = [
+        { title: 'Ga 1 · Trang chủ', code: 'TOQ-01', accent: '#8ECAE6' },
+        { title: 'Ga 2 · Tính năng', code: 'TOQ-02', accent: '#9BE0A5' },
+        { title: 'Ga 3 · Giao diện', code: 'TOQ-03', accent: '#F4A7B9' },
+        { title: 'Ga 4 · Hệ thống', code: 'TOQ-04', accent: '#F7B28B' }
+      ];
+
+      /* ===================== LIVE STATE ===================== */
+      const state = {
+        islandMode: 'media',     // 'media' | 'notif'
+        islandExpanded: true,
+        isPlaying: true,
+        isLiked: false,
+        mediaProgress: 56,       // 0..100
+        replyOpen: false,
+        replySent: '',
+        rainbowTrack: true,
+        dashedBorder: true,
+        strokeWidth: 1.85,
+        activeStation: 0,
+        selectedIcon: 'station_home'
+      };
+
+      /* Pure SVG Builder — zero filters, dynamic stroke width */
+      function renderIconSvg(key, size, customStroke) {
+        const def = CHALK_ICONS[key];
+        if (!def) return '';
+        const baseW = customStroke || state.strokeWidth;
+        const sizeAttr = size ? `width="${size}" height="${size}"` : '';
+        const pathsHtml = def.paths.map(p => {
+          const sw = (baseW * (p.w || 1)).toFixed(2);
+          return `<path d="${p.d}" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+        }).join('');
+        return `<svg ${sizeAttr} viewBox="0 0 24 24" aria-hidden="true">${pathsHtml}</svg>`;
+      }
+
+      /* Render Chalk Railway Track (pure vector SVG — used for Media Seekbar & Settings Slider) */
+      function buildRailwayTrackSvg(pct, width, uid) {
+        const clamped = Math.max(0, Math.min(100, pct));
+        const pad = 12;
+        const trackLen = width - pad * 2;
+        const fillX = pad + (trackLen * clamped) / 100;
+        const railColor = state.rainbowTrack ? `url(#rb-${uid})` : 'var(--active-accent)';
+
+        // Generate wooden chalk sleepers along the track
+        let sleepers = '';
+        const step = 13;
+        for (let x = pad + 4; x < width - pad - 2; x += step) {
+          const passed = x <= fillX;
+          const col = passed ? (state.rainbowTrack ? '#F2EFE9' : 'var(--active-accent)') : 'rgba(242,239,233,0.22)';
+          const op = passed ? '0.62' : '0.45';
+          sleepers += `<path d="M${x} 7.2 Q${(x - 0.5).toFixed(1)} 12 ${(x - 0.9).toFixed(1)} 16.8" stroke="${col}" stroke-opacity="${op}" stroke-width="1.35" stroke-linecap="round" fill="none"/>`;
+        }
+
+        const defs = state.rainbowTrack ? `
+          <defs>
+            <linearGradient id="rb-${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F2919B"/>
+              <stop offset="22%" stop-color="#F7B28B"/>
+              <stop offset="44%" stop-color="#F6D88C"/>
+              <stop offset="66%" stop-color="#9BE0A5"/>
+              <stop offset="84%" stop-color="#8ECAE6"/>
+              <stop offset="100%" stop-color="#F4A7B9"/>
+            </linearGradient>
+          </defs>` : '';
+
+        return `
+          ${defs}
+          ${sleepers}
+          <!-- Unfilled Twin Chalk Rails -->
+          <path d="M${pad} 9.2 Q${(width / 2).toFixed(1)} 8.8 ${width - pad} 9.2" stroke="rgba(242,239,233,0.24)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 3" fill="none"/>
+          <path d="M${pad} 14.8 Q${(width / 2).toFixed(1)} 15.1 ${width - pad} 14.8" stroke="rgba(242,239,233,0.24)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 3" fill="none"/>
+          <!-- Active Filled Rainbow Chalk Rails -->
+          <path d="M${pad} 9.2 L${fillX.toFixed(1)} 9.2" stroke="${railColor}" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+          <path d="M${pad} 14.8 L${fillX.toFixed(1)} 14.8" stroke="${railColor}" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+          <!-- Mini Locomotive Headlamp Thumb (Pure Vector) -->
+          <path d="M${(fillX - 7).toFixed(1)} 12 A7 7 0 1 0 ${(fillX + 7).toFixed(1)} 12 A7 7 0 1 0 ${(fillX - 7).toFixed(1)} 12" fill="#0D0F12" stroke="${railColor}" stroke-width="2"/>
+          <path d="M${(fillX - 2.3).toFixed(1)} 12 A2.3 2.3 0 1 0 ${(fillX + 2.3).toFixed(1)} 12 A2.3 2.3 0 1 0 ${(fillX - 2.3).toFixed(1)} 12" fill="#F2EFE9"/>
+        `;
+      }
+
+      /* ===================== RENDER DYNAMIC ISLAND ===================== */
+      function renderDynamicIsland() {
+        const pill = document.getElementById('di-pill');
+        const expandBtn = document.getElementById('btn-toggle-expand');
+        pill.classList.toggle('is-expanded', state.islandExpanded);
+        pill.classList.toggle('is-compact', !state.islandExpanded);
+        pill.classList.toggle('theme-media', state.islandMode === 'media');
+        pill.classList.toggle('theme-notif', state.islandMode === 'notif');
+        pill.classList.toggle('no-dashed-border', !state.dashedBorder);
+
+        expandBtn.textContent = state.islandExpanded ? 'Đang mở rộng · Thu gọn' : 'Đang thu gọn · Mở rộng';
+
+        if (!state.islandExpanded) {
+          if (state.islandMode === 'media') {
+            pill.innerHTML = `
+              <div class="compact-row" title="Bấm để mở rộng Dynamic Island">
+                <div class="compact-left">
+                  <span class="compact-art-dot">${renderIconSvg('train_badge', 14)}</span>
+                  <span class="compact-label">ToQGer OST</span>
+                </div>
+                <span class="compact-camera-gap" aria-hidden="true"></span>
+                <div class="compact-right">
+                  <span class="eq-bars ${state.isPlaying ? '' : 'paused'}" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                  </span>
+                </div>
+              </div>
+            `;
+          } else {
+            pill.innerHTML = `
+              <div class="compact-row" title="Bấm để mở rộng Dynamic Island">
+                <div class="compact-left" style="color:var(--chalk-pink);">
+                  ${renderIconSvg('notif_bell', 16)}
+                  <span class="compact-label">Minh Anh</span>
+                </div>
+                <span class="compact-camera-gap" aria-hidden="true"></span>
+                <div class="compact-right">
+                  <span style="font-size:11px;color:var(--chalk-pink);font-weight:600;">Zalo · Mới</span>
+                </div>
+              </div>
+            `;
+          }
+          return;
+        }
+
+        /* EXPANDED MEDIA STATE */
+        if (state.islandMode === 'media') {
+          const totalSec = 234; // 03:54
+          const curSec = Math.round((totalSec * state.mediaProgress) / 100);
+          const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+          pill.innerHTML = `
+            <div class="di-station-eyebrow">
+              <span class="station-pill-chip">
+                ${renderIconSvg('train_badge', 13)}
+                <span>Toa Âm Nhạc · Rainbow Line</span>
+              </span>
+              <button type="button" class="di-collapse-btn" id="btn-di-collapse" aria-label="Thu gọn Dynamic Island">
+                ${renderIconSvg('collapse_chalk', 18)}
+              </button>
+            </div>
+            <div class="media-header">
+              <div class="media-artwork" style="color:var(--chalk-yellow);">
+                ${renderIconSvg('train_badge', 28)}
+              </div>
+              <div class="media-meta">
+                <div class="media-title">Đường Ray Cầu Vồng (ToQGer)</div>
+                <div class="media-artist">Daiki Ise · Spotify Express</div>
+              </div>
+              <span class="eq-bars ${state.isPlaying ? '' : 'paused'}" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </span>
+            </div>
+
+            <div class="railway-seek-wrap">
+              <div class="railway-track-control">
+                <svg class="railway-svg" id="media-seek-svg" viewBox="0 0 308 24" preserveAspectRatio="none" aria-hidden="true">
+                  ${buildRailwayTrackSvg(state.mediaProgress, 308, 'media')}
+                </svg>
+                <input
+                  type="range"
+                  class="railway-range-input"
+                  id="media-seek-input"
+                  min="0" max="100" value="${state.mediaProgress}"
+                  aria-label="Tua tiến trình bài hát trên đường ray"
+                />
+              </div>
+              <div class="seek-times tnum">
+                <span id="media-cur-time">${fmt(curSec)}</span>
+                <span>03:54</span>
+              </div>
+            </div>
+
+            <div class="media-controls">
+              <button type="button" class="media-btn ${state.isLiked ? 'is-liked' : ''}" id="btn-media-like" aria-label="Yêu thích bài hát" aria-pressed="${state.isLiked}">
+                ${renderIconSvg('heart_chalk', 21)}
+              </button>
+              <button type="button" class="media-btn" id="btn-media-prev" aria-label="Bài trước">
+                ${renderIconSvg('media_prev', 22)}
+              </button>
+              <button type="button" class="media-btn is-primary" id="btn-media-play" aria-label="${state.isPlaying ? 'Tạm dừng' : 'Phát nhạc'}">
+                ${renderIconSvg(state.isPlaying ? 'media_pause' : 'media_play_train', 24)}
+              </button>
+              <button type="button" class="media-btn" id="btn-media-next" aria-label="Bài kế tiếp">
+                ${renderIconSvg('media_next', 22)}
+              </button>
+              <button type="button" class="media-btn" id="btn-media-lyrics" aria-label="Xem lời bài hát">
+                ${renderIconSvg('lyrics_chalk', 20)}
+              </button>
+            </div>
+          `;
+          bindMediaIslandEvents();
+        } else {
+          /* EXPANDED NOTIFICATION STATE */
+          pill.innerHTML = `
+            <div class="di-station-eyebrow">
+              <span class="station-pill-chip" style="border-color:rgba(244,167,185,0.48);color:var(--chalk-pink);">
+                ${renderIconSvg('notif_bell', 13)}
+                <span>Bảng Tin Nhà Ga · Zalo</span>
+              </span>
+              <button type="button" class="di-collapse-btn" id="btn-di-collapse" aria-label="Thu gọn thông báo">
+                ${renderIconSvg('collapse_chalk', 18)}
+              </button>
+            </div>
+            <div class="notif-head">
+              <div class="notif-avatar">
+                ${renderIconSvg('notif_bell', 20)}
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div class="notif-sender-row">
+                  <span class="notif-sender">Minh Anh · Ga số 3</span>
+                  <span class="notif-time tnum">09:42</span>
+                </div>
+                <div class="notif-app-label">Tin nhắn mới · Không nhiễu nền chữ</div>
+              </div>
+            </div>
+            <div class="notif-message-box">
+              Tàu 19:30 sắp chạy rồi, nhớ mang theo tai nghe và sạc nhanh SuperVOOC nha!
+            </div>
+            <div class="notif-actions">
+              <button type="button" class="chalk-action-pill" id="btn-notif-reply" aria-expanded="${state.replyOpen}">
+                ${renderIconSvg('reply_chalk', 16)}
+                <span>Trả lời nhanh</span>
+              </button>
+              <button type="button" class="chalk-action-pill secondary" id="btn-notif-read">
+                ${renderIconSvg('check_chalk', 16)}
+                <span>Đã đọc</span>
+              </button>
+            </div>
+            ${state.replyOpen ? `
+              <div class="quick-reply-row">
+                <button type="button" class="quick-reply-chip" data-qr="Đang ra ga ngay!">Đang ra ga ngay!</button>
+                <button type="button" class="quick-reply-chip" data-qr="Đợi mình 5 phút nhé">Đợi mình 5 phút nhé</button>
+                <button type="button" class="quick-reply-chip" data-qr="Ok đã mang đủ đồ!">Ok đã mang đủ đồ!</button>
+              </div>
+            ` : ''}
+            ${state.replySent ? `
+              <div class="notif-sent-banner">
+                ${renderIconSvg('check_chalk', 15)}
+                <span>${state.replySent}</span>
+              </div>
+            ` : ''}
+          `;
+          bindNotifIslandEvents();
+        }
+      }
+
+      function bindMediaIslandEvents() {
+        const col = document.getElementById('btn-di-collapse');
+        if (col) col.addEventListener('click', (e) => { e.stopPropagation(); state.islandExpanded = false; renderDynamicIsland(); });
+
+        const playBtn = document.getElementById('btn-media-play');
+        if (playBtn) playBtn.addEventListener('click', (e) => { e.stopPropagation(); state.isPlaying = !state.isPlaying; renderDynamicIsland(); });
+
+        const likeBtn = document.getElementById('btn-media-like');
+        if (likeBtn) likeBtn.addEventListener('click', (e) => { e.stopPropagation(); state.isLiked = !state.isLiked; renderDynamicIsland(); });
+
+        const prevBtn = document.getElementById('btn-media-prev');
+        if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); state.mediaProgress = Math.max(0, state.mediaProgress - 15); renderDynamicIsland(); });
+
+        const nextBtn = document.getElementById('btn-media-next');
+        if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); state.mediaProgress = Math.min(100, state.mediaProgress + 15); renderDynamicIsland(); });
+
+        const seekInput = document.getElementById('media-seek-input');
+        if (seekInput) {
+          seekInput.addEventListener('input', (e) => {
+            state.mediaProgress = Number(e.target.value);
+            const svg = document.getElementById('media-seek-svg');
+            if (svg) svg.innerHTML = buildRailwayTrackSvg(state.mediaProgress, 308, 'media');
+            const curEl = document.getElementById('media-cur-time');
+            if (curEl) {
+              const curSec = Math.round((234 * state.mediaProgress) / 100);
+              curEl.textContent = `${Math.floor(curSec / 60)}:${String(curSec % 60).padStart(2, '0')}`;
+            }
+          });
+        }
+      }
+
+      function bindNotifIslandEvents() {
+        const col = document.getElementById('btn-di-collapse');
+        if (col) col.addEventListener('click', (e) => { e.stopPropagation(); state.islandExpanded = false; renderDynamicIsland(); });
+
+        const replyBtn = document.getElementById('btn-notif-reply');
+        if (replyBtn) replyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.replyOpen = !state.replyOpen;
+          state.replySent = '';
+          renderDynamicIsland();
+        });
+
+        const readBtn = document.getElementById('btn-notif-read');
+        if (readBtn) readBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.replyOpen = false;
+          state.replySent = 'Đã đánh dấu đã đọc ✓';
+          renderDynamicIsland();
+        });
+
+        document.querySelectorAll('.quick-reply-chip').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.replyOpen = false;
+            state.replySent = `Đã gửi: "${btn.getAttribute('data-qr')}"`;
+            renderDynamicIsland();
+          });
+        });
+      }
+
+      /* ===================== RENDER COMPANION SETTINGS & DOCK ===================== */
+      function renderCompanionChrome() {
+        const st = STATIONS[state.activeStation];
+        document.documentElement.style.setProperty('--active-accent', st.accent);
+        document.getElementById('station-title-text').textContent = st.title;
+        document.getElementById('station-code').textContent = st.code;
+        document.getElementById('bento-card').style.borderColor = state.dashedBorder
+          ? `${st.accent}5C`
+          : 'rgba(242,239,233,0.16)';
+        document.getElementById('bento-card').style.borderStyle = state.dashedBorder ? 'dashed' : 'solid';
+
+        // Icons inside settings & switcher tabs
+        document.getElementById('tab-media-ico').innerHTML = renderIconSvg('media_play_train', 17);
+        document.getElementById('tab-notif-ico').innerHTML = renderIconSvg('notif_bell', 17);
+        document.getElementById('row-ico-rainbow').innerHTML = renderIconSvg('station_appearance', 20);
+        document.getElementById('row-ico-border').innerHTML = renderIconSvg('lock_shield', 20);
+        document.getElementById('row-ico-slider').innerHTML = renderIconSvg('sliders_chalk', 18);
+
+        // Settings Railway Slider
+        const sliderPct = ((state.strokeWidth - 1.5) / (2.2 - 1.5)) * 100;
+        document.getElementById('stroke-val-readout').textContent = `${state.strokeWidth.toFixed(2)} px`;
+        document.getElementById('settings-slider-svg').innerHTML = buildRailwayTrackSvg(sliderPct, 300, 'settings');
+
+        // Floating 4-Station Bottom Dock icons
+        document.querySelectorAll('.dock-ico').forEach(el => {
+          el.innerHTML = renderIconSvg(el.getAttribute('data-icon'), 22);
+        });
+      }
+
+      /* ===================== RENDER 10 REPRESENTATIVE ICONS & INSPECTOR ===================== */
+      function renderIconGrid() {
+        const renderGroup = (containerId, keys) => {
+          const el = document.getElementById(containerId);
+          el.innerHTML = keys.map(k => {
+            const item = CHALK_ICONS[k];
+            const pressed = state.selectedIcon === k;
+            return `
+              <button type="button" class="icon-tile" data-inspect="${k}" aria-pressed="${pressed}" style="--tile-accent:${item.color};">
+                <div class="icon-stage-box">${renderIconSvg(k)}</div>
+                <div class="icon-tile-name">${item.label}</div>
+                <div class="icon-tile-meta">${item.role}</div>
+              </button>
+            `;
+          }).join('');
+        };
+
+        renderGroup('grid-hero-20', HERO_KEYS);
+        renderGroup('grid-sys-80', SYS_KEYS);
+
+        document.querySelectorAll('[data-inspect]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedIcon = btn.getAttribute('data-inspect');
+            renderIconGrid();
+            renderInspector();
+          });
+        });
+      }
+
+      function renderInspector() {
+        const key = state.selectedIcon;
+        const item = CHALK_ICONS[key];
+        const bp = document.getElementById('inspector-blueprint');
+        bp.style.color = item.color;
+        bp.innerHTML = `${renderIconSvg(key, 112)}<span class="blueprint-grid-tag tnum">24×24 dp</span>`;
+
+        document.getElementById('inspector-title').innerHTML = `
+          <span>${item.label}</span>
+          <span class="tier-pill ${item.tier === '20%' ? 'hero20' : 'sys80'}">${item.tier} · ${key}</span>
+        `;
+        document.getElementById('inspector-notes').textContent = item.note;
+        document.getElementById('inspector-chips').innerHTML = `
+          <span class="spec-chip">stroke: ${state.strokeWidth.toFixed(2)}px</span>
+          <span class="spec-chip">round cap / join</span>
+          <span class="spec-chip">${item.gaps}</span>
+          <span class="spec-chip">0 SVG filter</span>
+        `;
+
+        const androidPaths = item.paths.map(p => {
+          const w = (state.strokeWidth * (p.w || 1)).toFixed(2);
+          return `  <path android:pathData="${p.d}"\n        android:strokeWidth="${w}" android:strokeLineCap="round" android:strokeLineJoin="round" />`;
+        }).join('\n');
+
+        document.getElementById('inspector-code').textContent =
+          `<!-- Android VectorDrawable (ic_chalk_${key}.xml) — 1:1 với Web SVG -->\n<vector android:viewportWidth="24" android:viewportHeight="24">\n${androidPaths}\n</vector>`;
+      }
+
+      function renderAll() {
+        renderCompanionChrome();
+        renderDynamicIsland();
+        renderIconGrid();
+        renderInspector();
+      }
+
+      /* ===================== EVENT BINDINGS ===================== */
+      // Click compact pill to expand
+      document.getElementById('di-pill').addEventListener('click', () => {
+        if (!state.islandExpanded) {
+          state.islandExpanded = true;
+          renderDynamicIsland();
+        }
+      });
+
+      document.getElementById('btn-toggle-expand').addEventListener('click', () => {
+        state.islandExpanded = !state.islandExpanded;
+        renderDynamicIsland();
+      });
+
+      document.getElementById('tab-island-media').addEventListener('click', () => {
+        state.islandMode = 'media';
+        document.getElementById('tab-island-media').setAttribute('aria-selected', 'true');
+        document.getElementById('tab-island-notif').setAttribute('aria-selected', 'false');
+        renderDynamicIsland();
+      });
+
+      document.getElementById('tab-island-notif').addEventListener('click', () => {
+        state.islandMode = 'notif';
+        document.getElementById('tab-island-media').setAttribute('aria-selected', 'false');
+        document.getElementById('tab-island-notif').setAttribute('aria-selected', 'true');
+        renderDynamicIsland();
+      });
+
+      // Switches
+      document.getElementById('sw-rainbow').addEventListener('click', function () {
+        state.rainbowTrack = !state.rainbowTrack;
+        this.setAttribute('aria-checked', String(state.rainbowTrack));
+        renderCompanionChrome();
+        renderDynamicIsland();
+      });
+
+      document.getElementById('sw-border').addEventListener('click', function () {
+        state.dashedBorder = !state.dashedBorder;
+        this.setAttribute('aria-checked', String(state.dashedBorder));
+        renderCompanionChrome();
+        renderDynamicIsland();
+      });
+
+      // Stroke weight railway slider
+      document.getElementById('stroke-range-input').addEventListener('input', function () {
+        state.strokeWidth = Number(this.value) / 100;
+        renderAll();
+      });
+
+      // 4-Station Bottom Nav
+      document.querySelectorAll('.station-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.activeStation = Number(tab.getAttribute('data-station'));
+          document.querySelectorAll('.station-tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+          tab.setAttribute('aria-selected', 'true');
+          // Also inspect matching station icon in right panel
+          const matchingIcons = ['station_home', 'station_modules', 'station_appearance', 'station_system'];
+          state.selectedIcon = matchingIcons[state.activeStation];
+          renderAll();
+        });
+      });
+
+      // Top Toolbar: Display Font Toggle (Patrick Hand vs Mali)
+      document.getElementById('font-patrick').addEventListener('click', () => {
+        document.body.setAttribute('data-display-font', 'patrick');
+        document.getElementById('font-patrick').setAttribute('aria-pressed', 'true');
+        document.getElementById('font-mali').setAttribute('aria-pressed', 'false');
+      });
+      document.getElementById('font-mali').addEventListener('click', () => {
+        document.body.setAttribute('data-display-font', 'mali');
+        document.getElementById('font-patrick').setAttribute('aria-pressed', 'false');
+        document.getElementById('font-mali').setAttribute('aria-pressed', 'true');
+      });
+
+      // Top Toolbar: Icon Preview Size
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.size-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+          btn.setAttribute('aria-pressed', 'true');
+          document.documentElement.style.setProperty('--icon-preview-size', `${btn.getAttribute('data-size')}px`);
+        });
+      });
+
+      // Top Toolbar: Chalk Dust Toggle (4% vs 0%)
+      document.getElementById('dust-on').addEventListener('click', () => {
+        document.body.setAttribute('data-dust', 'on');
+        document.getElementById('dust-on').setAttribute('aria-pressed', 'true');
+        document.getElementById('dust-off').setAttribute('aria-pressed', 'false');
+      });
+      document.getElementById('dust-off').addEventListener('click', () => {
+        document.body.setAttribute('data-dust', 'off');
+        document.getElementById('dust-on').setAttribute('aria-pressed', 'false');
+        document.getElementById('dust-off').setAttribute('aria-pressed', 'true');
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -53,6 +53,55 @@ fun IslandZonePalette.rainbowSpectrum(): List<Color> = listOf(
 )
 
 /**
+ * Rainbow Line Chalk (v5.3.0) — Chalk-on-Blackboard Matte OLED × ToQGer Rainbow Line Pastel Chalk.
+ * Every Z1..Z9 pastel chalk accent achieves >= 8.3:1 WCAG AA contrast on #15181E and #111318 ink.
+ */
+val RainbowChalkDarkPalette = IslandZonePalette(
+    isDark = true,
+    bg = Color(0xFF0D0F12),
+    surface = Color(0xFF15181E),
+    surfaceVariant = Color(0xFF1F242E),
+    textPrimary = Color(0xFFF2EFE9),
+    textSecondary = Color(0xFFB8B4AC),
+    onPrimary = Color(0xFF111318),
+    overlayExpandedBg = Color(0xFF000000),
+
+    z1System = Color(0xFF8ECAE6),         // ToQ 2gou Blue (Ga 1 Trang chủ)
+    z2Audio = Color(0xFF93E1D8),          // Sky Mint Chalk (Media / Audio)
+    z3Bright = Color(0xFFF6D88C),         // ToQ 3gou Yellow (Brightness / Torch)
+    z4Time = Color(0xFFC5B8F6),           // Station Lavender (Timer / Schedule)
+    z5Comms = Color(0xFFF4A7B9),          // ToQ 5gou Pink (Ga 3 Giao diện / Notifs)
+    z6Energy = Color(0xFF9BE0A5),         // ToQ 4gou Green (Ga 2 Tính năng / SuperVOOC)
+    z7Style = Color(0xFFD8B4F8),          // Rainbow Orchid (Geometry / Split)
+    z8Weather = Color(0xFFF7B28B),        // ToQ 6gou Orange (Ga 4 Hệ thống / Alarm)
+    z9Danger = Color(0xFFF49BA4)          // ToQ 1gou Red (Danger / Stop — 8.53:1 on #15181E)
+)
+
+/**
+ * Rainbow Line Chalk Light — Warm matte chalk-paper counterpart with strict WCAG AA >= 4.5:1 legibility.
+ */
+val RainbowChalkLightPalette = IslandZonePalette(
+    isDark = false,
+    bg = Color(0xFFF4F1EA),
+    surface = Color(0xFFFCFBF8),
+    surfaceVariant = Color(0xFFE7E2D8),
+    textPrimary = Color(0xFF1F232B),
+    textSecondary = Color(0xFF535865),
+    onPrimary = Color(0xFFFFFFFF),
+    overlayExpandedBg = Color(0xFF000000),
+
+    z1System = Color(0xFF1D6A96),
+    z2Audio = Color(0xFF147670),
+    z3Bright = Color(0xFFB37409),
+    z4Time = Color(0xFF5848B8),
+    z5Comms = Color(0xFFB53B62),
+    z6Energy = Color(0xFF237D3B),
+    z7Style = Color(0xFF7B3FB8),
+    z8Weather = Color(0xFFC25B21),
+    z9Danger = Color(0xFFC23246)
+)
+
+/**
  * Flagship Default Dark & Island Overlay Palette — Official Catppuccin Mocha Tokens.
  */
 val CatppuccinMochaPalette = IslandZonePalette(
