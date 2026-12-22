@@ -494,12 +494,10 @@ internal fun FrostedCircleIconButton(
             .size(size)
             .clip(CircleShape)
             .background(fill)
-            .chalkDashedBorder(
-                color = if (highlighted) accent.copy(alpha = 0.56f) else Color(0xFFF2EFE9).copy(alpha = 0.26f),
-                cornerRadius = 999.dp,
-                strokeWidth = 1.15.dp,
-                dashOn = 4.dp,
-                dashOff = 3.dp
+            .border(
+                width = 0.85.dp,
+                color = if (highlighted) accent.copy(alpha = 0.30f) else Color(0xFFF2EFE9).copy(alpha = 0.12f),
+                shape = CircleShape
             )
             .tactilePressClickable(pressedScale = 0.92f, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -528,13 +526,11 @@ internal fun SoftSpotifyShuffleButton(
         modifier = Modifier
             .size(width = 38.dp, height = 38.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(if (active) Color(0xFF1A202A) else Color(0xFF13161D))
-            .chalkDashedBorder(
-                color = if (active) accent.copy(alpha = 0.65f) else Color(0xFFF2EFE9).copy(alpha = 0.22f),
-                cornerRadius = 14.dp,
-                strokeWidth = 1.2.dp,
-                dashOn = 4.5.dp,
-                dashOff = 3.dp
+            .background(if (active) Color(0xFF1A202A) else Color(0xFF141820))
+            .border(
+                width = 0.9.dp,
+                color = if (active) accent.copy(alpha = 0.42f) else Color(0xFFF2EFE9).copy(alpha = 0.11f),
+                shape = RoundedCornerShape(14.dp)
             )
             .tactilePressClickable(pressedScale = 0.92f, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -577,13 +573,11 @@ internal fun SoftSpotifyRepeatButton(
         modifier = Modifier
             .size(width = 38.dp, height = 38.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(if (active) Color(0xFF1A202A) else Color(0xFF13161D))
-            .chalkDashedBorder(
-                color = if (active) accent.copy(alpha = 0.65f) else Color(0xFFF2EFE9).copy(alpha = 0.22f),
-                cornerRadius = 14.dp,
-                strokeWidth = 1.2.dp,
-                dashOn = 4.5.dp,
-                dashOff = 3.dp
+            .background(if (active) Color(0xFF1A202A) else Color(0xFF141820))
+            .border(
+                width = 0.9.dp,
+                color = if (active) accent.copy(alpha = 0.42f) else Color(0xFFF2EFE9).copy(alpha = 0.11f),
+                shape = RoundedCornerShape(14.dp)
             )
             .tactilePressClickable(pressedScale = 0.92f, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -631,13 +625,11 @@ internal fun SoftMediaTransportButton(
         modifier = Modifier
             .size(42.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF141820))
-            .chalkDashedBorder(
-                color = Color(0xFFF2EFE9).copy(alpha = 0.34f),
-                cornerRadius = 16.dp,
-                strokeWidth = 1.25.dp,
-                dashOn = 5.dp,
-                dashOff = 3.5.dp
+            .background(Color(0xFF171B24))
+            .border(
+                width = 0.9.dp,
+                color = Color(0xFFF2EFE9).copy(alpha = 0.14f),
+                shape = RoundedCornerShape(16.dp)
             )
             .tactilePressClickable(pressedScale = 0.92f, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -664,44 +656,32 @@ internal fun SoftMorphPlayPauseButton(
     onClick: () -> Unit
 ) {
     val cornerDp by animateDpAsState(
-        targetValue = if (isPlaying) 17.dp else 23.dp,
+        targetValue = if (isPlaying) 17.dp else 24.dp,
         animationSpec = tween(220, easing = FluidSilkEasing),
         label = "playCorner"
     )
     val shape = RoundedCornerShape(cornerDp)
-    val outerCorner = cornerDp + 4.dp
-    val outerShape = RoundedCornerShape(outerCorner)
     val buttonFill = if (isPlaying) accent else Color(0xFFF2EFE9)
 
     Box(
         modifier = Modifier
-            .size(54.dp)
-            .clip(outerShape)
-            .background(Color(0xFF11141B))
-            .chalkDashedBorder(
-                color = accent.copy(alpha = if (isPlaying) 0.72f else 0.45f),
-                cornerRadius = outerCorner,
-                strokeWidth = 1.5.dp,
-                dashOn = 5.5.dp,
-                dashOff = 3.5.dp
-            ),
+            .size(48.dp)
+            .clip(shape)
+            .background(buttonFill)
+            .border(
+                width = 1.dp,
+                color = if (isPlaying) Color(0xFFF2EFE9).copy(alpha = 0.24f) else accent.copy(alpha = 0.34f),
+                shape = shape
+            )
+            .tactilePressClickable(pressedScale = 0.93f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(45.dp)
-                .clip(shape)
-                .background(buttonFill)
-                .tactilePressClickable(pressedScale = 0.93f, onClick = onClick),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = if (isPlaying) ChalkIcons.Pause else ChalkIcons.PlayArrow,
-                contentDescription = contentDescription,
-                tint = Color(0xFF111318),
-                modifier = Modifier.size(26.dp)
-            )
-        }
+        Icon(
+            imageVector = if (isPlaying) ChalkIcons.Pause else ChalkIcons.PlayArrow,
+            contentDescription = contentDescription,
+            tint = Color(0xFF111318),
+            modifier = Modifier.size(26.dp)
+        )
     }
 }
 
@@ -746,12 +726,12 @@ internal fun SoftMediaUtilityIcon(
             .size(26.dp)
             .clip(CircleShape)
             .background(bg)
-            .chalkDashedBorder(
-                color = if (active) accent.copy(alpha = 0.60f) else Color(0xFFF2EFE9).copy(alpha = 0.20f),
-                cornerRadius = 999.dp,
-                strokeWidth = 1.dp,
-                dashOn = 3.5.dp,
-                dashOff = 2.5.dp
+            .then(
+                if (active) {
+                    Modifier.border(0.85.dp, accent.copy(alpha = 0.36f), CircleShape)
+                } else {
+                    Modifier
+                }
             )
             .tactilePressClickable(pressedScale = 0.91f, onClick = onClick),
         contentAlignment = Alignment.Center

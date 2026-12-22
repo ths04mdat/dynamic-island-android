@@ -5,7 +5,6 @@ import com.oppo.dynamicisland.ui.theme.tabularTextStyle
 import com.oppo.dynamicisland.ui.icons.ChalkIcons
 import com.oppo.dynamicisland.ui.screens.ChalkRailwaySlider
 import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
-import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -242,16 +241,14 @@ internal fun ExpandedMediaContent(
                         if (item.albumArt == null && item.appIcon != null) mediaTokens.matteOverlayTile
                         else mediaChipBg
                     )
-                    .chalkDashedBorder(
+                    .border(
+                        width = 1.dp,
                         color = if (item.albumArt == null && item.appIcon != null) {
-                            mediaTokens.chalkBorder
+                            Color(0xFFF2EFE9).copy(alpha = 0.16f)
                         } else {
-                            accent.copy(alpha = 0.55f)
+                            accent.copy(alpha = 0.34f)
                         },
-                        cornerRadius = 20.dp,
-                        strokeWidth = 1.3.dp,
-                        dashOn = 5.dp,
-                        dashOff = 3.5.dp
+                        shape = artShape
                     )
                     .clickable { coordinator.openCurrentMediaAppFromPanel() },
                 contentAlignment = Alignment.Center
@@ -330,13 +327,7 @@ internal fun ExpandedMediaContent(
                             modifier = Modifier
                                 .clip(CircleShape)
                                 .background(Color(0xFF141820))
-                                .chalkDashedBorder(
-                                    color = accent.copy(alpha = 0.44f),
-                                    cornerRadius = 999.dp,
-                                    strokeWidth = 1.dp,
-                                    dashOn = 4.dp,
-                                    dashOff = 3.dp
-                                )
+                                .border(0.85.dp, accent.copy(alpha = 0.30f), CircleShape)
                                 .padding(horizontal = 6.5.dp, vertical = 2.5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -547,18 +538,16 @@ internal fun ExpandedMediaContent(
                 else coordinator.mediaTransportHandler?.onCycleLoopMode()
             }
 
-            // Chalk-framed circular Close Player button seamlessly integrated beside Repeat
+            // Clean matte circular Close Player button seamlessly integrated beside Repeat
             Box(
                 modifier = Modifier
                     .size(34.dp)
                     .clip(RoundedCornerShape(13.dp))
-                    .background(Color(0xFF141820))
-                    .chalkDashedBorder(
-                        color = Color(0xFFF2EFE9).copy(alpha = 0.24f),
-                        cornerRadius = 13.dp,
-                        strokeWidth = 1.15.dp,
-                        dashOn = 4.dp,
-                        dashOff = 3.dp
+                    .background(Color(0xFF161A23))
+                    .border(
+                        width = 0.85.dp,
+                        color = Color(0xFFF2EFE9).copy(alpha = 0.13f),
+                        shape = RoundedCornerShape(13.dp)
                     )
                     .tactilePressClickable(pressedScale = 0.92f) { coordinator.closeActiveMediaPlayer() },
                 contentAlignment = Alignment.Center
