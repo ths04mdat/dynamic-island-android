@@ -271,7 +271,7 @@
       appLanguage: 'vi',
       appThemeMode: 0, // 0=DARK, 1=LIGHT, 2=SYSTEM
       appColorPack: 'CATPPUCCIN',
-      appFontPreset: 'IBM_PLEX_SANS',
+      appFontPreset: 'BE_VIETNAM_PRO',
       powerMode: 0, // 0=ECO, 1=BALANCED, 2=SMOOTH
       expandedAutoCollapseSec: 15,
       alwaysOnPill: true,
