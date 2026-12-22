@@ -628,4 +628,11 @@ object DeStrings : IslandStrings {
     override val bankingEnvAction = "Prüfen"
     override val notifDurationTitle = "Benachrichtigungsdauer"
     override val notifDurationDesc = "Wie lange Benachrichtigungen auf der Island bleiben (beim Antippen bleibt die Ansicht zum Antworten offen)"
+    override val idleBorderTitle = "Idle-Rahmenfarbe & Licht"
+    override val idleBorderOff = "Aus"
+    override val idleBorderRainbow = "7-Farben"
+    override val idleBorderWidthLabel = "Rahmenstärke"
+    override val idleBorderBrightnessLabel = "Rahmenhelligkeit"
+    override val idleBorderRainbowAnimTitle = "Regenbogen-Animation"
+    override val idleBorderRainbowAnimDesc = "Lässt die 7 Pastellfarben sanft kreisen (pausiert automatisch bei ausgeschaltetem Display)"
 }

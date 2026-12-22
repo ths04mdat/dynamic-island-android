@@ -24,8 +24,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CameraFront
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Contactless
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -68,6 +71,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
+import com.oppo.dynamicisland.core.model.IDLE_BORDER_OFF
+import com.oppo.dynamicisland.core.model.IDLE_BORDER_RAINBOW
 import com.oppo.dynamicisland.core.model.IslandCalibration
 import com.oppo.dynamicisland.core.model.IslandPreferences
 import com.oppo.dynamicisland.core.model.ScreenCalibrationProfile
@@ -85,6 +90,9 @@ import com.oppo.dynamicisland.ui.theme.ZoneEnergy
 import com.oppo.dynamicisland.ui.theme.ZoneStyle
 import com.oppo.dynamicisland.ui.theme.ZoneSystem
 import com.oppo.dynamicisland.ui.theme.liquidGlassTileFill
+import com.oppo.dynamicisland.ui.theme.rainbowSpectrum
+import com.oppo.dynamicisland.ui.theme.zoneColors
+import java.util.Locale
 import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -102,6 +110,10 @@ fun AppearanceTab(
     isExpanded: Boolean,
     onUpdateCalibration: ((IslandCalibration) -> IslandCalibration) -> Unit,
     onToggleAlwaysOn: (Boolean) -> Unit,
+    onSetIdleBorderColorMode: (Int) -> Unit,
+    onSetIdleBorderWidthDp: (Float) -> Unit,
+    onSetIdleBorderBrightness: (Float) -> Unit,
+    onSetIdleBorderRainbowAnimated: (Boolean) -> Unit,
     onSetAmbientGlowIntensity: (Float) -> Unit,
     onSetMarqueeSpeed: (Float) -> Unit,
     onSetLyricsTwoLine: (Boolean) -> Unit,
@@ -257,6 +269,17 @@ fun AppearanceTab(
                     CompactSliderRow(s.baseCornerRadius, "${profile.idleCornerRadiusDp.roundToInt()} dp", profile.idleCornerRadiusDp, 8f..32f, ZoneSystem) { v ->
                         updateProfile { it.copy(idleCornerRadiusDp = v) }
                     }
+                    GroupDivider()
+                    IdleBorderCustomizerBlock(
+                        colorMode = prefs.idleBorderColorMode,
+                        widthDp = prefs.idleBorderWidthDp,
+                        brightness = prefs.idleBorderBrightness,
+                        rainbowAnimated = prefs.idleBorderRainbowAnimated,
+                        onSelectColorMode = onSetIdleBorderColorMode,
+                        onChangeWidthDp = onSetIdleBorderWidthDp,
+                        onChangeBrightness = onSetIdleBorderBrightness,
+                        onToggleRainbowAnimated = onSetIdleBorderRainbowAnimated
+                    )
                 }
             }
 
@@ -784,5 +807,231 @@ private fun SpringPresetCard(
             style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
             color = if (selected) accent else OppoTextSecondary
         )
+    }
+}
+
+@Composable
+private fun IdleBorderCustomizerBlock(
+    colorMode: Int,
+    widthDp: Float,
+    brightness: Float,
+    rainbowAnimated: Boolean,
+    onSelectColorMode: (Int) -> Unit,
+    onChangeWidthDp: (Float) -> Unit,
+    onChangeBrightness: (Float) -> Unit,
+    onToggleRainbowAnimated: (Boolean) -> Unit
+) {
+    val s = LocalIslandStrings.current
+    val palette = LocalIslandZoneColors.current
+    val packColors = remember(palette) { palette.zoneColors() }
+    val rainbowColors = remember(palette) { palette.rainbowSpectrum() }
+    val activeAccent = when (colorMode) {
+        IDLE_BORDER_OFF -> OppoTextSecondary
+        IDLE_BORDER_RAINBOW -> ZoneStyle
+        else -> packColors.getOrElse(colorMode) { ZoneSystem }
+    }
+    val modeBadgeText = when (colorMode) {
+        IDLE_BORDER_OFF -> s.idleBorderOff
+        IDLE_BORDER_RAINBOW -> s.idleBorderRainbow
+        else -> s.zoneNames.getOrNull(colorMode) ?: "Z${colorMode + 1}"
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = s.idleBorderTitle,
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.Bold,
+                color = OppoTextPrimary
+            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(activeAccent.copy(alpha = if (palette.isDark) 0.18f else 0.12f))
+                    .border(0.75.dp, activeAccent.copy(alpha = 0.42f), RoundedCornerShape(9.dp))
+                    .padding(horizontal = 8.dp, vertical = 2.5.dp)
+            ) {
+                Text(
+                    text = modeBadgeText,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = activeAccent,
+                    maxLines = 1
+                )
+            }
+        }
+
+        // Row 1: Off + Z1..Z5 (6 swatches, comfortably fits 360dp!)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Off swatch
+            val offSelected = colorMode == IDLE_BORDER_OFF
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (offSelected) OppoTextPrimary.copy(alpha = 0.16f)
+                        else palette.surfaceVariant.copy(alpha = 0.55f)
+                    )
+                    .border(
+                        width = if (offSelected) 1.8.dp else 0.8.dp,
+                        color = if (offSelected) OppoTextPrimary else OppoTextSecondary.copy(alpha = 0.35f),
+                        shape = CircleShape
+                    )
+                    .clickable(role = Role.RadioButton) { onSelectColorMode(IDLE_BORDER_OFF) },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Block,
+                    contentDescription = s.idleBorderOff,
+                    tint = if (offSelected) OppoTextPrimary else OppoTextSecondary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+
+            for (idx in 0..4) {
+                val c = packColors[idx]
+                val selected = colorMode == idx
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(c)
+                        .border(
+                            width = if (selected) 2.2.dp else 0.9.dp,
+                            color = if (selected) Color.White else Color.White.copy(alpha = 0.24f),
+                            shape = CircleShape
+                        )
+                        .clickable(role = Role.RadioButton) { onSelectColorMode(idx) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (selected) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = null,
+                            tint = palette.onPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Row 2: Z6..Z9 + 7-Color Rainbow Swatch (5 swatches)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            for (idx in 5..8) {
+                val c = packColors[idx]
+                val selected = colorMode == idx
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(c)
+                        .border(
+                            width = if (selected) 2.2.dp else 0.9.dp,
+                            color = if (selected) Color.White else Color.White.copy(alpha = 0.24f),
+                            shape = CircleShape
+                        )
+                        .clickable(role = Role.RadioButton) { onSelectColorMode(idx) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (selected) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = null,
+                            tint = palette.onPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
+
+            // 7-Color Pastel Rainbow Pill Button
+            val rainbowSelected = colorMode == IDLE_BORDER_RAINBOW
+            val rainbowBrush = remember(rainbowColors) {
+                Brush.sweepGradient(colors = rainbowColors + rainbowColors.first())
+            }
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(32.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (rainbowSelected) ZoneStyle.copy(alpha = if (palette.isDark) 0.24f else 0.16f)
+                        else palette.surfaceVariant.copy(alpha = 0.50f)
+                    )
+                    .border(
+                        width = if (rainbowSelected) 1.8.dp else 1.1.dp,
+                        brush = rainbowBrush,
+                        shape = CircleShape
+                    )
+                    .clickable(role = Role.RadioButton) { onSelectColorMode(IDLE_BORDER_RAINBOW) }
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(14.dp)
+                        .clip(CircleShape)
+                        .background(rainbowBrush)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = s.idleBorderRainbow,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = OppoTextPrimary,
+                    maxLines = 1
+                )
+            }
+        }
+
+        AnimatedVisibility(visible = colorMode == IDLE_BORDER_RAINBOW) {
+            SettingSwitchRow(
+                icon = Icons.Rounded.AutoAwesome,
+                iconTint = ZoneStyle,
+                title = s.idleBorderRainbowAnimTitle,
+                subtitle = s.idleBorderRainbowAnimDesc,
+                checked = rainbowAnimated,
+                onCheckedChange = onToggleRainbowAnimated
+            )
+        }
+
+        AnimatedVisibility(visible = colorMode != IDLE_BORDER_OFF) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                CompactSliderRow(
+                    s.idleBorderWidthLabel,
+                    String.format(Locale.US, "%.1f dp", widthDp),
+                    widthDp.coerceIn(0.5f, 2.5f),
+                    0.5f..2.5f,
+                    activeAccent,
+                    onChangeWidthDp
+                )
+                CompactSliderRow(
+                    s.idleBorderBrightnessLabel,
+                    "${(brightness * 100f).roundToInt()}%",
+                    brightness.coerceIn(0.15f, 1.0f),
+                    0.15f..1.0f,
+                    activeAccent,
+                    onChangeBrightness
+                )
+            }
+        }
     }
 }

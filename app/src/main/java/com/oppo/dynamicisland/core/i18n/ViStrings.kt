@@ -624,5 +624,12 @@ object ViStrings : IslandStrings {
     override val bankingEnvAction = "Cần tắt bớt"
     override val notifDurationTitle = "Thời lượng hiện thông báo"
     override val notifDurationDesc = "Thời gian thông báo xuất hiện trên Island trước khi thu gọn (chạm mở rộng vẫn giữ mở để đọc & trả lời)"
+    override val idleBorderTitle = "Màu & Ánh sáng viền Idle"
+    override val idleBorderOff = "Tắt"
+    override val idleBorderRainbow = "7 màu"
+    override val idleBorderWidthLabel = "Độ dày viền"
+    override val idleBorderBrightnessLabel = "Độ sáng viền"
+    override val idleBorderRainbowAnimTitle = "Chuyển động xoay 7 màu"
+    override val idleBorderRainbowAnimDesc = "Xoay mượt dải 7 màu pastel quanh viền Idle (tự dừng khi tắt màn hình để tiết kiệm pin)"
 }
 

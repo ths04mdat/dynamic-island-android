@@ -3,14 +3,20 @@ package com.oppo.dynamicisland
 import android.os.BatteryManager
 import com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy
 import com.oppo.dynamicisland.core.i18n.stringsFor
+import com.oppo.dynamicisland.core.model.AppColorPack
 import com.oppo.dynamicisland.core.model.AppLanguage
 import com.oppo.dynamicisland.core.model.CallIslandItem
+import com.oppo.dynamicisland.core.model.IDLE_BORDER_OFF
+import com.oppo.dynamicisland.core.model.IDLE_BORDER_RAINBOW
 import com.oppo.dynamicisland.core.model.IslandPreferences
 import com.oppo.dynamicisland.core.model.MediaIslandItem
 import com.oppo.dynamicisland.core.settings.SettingsBackupManager
 import com.oppo.dynamicisland.providers.notification.NotificationSensitivityPolicy
 import com.oppo.dynamicisland.providers.system.SystemEventReceiver
 import com.oppo.dynamicisland.ui.overlay.formatRelativeNotificationTime
+import com.oppo.dynamicisland.ui.theme.rainbowSpectrum
+import com.oppo.dynamicisland.ui.theme.resolveOverlayZonePalette
+import com.oppo.dynamicisland.ui.theme.zoneColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -205,6 +211,44 @@ class V51StabilizationTest {
             val s = stringsFor(lang)
             assertTrue(s.notifDurationTitle.isNotBlank())
             assertTrue(s.notifDurationDesc.isNotBlank())
+        }
+    }
+
+    @Test
+    fun idleBorderCustomization_defaultsRoundTripsAndExposesPackColorsAndRainbow() {
+        val defaults = IslandPreferences()
+        assertEquals(0, defaults.idleBorderColorMode)
+        assertEquals(0.9f, defaults.idleBorderWidthDp, 0.01f)
+        assertEquals(0.45f, defaults.idleBorderBrightness, 0.01f)
+        assertFalse(defaults.idleBorderRainbowAnimated)
+
+        val custom = defaults.copy(
+            idleBorderColorMode = IDLE_BORDER_RAINBOW,
+            idleBorderWidthDp = 1.8f,
+            idleBorderBrightness = 0.85f,
+            idleBorderRainbowAnimated = true
+        )
+        val json = SettingsBackupManager.exportToJson(custom)
+        val restored = SettingsBackupManager.importFromJson(json).getOrThrow()
+        assertEquals(IDLE_BORDER_RAINBOW, restored.idleBorderColorMode)
+        assertEquals(1.8f, restored.idleBorderWidthDp, 0.01f)
+        assertEquals(0.85f, restored.idleBorderBrightness, 0.01f)
+        assertTrue(restored.idleBorderRainbowAnimated)
+
+        for (pack in AppColorPack.entries) {
+            val palette = resolveOverlayZonePalette(pack)
+            assertEquals(9, palette.zoneColors().size)
+            assertEquals(7, palette.rainbowSpectrum().size)
+        }
+        assertEquals(-1, IDLE_BORDER_OFF)
+        assertEquals(9, IDLE_BORDER_RAINBOW)
+
+        for (lang in AppLanguage.entries) {
+            val s = stringsFor(lang)
+            assertTrue(s.idleBorderTitle.isNotBlank())
+            assertTrue(s.idleBorderWidthLabel.isNotBlank())
+            assertTrue(s.idleBorderBrightnessLabel.isNotBlank())
+            assertTrue(s.idleBorderRainbowAnimTitle.isNotBlank())
         }
     }
 }

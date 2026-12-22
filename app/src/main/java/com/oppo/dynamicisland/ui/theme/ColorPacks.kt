@@ -38,6 +38,21 @@ data class IslandZonePalette(
 )
 
 /**
+ * Returns all 9 semantic pastel colors (Z1..Z9) of the active Color Pack in order.
+ */
+fun IslandZonePalette.zoneColors(): List<Color> = listOf(
+    z1System, z2Audio, z3Bright, z4Time, z5Comms, z6Energy, z7Style, z8Weather, z9Danger
+)
+
+/**
+ * Returns a designer-harmonized 7-color rainbow spectrum pulled directly from the active Color Pack
+ * (Red → Peach → Yellow → Green → Sky → Blue → Mauve) so even Rainbow mode stays cohesive with the theme.
+ */
+fun IslandZonePalette.rainbowSpectrum(): List<Color> = listOf(
+    z9Danger, z8Weather, z3Bright, z6Energy, z2Audio, z1System, z7Style
+)
+
+/**
  * Flagship Default Dark & Island Overlay Palette — Official Catppuccin Mocha Tokens.
  */
 val CatppuccinMochaPalette = IslandZonePalette(

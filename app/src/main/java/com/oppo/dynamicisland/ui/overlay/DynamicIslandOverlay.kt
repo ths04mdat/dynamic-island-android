@@ -42,9 +42,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -64,12 +70,15 @@ import com.oppo.dynamicisland.core.model.BluetoothIslandItem
 import com.oppo.dynamicisland.core.model.CallIslandItem
 import com.oppo.dynamicisland.core.model.ChargingIslandItem
 import com.oppo.dynamicisland.core.model.DownloadProgressIslandItem
+import com.oppo.dynamicisland.core.model.IDLE_BORDER_OFF
+import com.oppo.dynamicisland.core.model.IDLE_BORDER_RAINBOW
 import com.oppo.dynamicisland.core.model.IslandDisplayMode
 import com.oppo.dynamicisland.core.model.IslandItem
 import com.oppo.dynamicisland.core.model.MediaIslandItem
 import com.oppo.dynamicisland.core.model.NavigationIslandItem
 import com.oppo.dynamicisland.core.model.NotificationIslandItem
 import com.oppo.dynamicisland.core.model.OtpIslandItem
+import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.core.model.QuickActionsIslandItem
 import com.oppo.dynamicisland.core.model.RingerIslandItem
 import com.oppo.dynamicisland.core.model.SleepTimerMode
@@ -83,8 +92,10 @@ import com.oppo.dynamicisland.ui.theme.IslandZonePalette
 import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.deriveZoneAmbientPair
+import com.oppo.dynamicisland.ui.theme.rainbowSpectrum
 import com.oppo.dynamicisland.ui.theme.resolveFontFamily
 import com.oppo.dynamicisland.ui.theme.resolveOverlayZonePalette
+import com.oppo.dynamicisland.ui.theme.zoneColors
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.max
@@ -289,10 +300,43 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
             label = "splitFraction"
         )
 
+        val isPureIdleVisual = (state.displayMode == IslandDisplayMode.ALWAYS_ON_PILL || isIdleWithDetachedBubble) && !showPrivacyDots
+        val idleBorderOff = isPureIdleVisual && prefs.idleBorderColorMode == IDLE_BORDER_OFF
+        val idleBorderRainbow = isPureIdleVisual && prefs.idleBorderColorMode == IDLE_BORDER_RAINBOW
+        val idleBorderBrightness = prefs.idleBorderBrightness.coerceIn(0.15f, 1.0f)
+        val idleBorderWidth = prefs.idleBorderWidthDp.coerceIn(0.5f, 2.5f).dp
+        val idlePackColors = remember(overlayZones) { overlayZones.zoneColors() }
+        val idleRainbowColors = remember(overlayZones) { overlayZones.rainbowSpectrum() }
+        val idleSelectedColor = idlePackColors.getOrElse(prefs.idleBorderColorMode) { PastelBlueAccent }
+
+        // Optional slow 7-color pastel rotation ONLY when Rainbow + Motion enabled + Idle + Screen ON (0% idle drain otherwise)
+        var rainbowAngleDeg by remember { mutableFloatStateOf(0f) }
+        LaunchedEffect(idleBorderRainbow, prefs.idleBorderRainbowAnimated, isScreenOn, prefs.powerMode) {
+            if (idleBorderRainbow && prefs.idleBorderRainbowAnimated && isScreenOn) {
+                val frameMs = when (prefs.powerMode) {
+                    PowerMode.ECO -> 50L
+                    PowerMode.BALANCED -> 32L
+                    PowerMode.SMOOTH -> 20L
+                }
+                val stepDeg = when (prefs.powerMode) {
+                    PowerMode.ECO -> 2.4f
+                    PowerMode.BALANCED -> 1.8f
+                    PowerMode.SMOOTH -> 1.2f
+                }
+                while (true) {
+                    rainbowAngleDeg = (rainbowAngleDeg + stepDeg) % 360f
+                    delay(frameMs)
+                }
+            } else {
+                rainbowAngleDeg = 0f
+            }
+        }
+
         val rawAccent = state.primaryItem?.accentColor?.let { Color(it) } ?: PastelBlueAccent
         val borderColor by animateColorAsState(
             targetValue = when {
                 state.displayMode == IslandDisplayMode.HIDDEN -> Color.Transparent
+                idleBorderOff -> Color.Transparent
                 state.primaryItem is CallIslandItem -> SuperVoocGreen.copy(alpha = 0.65f)
                 state.primaryItem is ChargingIslandItem && prefs.superVoocEffectEnabled -> SuperVoocGreen.copy(alpha = 0.65f)
                 state.primaryItem is WalletPaymentIslandItem -> PastelMintSoft.copy(alpha = 0.65f)
@@ -303,7 +347,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                 state.primaryItem is UnlockIslandItem -> PastelBlueAccent.copy(alpha = 0.70f)
                 prefs.adaptiveGlowEnabled && state.primaryItem != null -> rawAccent.copy(alpha = 0.50f)
                 showPrivacyDots -> (if (state.isCameraInUse) PrivacyCamGreen else PrivacyMicOrange).copy(alpha = 0.45f)
-                else -> PastelBlueAccent.copy(alpha = 0.22f)
+                else -> idleSelectedColor.copy(alpha = idleBorderBrightness)
             },
             animationSpec = tween(220),
             label = "islandBorder"
@@ -390,33 +434,64 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                     .clip(shape)
                     .background(if (isVisibleSurface) AmoledBlack else Color.Transparent)
                     .then(
-                        if (isVisibleSurface) {
-                            Modifier.border(
-                                width = if ((state.primaryItem is ChargingIslandItem && prefs.superVoocEffectEnabled) ||
-                                    state.primaryItem is CallIslandItem ||
-                                    state.primaryItem is AlarmRingingIslandItem ||
-                                    state.primaryItem is WalletPaymentIslandItem ||
-                                    isExpandedNow
-                                ) 1.15.dp else 0.9.dp,
-                                brush = Brush.linearGradient(
-                                    colors = if (isExpandedNow) {
-                                        listOf(
-                                            Color.White.copy(alpha = 0.28f),
-                                            borderColor.copy(alpha = 0.72f),
-                                            Color.White.copy(alpha = 0.08f),
-                                            borderColor.copy(alpha = 0.42f)
-                                        )
-                                    } else {
-                                        listOf(
-                                            borderColor,
-                                            Color.White.copy(alpha = 0.16f),
-                                            borderColor.copy(alpha = 0.34f),
-                                            borderColor
+                        if (isVisibleSurface && !idleBorderOff) {
+                            if (idleBorderRainbow) {
+                                Modifier.drawWithContent {
+                                    drawContent()
+                                    val strokePx = idleBorderWidth.toPx()
+                                    val half = strokePx / 2f
+                                    val cornerPx = (animatedCorner.toPx() - half).coerceAtLeast(0f)
+                                    val litRainbow = (idleRainbowColors + idleRainbowColors.first()).map { c ->
+                                        c.copy(alpha = idleBorderBrightness)
+                                    }
+                                    rotate(degrees = rainbowAngleDeg, pivot = center) {
+                                        drawRoundRect(
+                                            brush = Brush.sweepGradient(colors = litRainbow, center = center),
+                                            topLeft = Offset(half, half),
+                                            size = Size(size.width - strokePx, size.height - strokePx),
+                                            cornerRadius = CornerRadius(cornerPx, cornerPx),
+                                            style = Stroke(width = strokePx)
                                         )
                                     }
-                                ),
-                                shape = shape
-                            )
+                                }
+                            } else {
+                                val resolvedWidth = when {
+                                    isPureIdleVisual -> idleBorderWidth
+                                    (state.primaryItem is ChargingIslandItem && prefs.superVoocEffectEnabled) ||
+                                        state.primaryItem is CallIslandItem ||
+                                        state.primaryItem is AlarmRingingIslandItem ||
+                                        state.primaryItem is WalletPaymentIslandItem ||
+                                        isExpandedNow -> 1.15.dp
+                                    else -> 0.9.dp
+                                }
+                                val idleHighlightWhite = (0.14f + idleBorderBrightness * 0.36f).coerceIn(0.14f, 0.50f)
+                                Modifier.border(
+                                    width = resolvedWidth,
+                                    brush = Brush.linearGradient(
+                                        colors = when {
+                                            isExpandedNow -> listOf(
+                                                Color.White.copy(alpha = 0.28f),
+                                                borderColor.copy(alpha = 0.72f),
+                                                Color.White.copy(alpha = 0.08f),
+                                                borderColor.copy(alpha = 0.42f)
+                                            )
+                                            isPureIdleVisual -> listOf(
+                                                borderColor,
+                                                Color.White.copy(alpha = idleHighlightWhite),
+                                                borderColor.copy(alpha = (idleBorderBrightness * 0.65f).coerceIn(0.10f, 1f)),
+                                                borderColor
+                                            )
+                                            else -> listOf(
+                                                borderColor,
+                                                Color.White.copy(alpha = 0.16f),
+                                                borderColor.copy(alpha = 0.34f),
+                                                borderColor
+                                            )
+                                        }
+                                    ),
+                                    shape = shape
+                                )
+                            }
                         } else {
                             Modifier
                         }

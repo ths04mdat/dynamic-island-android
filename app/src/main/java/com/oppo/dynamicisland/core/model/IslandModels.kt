@@ -727,6 +727,9 @@ val DefaultAllowedNotificationPackages: Set<String> = setOf(
     "com.vnpay.bidv"
 )
 
+const val IDLE_BORDER_OFF: Int = -1
+const val IDLE_BORDER_RAINBOW: Int = 9
+
 @Immutable
 data class IslandPreferences(
     val masterEnabled: Boolean = true,
@@ -762,6 +765,10 @@ data class IslandPreferences(
     val alarmSaveToSystemClock: Boolean = true,
     val onboardingCompleted: Boolean = false,
     val adaptiveGlowEnabled: Boolean = true,
+    val idleBorderColorMode: Int = 0,
+    val idleBorderWidthDp: Float = 0.9f,
+    val idleBorderBrightness: Float = 0.45f,
+    val idleBorderRainbowAnimated: Boolean = false,
     val ambientAlbumGlowEnabled: Boolean = true,
     val ambientGlowIntensity: Float = 1.0f,
     val marqueeSpeedDp: Float = 34f,

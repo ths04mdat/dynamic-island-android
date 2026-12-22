@@ -624,5 +624,12 @@ object EnUsStrings : IslandStrings {
     override val bankingEnvAction = "Action Needed"
     override val notifDurationTitle = "Notification Display Duration"
     override val notifDurationDesc = "How long incoming notifications stay on Island before collapsing (tap within this window to expand & reply)"
+    override val idleBorderTitle = "Idle Border Color & Light"
+    override val idleBorderOff = "Off"
+    override val idleBorderRainbow = "7-Color"
+    override val idleBorderWidthLabel = "Border Thickness"
+    override val idleBorderBrightnessLabel = "Border Light"
+    override val idleBorderRainbowAnimTitle = "Rainbow Flow Motion"
+    override val idleBorderRainbowAnimDesc = "Smoothly rotates the 7 pastel hues around Idle Pill (auto-pauses when screen is off)"
 }
 
