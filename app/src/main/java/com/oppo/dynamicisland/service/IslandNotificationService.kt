@@ -52,6 +52,7 @@ import com.oppo.dynamicisland.core.util.IslandLogger
 import com.oppo.dynamicisland.providers.alarm.IslandAlarmScheduler
 import com.oppo.dynamicisland.providers.notification.NativeAlarmParser
 import com.oppo.dynamicisland.providers.notification.NotificationActionStore
+import com.oppo.dynamicisland.providers.notification.NotificationSensitivityPolicy
 import com.oppo.dynamicisland.providers.notification.OtpNotificationParser
 import com.oppo.dynamicisland.providers.notification.VnLiveActivityParser
 import java.time.LocalTime
@@ -536,61 +537,30 @@ class IslandNotificationService : NotificationListenerService() {
         pkg: String,
         notification: Notification,
         extras: Bundle,
-        ranking: Ranking?,
+        @Suppress("UNUSED_PARAMETER") ranking: Ranking?,
         prefs: IslandPreferences
     ): Boolean {
-        // 1. User-configured App Lock / Sensitive list
-        if (prefs.sensitiveNotificationPackages.contains(pkg)) return true
-
-        // 2. Notification explicitly marked SECRET
-        if (notification.visibility == Notification.VISIBILITY_SECRET) return true
-
-        // 3. Android 15 system sensitive content redaction check (safe reflection for hidden getter if present)
-        if (ranking != null) {
-            val sysSensitive = try {
-                val m = ranking.javaClass.getMethod("hasSensitiveContent")
-                (m.invoke(ranking) as? Boolean) == true
-            } catch (_: Exception) {
-                false
-            }
-            if (sysSensitive) return true
-        }
-
-        // 4. ColorOS / Oplus App Lock notification extras markers
-        for (k in extras.keySet().orEmpty()) {
-            val kl = k.lowercase()
-            if (kl.contains("applock") ||
-                kl.contains("app_lock") ||
-                kl.contains("encrypt") ||
-                kl.contains("hide_content") ||
-                kl.contains("sensitive_content")
-            ) {
+        val extraFlags = buildMap {
+            for (k in extras.keySet().orEmpty()) {
                 @Suppress("DEPRECATION")
                 val v = extras.get(k)
-                if (v == true || v == 1 || v?.toString().equals("true", true)) {
-                    return true
-                }
+                val truthy = v == true || v == 1 || v?.toString().equals("true", true)
+                if (truthy) put(k, true)
             }
         }
-
-        // 5. Public version explicitly states App Lock / Encrypted / Sensitive hidden
         val pubExtras = notification.publicVersion?.extras
-        if (pubExtras != null) {
-            val pubText = (
-                pubExtras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty() + " " +
-                    pubExtras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
-                ).lowercase()
-            if (pubText.contains("app lock") ||
-                pubText.contains("sensitive notification") ||
-                pubText.contains("nội dung nhạy cảm") ||
-                pubText.contains("ứng dụng bị khóa") ||
-                pubText.contains("đã bị ẩn")
-            ) {
-                return true
-            }
+        val pubText = if (pubExtras != null) {
+            (pubExtras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty() + " " +
+                pubExtras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()).trim()
+        } else {
+            ""
         }
-
-        return false
+        return NotificationSensitivityPolicy.shouldForceMaskAlways(
+            pkg = pkg,
+            sensitivePackages = prefs.sensitiveNotificationPackages,
+            extraFlags = extraFlags,
+            publicVersionText = pubText
+        )
     }
 
     private fun tryHandleWalletPayment(

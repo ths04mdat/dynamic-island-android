@@ -545,7 +545,10 @@ data class ChargingIslandItem(
     val isSuperVooc: Boolean,
     val isFastCharging: Boolean,
     val estimatedWatts: Float? = null,
-    val isPlugged: Boolean = true
+    val isPlugged: Boolean = true,
+    val voltageVolts: Float? = null,
+    val temperatureC: Float? = null,
+    val currentAmps: Float? = null
 ) : IslandItem
 
 @Immutable

@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy
 import com.oppo.dynamicisland.core.coordinator.IslandStateCoordinator
 import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.i18n.stringsFor
@@ -125,7 +126,11 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
 
         val isSplitDual = state.displayMode == IslandDisplayMode.SPLIT_DUAL && state.secondaryItem != null
         val isIdleWithDetachedBubble = isSplitDual && state.primaryItem == null
-        val showPrivacyDots = prefs.privacyIndicatorsEnabled && (state.isCameraInUse || state.isMicInUse)
+        val effectiveMicActive = IslandOverlayLayoutPolicy.resolveEffectiveMicIndicator(
+            isMicInUse = state.isMicInUse,
+            primaryItem = state.primaryItem
+        )
+        val showPrivacyDots = prefs.privacyIndicatorsEnabled && (state.isCameraInUse || effectiveMicActive)
 
         // Independent 6-type Island profile for Home Screen vs Lock Screen!
         val profile = cal.active(state.isLocked)
@@ -160,14 +165,10 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                     targetHeight = activeIdleH.coerceIn(22f, 52f).dp
                     targetCorner = activeIdleCorner.dp
                 } else {
-                    val maxSplitPrimaryW = if (isSplitDual) 248f else 356f
-                    val minItemCompactW = when {
-                        isSplitDual -> 84f
-                        state.primaryItem is TimerIslandItem -> 232f
-                        state.primaryItem is CallIslandItem -> 218f
-                        else -> 84f
-                    }
-                    targetWidth = max(profile.compactWidthDp, minItemCompactW).coerceIn(84f, maxSplitPrimaryW).dp
+                    targetWidth = IslandOverlayLayoutPolicy.resolveCompactPillWidthDp(
+                        profileCompactWidthDp = profile.compactWidthDp,
+                        isSplitDual = isSplitDual
+                    ).dp
                     targetHeight = profile.compactHeightDp.coerceIn(24f, 68f).dp
                     targetCorner = (targetHeight.value / 2f).coerceAtLeast(15f).dp
                 }
@@ -525,7 +526,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                 isScreenOn = isScreenOn,
                                 showPrivacyDots = showPrivacyDots,
                                 cameraActive = state.isCameraInUse,
-                                micActive = state.isMicInUse,
+                                micActive = effectiveMicActive,
                                 coordinator = coordinator,
                                 batteryPct = state.batteryPct,
                                 isCharging = state.isCharging,
@@ -541,7 +542,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                         isScreenOn = isScreenOn,
                                         showPrivacyDots = showPrivacyDots,
                                         cameraActive = state.isCameraInUse,
-                                        micActive = state.isMicInUse,
+                                        micActive = effectiveMicActive,
                                         coordinator = coordinator,
                                         batteryPct = state.batteryPct,
                                         isCharging = state.isCharging,
@@ -705,7 +706,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                         ) {
                             PrivacyGlowDots(
                                 cameraActive = state.isCameraInUse,
-                                micActive = state.isMicInUse,
+                                micActive = effectiveMicActive,
                                 dotSize = if (state.displayMode == IslandDisplayMode.EXPANDED) 6.5.dp else 5.dp
                             )
                         }

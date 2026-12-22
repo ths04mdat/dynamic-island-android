@@ -32,6 +32,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.oppo.dynamicisland.DynamicIslandApp
+import com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy
 import com.oppo.dynamicisland.core.coordinator.IslandStateCoordinator
 import com.oppo.dynamicisland.core.model.IslandCalibration
 import com.oppo.dynamicisland.core.model.IslandDisplayMode
@@ -174,7 +175,15 @@ class OverlayWindowHost(
 
     private val audioRecordingCallback = object : AudioManager.AudioRecordingCallback() {
         override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>?) {
-            coordinator.updatePrivacyIndicators(micInUse = !configs.isNullOrEmpty())
+            val isMuted = try { audioManager?.isMicrophoneMute == true } catch (_: Exception) { false }
+            val silencedFlags = configs.orEmpty().map { cfg ->
+                try { cfg.isClientSilenced } catch (_: Exception) { false }
+            }
+            val activeMic = IslandOverlayLayoutPolicy.isMicHardwareActive(
+                isMicrophoneMute = isMuted,
+                clientSilencedFlags = silencedFlags
+            )
+            coordinator.updatePrivacyIndicators(micInUse = activeMic)
         }
     }
 
@@ -344,7 +353,14 @@ class OverlayWindowHost(
             if (hostMode == OverlayHostMode.BANKING_SAFE) {
                 audioManager?.registerAudioPlaybackCallback(audioPlaybackCallback, mainHandler)
             }
-            val initialMic = audioManager?.activeRecordingConfigurations?.isNotEmpty() == true
+            val isMuted = try { audioManager?.isMicrophoneMute == true } catch (_: Exception) { false }
+            val silencedFlags = audioManager?.activeRecordingConfigurations.orEmpty().map { cfg ->
+                try { cfg.isClientSilenced } catch (_: Exception) { false }
+            }
+            val initialMic = IslandOverlayLayoutPolicy.isMicHardwareActive(
+                isMicrophoneMute = isMuted,
+                clientSilencedFlags = silencedFlags
+            )
             coordinator.updatePrivacyIndicators(micInUse = initialMic)
         } catch (_: Exception) {
         }
