@@ -84,7 +84,10 @@ import com.oppo.dynamicisland.core.model.RingerIslandItem
 import com.oppo.dynamicisland.core.model.RingerModeType
 import com.oppo.dynamicisland.core.model.WalletPaymentIslandItem
 import com.oppo.dynamicisland.core.model.WeatherSnapshot
+import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.blendColor
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -726,16 +729,13 @@ internal fun ExpandedWalletContent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                val payTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, payGreen)
                 Box(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(13.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(PastelBlueAccent.copy(alpha = 0.28f), payGreen.copy(alpha = 0.24f))
-                            )
-                        )
-                        .border(0.9.dp, PastelBlueAccent.copy(alpha = 0.48f), RoundedCornerShape(13.dp)),
+                        .background(payTokens.matteOverlayTileActive)
+                        .border(0.9.dp, payTokens.matteOverlayBorderActive, RoundedCornerShape(13.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -921,12 +921,13 @@ internal fun ExpandedAlarmRingingContent(
                             style = Stroke(width = 1.6.dp.toPx())
                         )
                     }
+                    val alarmTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, alarmColor)
                     Box(
                         modifier = Modifier
                             .size(34.dp)
                             .clip(CircleShape)
-                            .background(alarmColor.copy(alpha = 0.24f))
-                            .border(1.dp, alarmColor.copy(alpha = 0.65f), CircleShape),
+                            .background(alarmTokens.matteOverlayTileActive)
+                            .border(1.dp, alarmTokens.matteOverlayBorderActive, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -959,11 +960,12 @@ internal fun ExpandedAlarmRingingContent(
             }
 
             // Optional 1-Tap Snooze 5m pill
+            val snoozeTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, alarmColor)
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White.copy(alpha = 0.11f))
-                    .border(0.8.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
+                    .background(snoozeTokens.matteOverlayTile)
+                    .border(0.8.dp, snoozeTokens.matteOverlayBorder, RoundedCornerShape(14.dp))
                     .clickable { coordinator.snoozeRingingAlarm() }
                     .padding(horizontal = 10.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -974,22 +976,15 @@ internal fun ExpandedAlarmRingingContent(
             }
         }
 
-        // Tactile Swipe-to-Dismiss glowing hint bar (swiping left/right anywhere on panel OR tapping stops alarm!)
+        // Tactile Swipe-to-Dismiss matte bar (swiping left/right anywhere on panel OR tapping stops alarm!)
+        val dismissTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, CallRed)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(38.dp)
                 .clip(RoundedCornerShape(19.dp))
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            CallRed.copy(alpha = 0.22f),
-                            alarmColor.copy(alpha = 0.28f),
-                            CallRed.copy(alpha = 0.22f)
-                        )
-                    )
-                )
-                .border(0.9.dp, alarmColor.copy(alpha = 0.58f), RoundedCornerShape(19.dp))
+                .background(dismissTokens.matteOverlayTileActive)
+                .border(0.9.dp, dismissTokens.matteOverlayBorderActive, RoundedCornerShape(19.dp))
                 .clickable { coordinator.dismissRingingAlarm() }
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,

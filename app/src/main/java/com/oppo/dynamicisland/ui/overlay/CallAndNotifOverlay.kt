@@ -69,7 +69,10 @@ import com.oppo.dynamicisland.core.model.CallIslandItem
 import com.oppo.dynamicisland.core.model.NotificationIslandItem
 import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
+import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.blendColor
 import kotlinx.coroutines.delay
 
 @Composable
@@ -148,6 +151,8 @@ internal fun TransientCallContent(
     hPad: Dp
 ) {
     val s = LocalIslandStrings.current
+    val overlayZones = LocalIslandZoneColors.current
+    val callTokens = TactileSurfaceTokens.resolve(overlayZones, SuperVoocGreen)
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
         horizontalPadDp = hPad,
@@ -156,12 +161,8 @@ internal fun TransientCallContent(
                 modifier = Modifier
                     .size(26.dp)
                     .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(SuperVoocGreen.copy(alpha = 0.32f), SuperVoocGreen.copy(alpha = 0.14f))
-                        )
-                    )
-                    .border(0.85.dp, SuperVoocGreen.copy(alpha = 0.56f), CircleShape),
+                    .background(callTokens.matteOverlayTileActive)
+                    .border(0.85.dp, callTokens.matteOverlayBorderActive, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 if (item.avatarIcon != null) {
@@ -180,12 +181,7 @@ internal fun TransientCallContent(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(CallRed, CallRed.copy(alpha = 0.78f))
-                                )
-                            )
-                            .border(0.75.dp, Color.White.copy(alpha = 0.28f), CircleShape)
+                            .background(CallRed)
                             .clickable { coordinator.declineCall(item) },
                         contentAlignment = Alignment.Center
                     ) {
@@ -197,12 +193,7 @@ internal fun TransientCallContent(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(SuperVoocGreen, SuperVoocGreen.copy(alpha = 0.80f))
-                                )
-                            )
-                            .border(0.85.dp, Color.White.copy(alpha = 0.42f), CircleShape)
+                            .background(SuperVoocGreen)
                             .clickable { coordinator.answerCall(item) },
                         contentAlignment = Alignment.Center
                     ) {
@@ -256,12 +247,13 @@ internal fun ExpandedCallContent(
                     .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val avatarTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, callAccent)
                 Box(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(callAccent.copy(alpha = 0.16f))
-                        .border(0.85.dp, callAccent.copy(alpha = 0.36f), CircleShape),
+                        .background(avatarTokens.matteOverlayTileActive)
+                        .border(0.85.dp, avatarTokens.matteOverlayBorderActive, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     if (item.avatarIcon != null) {

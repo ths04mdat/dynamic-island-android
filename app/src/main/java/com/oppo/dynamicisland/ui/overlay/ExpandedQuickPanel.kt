@@ -118,6 +118,8 @@ import com.oppo.dynamicisland.providers.alarm.SystemAlarmBridge
 import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.blendColor
 import com.oppo.dynamicisland.ui.theme.eventColorSwatch
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -233,8 +235,10 @@ internal fun ExpandedQuickActionsContent(
             .padding(top = topClearance, start = 15.dp, end = 15.dp, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // HEADER BAR: Adaptive Liquid Glass Tab Switcher (Active = Icon + Label, Inactive = Crisp Icon)
+        // HEADER BAR: Adaptive Obsidian Matte OLED Tab Switcher (Active = Icon + Label, Inactive = Crisp Icon)
         // Guarantees generous breathing room between left tabs and right status/action pills with zero clipping!
+        val overlayZones = LocalIslandZoneColors.current
+        val quickTokens = TactileSurfaceTokens.resolve(overlayZones, PastelBlueAccent)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -243,16 +247,10 @@ internal fun ExpandedQuickActionsContent(
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(14.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.06f))
-                        )
-                    )
+                    .background(quickTokens.matteOverlayTile)
                     .border(
                         width = 0.8.dp,
-                        brush = Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.08f))
-                        ),
+                        color = quickTokens.matteOverlayBorder,
                         shape = RoundedCornerShape(14.dp)
                     )
                     .padding(3.dp),
@@ -313,8 +311,8 @@ internal fun ExpandedQuickActionsContent(
                         Row(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(Color.White.copy(alpha = 0.10f))
-                                .border(0.7.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(10.dp))
+                                .background(quickTokens.matteOverlayTile)
+                                .border(0.75.dp, quickTokens.matteOverlayBorder, RoundedCornerShape(10.dp))
                                 .padding(horizontal = 5.dp, vertical = 2.5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -341,8 +339,8 @@ internal fun ExpandedQuickActionsContent(
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(11.dp))
-                            .background(PastelBlueAccent.copy(alpha = 0.18f))
-                            .border(0.75.dp, PastelBlueAccent.copy(alpha = 0.42f), RoundedCornerShape(11.dp))
+                            .background(quickTokens.matteOverlayTileActive)
+                            .border(0.75.dp, quickTokens.matteOverlayBorderActive, RoundedCornerShape(11.dp))
                             .clickable { coordinator.openQuickAppsManager() }
                             .padding(horizontal = 9.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -665,14 +663,15 @@ private fun QuickControlsPage(
         }
 
         // Quick Study Pin 1-Line Bar (only shown when explicitly enabled in Features -> clean symmetrical sliders!)
+        val pinTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, ZoneTimeAccent)
         if (quickStudyPinEnabled && isEditingPin) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(30.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(ZoneTimeAccent.copy(alpha = 0.14f))
-                    .border(0.8.dp, ZoneTimeAccent.copy(alpha = 0.50f), RoundedCornerShape(12.dp))
+                    .background(pinTokens.matteOverlayTileActive)
+                    .border(0.85.dp, pinTokens.matteOverlayBorderActive, RoundedCornerShape(12.dp))
                     .padding(start = 10.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -716,8 +715,8 @@ private fun QuickControlsPage(
                     .fillMaxWidth()
                     .height(28.dp)
                     .clip(RoundedCornerShape(11.dp))
-                    .background(ZoneTimeAccent.copy(alpha = 0.13f))
-                    .border(0.7.dp, ZoneTimeAccent.copy(alpha = 0.34f), RoundedCornerShape(11.dp))
+                    .background(pinTokens.matteOverlayTileActive)
+                    .border(0.75.dp, pinTokens.matteOverlayBorderActive, RoundedCornerShape(11.dp))
                     .clickable {
                         pinDraft = quickStudyPinText
                         isEditingPin = true
@@ -762,8 +761,8 @@ private fun QuickControlsPage(
                     .fillMaxWidth()
                     .height(26.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color.White.copy(alpha = 0.06f))
-                    .border(0.6.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(10.dp))
+                    .background(pinTokens.matteOverlayTile)
+                    .border(0.75.dp, pinTokens.matteOverlayBorder, RoundedCornerShape(10.dp))
                     .clickable {
                         pinDraft = ""
                         isEditingPin = true
@@ -788,12 +787,13 @@ private fun QuickControlsPage(
             val activeStep = if (!isTorchOn) 0 else {
                 ((torchLevel.toFloat() / torchMaxLevel.toFloat()) * 4f).roundToInt().coerceIn(1, 4)
             }
+            val torchTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, TorchGold)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(TorchGold.copy(alpha = 0.11f))
-                    .border(0.7.dp, TorchGold.copy(alpha = 0.30f), RoundedCornerShape(12.dp))
+                    .background(torchTokens.matteOverlayTileActive)
+                    .border(0.75.dp, torchTokens.matteOverlayBorderActive, RoundedCornerShape(12.dp))
                     .padding(horizontal = 6.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically

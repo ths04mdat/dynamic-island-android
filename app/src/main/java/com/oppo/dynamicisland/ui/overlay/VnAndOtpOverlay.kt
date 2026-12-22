@@ -41,7 +41,9 @@ import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.model.OtpIslandItem
 import com.oppo.dynamicisland.core.model.VnLiveActivityIslandItem
 import com.oppo.dynamicisland.core.model.VnServiceKind
+import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
 
 internal fun vnServiceIcon(kind: VnServiceKind): ImageVector = when (kind) {
     VnServiceKind.RIDE_HAILING -> Icons.Rounded.DirectionsCar
@@ -164,12 +166,13 @@ internal fun ExpandedVnLiveActivityContent(
                 }
             }
             if (item.etaText.isNotBlank()) {
+                val etaTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, accent)
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
-                        .background(accent.copy(alpha = 0.20f))
-                        .border(0.8.dp, accent.copy(alpha = 0.48f), RoundedCornerShape(10.dp))
+                        .background(etaTokens.matteOverlayTileActive)
+                        .border(0.85.dp, etaTokens.matteOverlayBorderActive, RoundedCornerShape(10.dp))
                         .padding(horizontal = 9.dp, vertical = 5.dp)
                 ) {
                     Text(
@@ -220,11 +223,12 @@ internal fun TransientOtpContent(
             )
         },
         right = {
+            val otpTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, accent)
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(accent.copy(alpha = 0.24f))
-                    .border(0.8.dp, accent.copy(alpha = 0.56f), RoundedCornerShape(10.dp))
+                    .background(otpTokens.matteOverlayTileActive)
+                    .border(0.85.dp, otpTokens.matteOverlayBorderActive, RoundedCornerShape(10.dp))
                     .clickable { coordinator.copyOtpCodeToClipboard(item.otpCode) }
                     .padding(horizontal = 7.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,

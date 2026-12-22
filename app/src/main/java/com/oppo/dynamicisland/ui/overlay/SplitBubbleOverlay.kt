@@ -54,6 +54,7 @@ import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.core.model.TimerIslandItem
 import com.oppo.dynamicisland.core.model.TimerKind
 import com.oppo.dynamicisland.core.model.VnLiveActivityIslandItem
+import com.oppo.dynamicisland.ui.theme.blendColor
 import kotlinx.coroutines.delay
 
 @Composable
@@ -121,6 +122,11 @@ private fun SecondarySplitBubble(
         is CallIslandItem, is NavigationIslandItem -> SuperVoocGreen
         else -> Color(item.accentColor)
     }
+    val bubbleRimColor = if (adaptiveGlow) {
+        blendColor(AmoledBlack, accent, 0.56f)
+    } else {
+        blendColor(AmoledBlack, PastelBlueAccent, 0.36f)
+    }
     Box(
         modifier = Modifier
             .size(size)
@@ -128,14 +134,8 @@ private fun SecondarySplitBubble(
             .clip(CircleShape)
             .background(AmoledBlack)
             .border(
-                width = 1.dp,
-                brush = Brush.linearGradient(
-                    colors = if (adaptiveGlow) {
-                        listOf(Color.White.copy(alpha = 0.32f), accent.copy(alpha = 0.78f), accent.copy(alpha = 0.28f))
-                    } else {
-                        listOf(Color.White.copy(alpha = 0.26f), PastelBlueAccent.copy(alpha = 0.44f), PastelBlueAccent.copy(alpha = 0.16f))
-                    }
-                ),
+                width = 0.95.dp,
+                color = bubbleRimColor,
                 shape = CircleShape
             )
             .clickable(onClick = onClick),
