@@ -17,3 +17,7 @@ keystore/
 
 # Binary release archives (attach APKs to GitHub Releases instead of Git history)
 releases/*.apk
+
+# Local feedback screenshots & local agent skills/scratch
+feedback/
+.agents/
