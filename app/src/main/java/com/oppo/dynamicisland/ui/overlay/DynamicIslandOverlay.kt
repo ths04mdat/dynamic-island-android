@@ -48,10 +48,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -307,6 +308,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
         val idleBorderWidth = prefs.idleBorderWidthDp.coerceIn(0.5f, 2.5f).dp
         val idlePackColors = remember(overlayZones) { overlayZones.zoneColors() }
         val idleRainbowColors = remember(overlayZones) { overlayZones.rainbowSpectrum() }
+        val idleRainbowMatrix = remember { android.graphics.Matrix() }
         val idleSelectedColor = idlePackColors.getOrElse(prefs.idleBorderColorMode) { PastelBlueAccent }
 
         // Optional slow 7-color pastel rotation ONLY when Rainbow + Motion enabled + Idle + Screen ON (0% idle drain otherwise)
@@ -436,23 +438,32 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                     .then(
                         if (isVisibleSurface && !idleBorderOff) {
                             if (idleBorderRainbow) {
+                                val litRainbowArgb = remember(idleRainbowColors, idleBorderBrightness) {
+                                    (idleRainbowColors + idleRainbowColors.first())
+                                        .map { it.copy(alpha = idleBorderBrightness).toArgb() }
+                                        .toIntArray()
+                                }
                                 Modifier.drawWithContent {
                                     drawContent()
                                     val strokePx = idleBorderWidth.toPx()
                                     val half = strokePx / 2f
                                     val cornerPx = (animatedCorner.toPx() - half).coerceAtLeast(0f)
-                                    val litRainbow = (idleRainbowColors + idleRainbowColors.first()).map { c ->
-                                        c.copy(alpha = idleBorderBrightness)
-                                    }
-                                    rotate(degrees = rainbowAngleDeg, pivot = center) {
-                                        drawRoundRect(
-                                            brush = Brush.sweepGradient(colors = litRainbow, center = center),
-                                            topLeft = Offset(half, half),
-                                            size = Size(size.width - strokePx, size.height - strokePx),
-                                            cornerRadius = CornerRadius(cornerPx, cornerPx),
-                                            style = Stroke(width = strokePx)
-                                        )
-                                    }
+                                    val shader = android.graphics.SweepGradient(
+                                        center.x,
+                                        center.y,
+                                        litRainbowArgb,
+                                        null
+                                    )
+                                    idleRainbowMatrix.reset()
+                                    idleRainbowMatrix.setRotate(rainbowAngleDeg, center.x, center.y)
+                                    shader.setLocalMatrix(idleRainbowMatrix)
+                                    drawRoundRect(
+                                        brush = ShaderBrush(shader),
+                                        topLeft = Offset(half, half),
+                                        size = Size(size.width - strokePx, size.height - strokePx),
+                                        cornerRadius = CornerRadius(cornerPx, cornerPx),
+                                        style = Stroke(width = strokePx)
+                                    )
                                 }
                             } else {
                                 val resolvedWidth = when {
