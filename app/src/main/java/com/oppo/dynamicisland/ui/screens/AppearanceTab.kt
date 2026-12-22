@@ -111,7 +111,11 @@ fun AppearanceTab(
 ) {
     val s = LocalIslandStrings.current
     val cal = prefs.calibration
-    val maxOffsetXDp = ((LocalConfiguration.current.screenWidthDp / 2f) - 44f).coerceIn(40f, 180f)
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp.toFloat()
+    val maxCompactWidthDp = screenWidthDp.coerceIn(356f, com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MAX_COMPACT_SINGLE_WIDTH_DP)
+    val maxNotifWidthDp = screenWidthDp.coerceIn(360f, com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MAX_NOTIF_WIDTH_DP)
+    val maxExpandedWidthDp = com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.resolveMaxExpandedSliderWidthDp(screenWidthDp)
+    val maxOffsetXDp = ((screenWidthDp / 2f) - 44f).coerceIn(40f, 180f)
     val offsetXRange = -maxOffsetXDp..maxOffsetXDp
     // 0 = Home Screen, 1 = Lock Screen, 2 = Motion & Physics
     var subTab by remember { mutableIntStateOf(0) }
@@ -283,7 +287,7 @@ fun AppearanceTab(
                     CompactSliderRow(s.offsetY, "${profile.compactOffsetYDp.roundToInt()} dp", profile.compactOffsetYDp, 0f..56f, ZoneAudio) { v ->
                         updateProfile { it.copy(compactOffsetYDp = v) }
                     }
-                    CompactSliderRow(s.compactWidth, "${profile.compactWidthDp.roundToInt()} dp", profile.compactWidthDp, 84f..356f, ZoneAudio) { v ->
+                    CompactSliderRow(s.compactWidth, "${profile.compactWidthDp.coerceIn(84f, maxCompactWidthDp).roundToInt()} dp", profile.compactWidthDp.coerceIn(84f, maxCompactWidthDp), 84f..maxCompactWidthDp, ZoneAudio) { v ->
                         updateProfile { it.copy(compactWidthDp = v) }
                     }
                     CompactSliderRow(s.compactHeight, "${profile.compactHeightDp.roundToInt()} dp", profile.compactHeightDp, 24f..64f, ZoneAudio) { v ->
@@ -313,7 +317,7 @@ fun AppearanceTab(
                     CompactSliderRow(s.offsetY, "${profile.notifOffsetYDp.roundToInt()} dp", profile.notifOffsetYDp, 0f..56f, ZoneComms) { v ->
                         updateProfile { it.copy(notifOffsetYDp = v) }
                     }
-                    CompactSliderRow(s.transientWidth, "${profile.notifWidthDp.roundToInt()} dp", profile.notifWidthDp, 100f..356f, ZoneComms) { v ->
+                    CompactSliderRow(s.transientWidth, "${profile.notifWidthDp.coerceIn(100f, maxNotifWidthDp).roundToInt()} dp", profile.notifWidthDp.coerceIn(100f, maxNotifWidthDp), 100f..maxNotifWidthDp, ZoneComms) { v ->
                         updateProfile { it.copy(notifWidthDp = v) }
                     }
                     CompactSliderRow(s.transientHeight, "${profile.notifHeightDp.roundToInt()} dp", profile.notifHeightDp, 26f..96f, ZoneComms) { v ->
@@ -374,11 +378,15 @@ fun AppearanceTab(
 
             // 5. EXPANDED PANEL (Zone 7 Style)
             item {
+                val effectiveExpandedWidthDp = profile.expandedWidthDp.coerceIn(
+                    com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MIN_EXPANDED_WIDTH_DP,
+                    maxExpandedWidthDp
+                )
                 IslandStyleAccordionCard(
                     icon = ChalkIcons.OpenInFull,
                     iconTint = ZoneStyle,
                     title = s.secExpandedState,
-                    summary = "${profile.expandedWidthDp.roundToInt()}×${profile.expandedHeightDp.roundToInt()} dp",
+                    summary = "${effectiveExpandedWidthDp.roundToInt()}×${profile.expandedHeightDp.roundToInt()} dp",
                     expanded = openCards.contains(4),
                     onToggleExpand = { toggleCard(4) },
                     testLabel = if (isExpanded) s.btnCollapse else s.btnTestExpand,
@@ -392,9 +400,9 @@ fun AppearanceTab(
                     }
                     CompactSliderRow(
                         s.expandedWidth,
-                        "${profile.expandedWidthDp.roundToInt()} dp",
-                        profile.expandedWidthDp,
-                        com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MIN_EXPANDED_WIDTH_DP..com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MAX_EXPANDED_WIDTH_DP,
+                        "${effectiveExpandedWidthDp.roundToInt()} dp",
+                        effectiveExpandedWidthDp,
+                        com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MIN_EXPANDED_WIDTH_DP..maxExpandedWidthDp,
                         ZoneStyle
                     ) { v ->
                         updateProfile { it.copy(expandedWidthDp = v) }

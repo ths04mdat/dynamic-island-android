@@ -25,7 +25,9 @@ import android.view.Display
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.Surface
+import android.view.View
 import android.view.WindowManager
+import android.widget.FrameLayout
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.setViewTreeLifecycleOwner
@@ -127,7 +129,7 @@ class OverlayWindowHost(
     private var usageStatsManager: UsageStatsManager? = null
     private var nfcAdapter: NfcAdapter? = null
 
-    private var overlayView: ComposeView? = null
+    private var overlayView: View? = null
     private var overlayParams: WindowManager.LayoutParams? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
     private var systemReceiver: SystemEventReceiver? = null
@@ -502,6 +504,18 @@ class OverlayWindowHost(
             setViewTreeViewModelStoreOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                DynamicIslandOverlay(coordinator = coordinator)
+            }
+        }
+
+        val rootContainer = OverlayRootContainer(ctx, ::resolveCurrentDisplayWidthPx).apply {
+            isSoundEffectsEnabled = false
+            clipChildren = false
+            clipToPadding = false
+            setViewTreeLifecycleOwner(owner)
+            setViewTreeViewModelStoreOwner(owner)
+            setViewTreeSavedStateRegistryOwner(owner)
             setOnTouchListener { _, event ->
                 if (event.action == MotionEvent.ACTION_OUTSIDE && coordinator.uiState.value.isExpanded) {
                     coordinator.collapse()
@@ -510,19 +524,63 @@ class OverlayWindowHost(
                 }
                 false
             }
-            setContent {
-                DynamicIslandOverlay(coordinator = coordinator)
-            }
+            addView(
+                composeView,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                )
+            )
         }
 
-        overlayView = composeView
+        overlayView = rootContainer
         try {
-            wm.addView(composeView, params)
+            wm.addView(rootContainer, params)
         } catch (e: Exception) {
             IslandLogger.warn("OverlayHost", "WindowManager.addView failed (mode=$hostMode)", e)
             overlayView = null
             owner.onDestroy()
             lifecycleOwner = null
+        }
+    }
+
+    private fun resolveCurrentDisplayWidthPx(): Int {
+        val wmWidth = try {
+            windowManager?.currentWindowMetrics?.bounds?.width() ?: 0
+        } catch (_: Exception) {
+            0
+        }
+        if (wmWidth > 0) return wmWidth
+        return (uiContext ?: serviceContext).resources.displayMetrics.widthPixels
+    }
+
+    /**
+     * Escapes Android ViewRootImpl's 320dp (config_prefDialogWidth) WRAP_CONTENT measurement cap
+     * by signaling MEASURED_STATE_TOO_SMALL whenever Compose content hits a narrowed AT_MOST width.
+     */
+    private class OverlayRootContainer(
+        context: Context,
+        private val displayWidthPxProvider: () -> Int
+    ) : FrameLayout(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            val isAtMost = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.AT_MOST
+            val specWidth = MeasureSpec.getSize(widthMeasureSpec)
+            val measuredW = measuredWidth
+            val screenWidth = displayWidthPxProvider()
+            if (IslandOverlayLayoutPolicy.shouldRequestWiderOverlayWindow(
+                    isAtMostMode = isAtMost,
+                    specWidthPx = specWidth,
+                    measuredWidthPx = measuredW,
+                    screenWidthPx = screenWidth
+                )
+            ) {
+                setMeasuredDimension(
+                    measuredW or View.MEASURED_STATE_TOO_SMALL,
+                    measuredHeightAndState
+                )
+            }
         }
     }
 

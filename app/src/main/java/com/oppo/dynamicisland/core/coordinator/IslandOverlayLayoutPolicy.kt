@@ -23,6 +23,28 @@ object IslandOverlayLayoutPolicy {
         profileExpandedWidthDp.coerceIn(MIN_EXPANDED_WIDTH_DP, MAX_EXPANDED_WIDTH_DP)
 
     /**
+     * Keeps the Expanded Width slider aligned with the active display's real logical width
+     * (e.g. 360dp on 1080px @ 480dpi phones, up to 440dp on wider phones/tablets) so every
+     * drag step visibly resizes the panel up to 100% edge-to-edge without a dead zone.
+     */
+    fun resolveMaxExpandedSliderWidthDp(screenWidthDp: Float): Float =
+        screenWidthDp.coerceIn(360f, MAX_EXPANDED_WIDTH_DP)
+
+    /**
+     * Android's ViewRootImpl measures WRAP_CONTENT overlay windows at AT_MOST(config_prefDialogWidth)
+     * (320dp = 960px @ 480dpi) first and only expands to the full display width when the root view
+     * reports View.MEASURED_STATE_TOO_SMALL. Because ComposeView clamps Modifier.width(...) to
+     * Constraints.maxWidth without setting MEASURED_STATE_TOO_SMALL, any overlay wider than 320dp
+     * gets silently stuck at 320dp unless the root container escalates the measure pass.
+     */
+    fun shouldRequestWiderOverlayWindow(
+        isAtMostMode: Boolean,
+        specWidthPx: Int,
+        measuredWidthPx: Int,
+        screenWidthPx: Int
+    ): Boolean = isAtMostMode && screenWidthPx > 0 && specWidthPx < screenWidthPx && measuredWidthPx >= specWidthPx
+
+    /**
      * Strictly honors the user's calibrated compact width without hardcoded 218dp/232dp floors,
      * while capping Split Dual primary width so symmetric bubble reserves never overflow the screen.
      */
