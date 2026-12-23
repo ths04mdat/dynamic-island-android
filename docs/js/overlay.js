@@ -92,26 +92,26 @@
         w = Math.min(360, Math.max(140, prof.expandedWidthDp));
         const baseH = Math.min(340, Math.max(76, prof.expandedHeightDp));
         const item = disp.primary;
-        if (item?.type === 'notification') h = Math.max(baseH, r.isReplyInputOpen ? 226 : 176);
+        if (item?.type === 'notification') h = Math.max(baseH, r.isReplyInputOpen ? 204 : 172);
         else if (item?.type === 'quick_actions') {
           const hasPin = item.pageIndex === 0 && p.quickStudyPinEnabled;
           const hasTorch = item.pageIndex === 0 && r.isTorchOn;
-          const minQ = (hasTorch && hasPin) ? 324 : (hasTorch ? 294 : (hasPin ? 292 : (item.pageIndex === 2 ? (r.calendarWeekMode ? 304 : 278) : 256)));
+          const minQ = (hasTorch && hasPin) ? 274 : (hasTorch ? 238 : (hasPin ? 240 : (item.pageIndex === 2 ? (r.calendarWeekMode ? 258 : 234) : 204)));
           h = Math.max(baseH, minQ);
         } else if (item?.type === 'media') {
-          const minM = r.isQueueOpen ? Math.max(baseH + 120, 358)
-            : (r.isLyricsEnabled && p.lyricsTwoLineMode ? Math.max(baseH + 122, 366)
-            : (r.isLyricsEnabled ? Math.max(baseH + 84, 326)
-            : (r.isSleepTimerMenuOpen ? Math.max(baseH + 54, 298) : Math.max(baseH, 254))));
-          h = minM;
-        } else if (item?.type === 'alarm') h = Math.max(baseH, 188);
-        else if (item?.type === 'call') h = Math.max(baseH, 208);
-        else if (item?.type === 'wallet') h = Math.max(baseH, 174);
-        else if (item?.type === 'timer') h = Math.max(baseH, item.isPomodoro ? 206 : 178);
-        else if (item?.type === 'nav') h = Math.max(baseH, 174);
-        else if (item?.type === 'vn_live') h = Math.max(baseH, 184);
-        else if (item?.type === 'download') h = Math.max(baseH, 168);
-        else h = Math.max(baseH, 158);
+          const baseM = Math.max(baseH, 228);
+          h = r.isQueueOpen ? baseM + 112
+            : (r.isLyricsEnabled && p.lyricsTwoLineMode ? baseM + 114
+            : (r.isLyricsEnabled ? baseM + 88
+            : (r.isSleepTimerMenuOpen ? baseM + 38 : baseM)));
+        } else if (item?.type === 'alarm') h = Math.max(baseH, 154);
+        else if (item?.type === 'call') h = Math.max(baseH, 134);
+        else if (item?.type === 'wallet') h = Math.max(baseH, 134);
+        else if (item?.type === 'timer') h = Math.max(baseH, item.isPomodoro ? 184 : 160);
+        else if (item?.type === 'nav') h = Math.max(baseH, 136);
+        else if (item?.type === 'vn_live') h = Math.max(baseH, 144);
+        else if (item?.type === 'download') h = Math.max(baseH, 144);
+        else h = Math.max(baseH, 94);
         rad = Math.min(48, Math.max(8, prof.expandedCornerRadiusDp));
         ox = prof.expandedOffsetXDp; oy = prof.expandedOffsetYDp;
         break;

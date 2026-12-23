@@ -123,7 +123,7 @@ internal val AmoledBlack = Color(0xFF000000)
 internal val FluidSilkEasing = CubicBezierEasing(0.22f, 1.0f, 0.36f, 1.0f)
 
 internal val ExpandedHorizontalPadding = 18.dp
-internal val ExpandedBottomPadding = 14.dp
+internal val ExpandedBottomPadding = 11.dp
 
 @Composable
 internal fun CutoutSafeSplitRow(
@@ -1434,7 +1434,7 @@ internal fun ExpressivePillButton(
     val iconTint = if (filled) OverlayOnAccent else accent
     Row(
         modifier = modifier
-            .height(38.dp)
+            .height(36.dp)
             .clip(CircleShape)
             .background(bgColor)
             .then(

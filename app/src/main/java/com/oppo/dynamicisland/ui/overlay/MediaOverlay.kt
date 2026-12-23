@@ -235,7 +235,7 @@ internal fun ExpandedMediaContent(
         ) {
             Box(
                 modifier = Modifier
-                    .size(58.dp)
+                    .size(54.dp)
                     .clip(artShape)
                     .background(
                         if (item.albumArt == null && item.appIcon != null) mediaTokens.matteOverlayTile
@@ -469,7 +469,7 @@ internal fun ExpandedMediaContent(
                 valueRange = 0f..1f,
                 accent = accent,
                 rainbowTrack = true,
-                modifier = Modifier.weight(1f).height(28.dp),
+                modifier = Modifier.weight(1f).height(24.dp),
                 onValueChange = { newFrac ->
                     coordinator.notifyExpandedUserInteraction()
                     if (durationSafe > 0L) {

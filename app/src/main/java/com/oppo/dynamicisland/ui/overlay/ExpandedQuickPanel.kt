@@ -533,7 +533,7 @@ private fun QuickControlsPage(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(top = 8.dp),
+        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         // Row 1: 4 Customizable Frosted Action Buttons (auto-adapts to Banking-Safe vs Full Mode!)
@@ -804,7 +804,7 @@ private fun QuickControlsPage(
                 trackAlpha = 0.25f,
                 trackHeightDp = 7.dp,
                 thumbRadiusDp = 7.5.dp,
-                modifier = Modifier.weight(1f).height(28.dp),
+                modifier = Modifier.weight(1f).height(26.dp),
                 onDragStateChange = onVolumeDragChange,
                 onFractionChange = onVolumeChange
             )
@@ -839,7 +839,7 @@ private fun QuickControlsPage(
                 trackAlpha = 0.25f,
                 trackHeightDp = 7.dp,
                 thumbRadiusDp = 7.5.dp,
-                modifier = Modifier.weight(1f).height(28.dp),
+                modifier = Modifier.weight(1f).height(26.dp),
                 onDragStateChange = onBrightnessDragChange,
                 onFractionChange = onBrightnessChange
             )

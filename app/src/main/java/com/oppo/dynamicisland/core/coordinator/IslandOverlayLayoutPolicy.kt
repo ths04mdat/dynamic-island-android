@@ -1,7 +1,20 @@
 package com.oppo.dynamicisland.core.coordinator
 
+import com.oppo.dynamicisland.core.model.AlarmRingingIslandItem
+import com.oppo.dynamicisland.core.model.BluetoothIslandItem
 import com.oppo.dynamicisland.core.model.CallIslandItem
+import com.oppo.dynamicisland.core.model.ChargingIslandItem
+import com.oppo.dynamicisland.core.model.DownloadProgressIslandItem
 import com.oppo.dynamicisland.core.model.IslandItem
+import com.oppo.dynamicisland.core.model.MediaIslandItem
+import com.oppo.dynamicisland.core.model.NavigationIslandItem
+import com.oppo.dynamicisland.core.model.NotificationIslandItem
+import com.oppo.dynamicisland.core.model.OtpIslandItem
+import com.oppo.dynamicisland.core.model.QuickActionsIslandItem
+import com.oppo.dynamicisland.core.model.TimerIslandItem
+import com.oppo.dynamicisland.core.model.VnLiveActivityIslandItem
+import com.oppo.dynamicisland.core.model.WalletPaymentIslandItem
+import kotlin.math.max
 
 /**
  * Pure JVM-testable layout & privacy indicator policies for Dynamic Island overlay (v5.1.0).
@@ -13,6 +26,9 @@ object IslandOverlayLayoutPolicy {
     const val MAX_COMPACT_SPLIT_PRIMARY_WIDTH_DP = 248f
     const val MIN_EXPANDED_WIDTH_DP = 140f
     const val MAX_EXPANDED_WIDTH_DP = 440f
+    const val MIN_EXPANDED_HEIGHT_DP = 76f
+    const val MAX_EXPANDED_HEIGHT_DP = 340f
+    const val EXPANDED_BOTTOM_PADDING_DP = 11f
     const val MAX_NOTIF_WIDTH_DP = 420f
     const val NARROW_CALL_THRESHOLD_DP = 180f
     const val NARROW_TIMER_THRESHOLD_DP = 185f
@@ -21,6 +37,98 @@ object IslandOverlayLayoutPolicy {
 
     fun resolveExpandedWidthDp(profileExpandedWidthDp: Float): Float =
         profileExpandedWidthDp.coerceIn(MIN_EXPANDED_WIDTH_DP, MAX_EXPANDED_WIDTH_DP)
+
+    /**
+     * Computes snug camera-safe top clearance for Expanded Panels.
+     * Android's DisplayCutout.boundingRect already includes OS status-bar padding below the physical
+     * punch-hole lens (e.g. 40dp on OPPO A6 Pro where the camera ends ~28dp), so trimming 4dp when
+     * cutoutDetected avoids an oversized black forehead while still staying cleanly below the lens.
+     */
+    fun resolveExpandedTopClearanceDp(
+        cutoutDetected: Boolean,
+        cutoutBottomDp: Float,
+        expandedOffsetYDp: Float
+    ): Float {
+        val raw = if (cutoutDetected) {
+            cutoutBottomDp - expandedOffsetYDp - 4f
+        } else {
+            cutoutBottomDp - expandedOffsetYDp
+        }
+        return raw.coerceIn(12f, 36f)
+    }
+
+    /**
+     * Resolves the Expanded Panel height dynamically from the active panel's true tight content
+     * height + [topClearanceDp] + [EXPANDED_BOTTOM_PADDING_DP], rather than inflated static floors.
+     * Dragging the Height slider down (e.g. to 76dp) collapses every panel cleanly to its snug,
+     * non-clipping minimum without huge dead gaps; dragging higher grows smoothly to honor user height.
+     */
+    fun resolveExpandedHeightDp(
+        profileExpandedHeightDp: Float,
+        topClearanceDp: Float,
+        primaryItem: IslandItem?,
+        isReplyInputFocused: Boolean = false,
+        hasStudyPinRow: Boolean = false,
+        hasMultiTorch: Boolean = false,
+        calendarWeekMode: Boolean = false,
+        isQueueOpen: Boolean = false,
+        isLyricsEnabled: Boolean = false,
+        lyricsTwoLineMode: Boolean = false,
+        isSleepTimerMenuOpen: Boolean = false
+    ): Float {
+        val userH = profileExpandedHeightDp.coerceIn(MIN_EXPANDED_HEIGHT_DP, MAX_EXPANDED_HEIGHT_DP)
+        val chrome = topClearanceDp + EXPANDED_BOTTOM_PADDING_DP
+        return when (primaryItem) {
+            is NotificationIslandItem -> {
+                val newlineCount = primaryItem.messageText.count { it == '\n' }
+                val isShortSingleLine = !isReplyInputFocused &&
+                    newlineCount == 0 &&
+                    primaryItem.messageText.length <= 36
+                val isThreeLine = !isReplyInputFocused &&
+                    (newlineCount >= 2 || primaryItem.messageText.length > 82)
+                val contentDp = when {
+                    isReplyInputFocused -> 164f
+                    isShortSingleLine -> 118f
+                    isThreeLine -> 148f
+                    else -> 134f
+                }
+                max(userH, chrome + contentDp)
+            }
+            is QuickActionsIslandItem -> {
+                val contentDp = when {
+                    hasMultiTorch && hasStudyPinRow -> 234f
+                    hasMultiTorch -> 198f
+                    hasStudyPinRow -> 200f
+                    primaryItem.pageIndex == 2 -> if (calendarWeekMode) 218f else 194f
+                    else -> 164f
+                }
+                max(userH, chrome + contentDp)
+            }
+            is MediaIslandItem -> {
+                // Exact row sum: Header/Title/Artist (69) + Seekbar (24) + PlayDeck (48) + Bottom Vol/UtilityDock (32) + 3×5 gaps = 188dp
+                val baseMin = chrome + 188f
+                // Each drawer reserves its full maxStageHeight + 6dp inter-row gap so Row 4 (32dp) NEVER squishes!
+                val drawerExtra = when {
+                    isQueueOpen -> 112f
+                    isLyricsEnabled && lyricsTwoLineMode -> 114f
+                    isLyricsEnabled -> 88f
+                    isSleepTimerMenuOpen -> 38f
+                    else -> 0f
+                }
+                max(userH, baseMin) + drawerExtra
+            }
+            is AlarmRingingIslandItem -> max(userH, chrome + 114f)
+            is CallIslandItem -> max(userH, chrome + 94f)
+            is WalletPaymentIslandItem -> max(userH, chrome + 94f)
+            is TimerIslandItem -> max(userH, chrome + if (primaryItem.isPomodoro) 144f else 120f)
+            is NavigationIslandItem -> max(userH, chrome + 96f)
+            is DownloadProgressIslandItem -> max(userH, chrome + 104f)
+            is VnLiveActivityIslandItem -> max(userH, chrome + 104f)
+            is OtpIslandItem -> max(userH, chrome + 110f)
+            is ChargingIslandItem, is BluetoothIslandItem -> max(userH, chrome + 54f)
+            else -> max(userH, chrome + 118f)
+        }
+    }
 
     /**
      * Keeps the Expanded Width slider aligned with the active display's real logical width

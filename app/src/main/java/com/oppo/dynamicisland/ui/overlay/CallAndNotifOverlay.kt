@@ -504,51 +504,55 @@ internal fun ExpandedNotificationContent(
             .padding(top = topClearance, start = ExpandedHorizontalPadding, end = ExpandedHorizontalPadding, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // ToQGer Station Dispatch Header: [🚂 AppName] ──╪──╪──╪── ● Now (single timestamp, clear railway motif!)
-        Row(
+        // Keep Station Dispatch Header + Sender/Message tightly bonded so they never drift apart on taller panels
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            ChalkStationBoardBadge(
-                label = item.appName,
-                accent = accent,
-                icon = ChalkIcons.TrainBadge
-            )
-            ChalkRailDivider(
-                accent = accent,
-                modifier = Modifier.weight(1f)
-            )
+            // ToQGer Station Dispatch Header: [🚂 AppName] ──╪──╪──╪── ● Now (single timestamp, clear railway motif!)
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(5.5.dp)
-                        .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.85f))
+                ChalkStationBoardBadge(
+                    label = item.appName,
+                    accent = accent,
+                    icon = ChalkIcons.TrainBadge
                 )
-                Text(
-                    text = timeLabel,
-                    color = Color(0xFFD6D2CA),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    style = tabularTextStyle(),
-                    maxLines = 1,
-                    softWrap = false
+                ChalkRailDivider(
+                    accent = accent,
+                    modifier = Modifier.weight(1f)
                 )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(5.5.dp)
+                            .clip(CircleShape)
+                            .background(accent.copy(alpha = 0.85f))
+                    )
+                    Text(
+                        text = timeLabel,
+                        color = Color(0xFFD6D2CA),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        style = tabularTextStyle(),
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
-        }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .clickable { coordinator.openNotification(item) }
-                .padding(vertical = 2.dp),
-            verticalAlignment = Alignment.Top
-        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable { coordinator.openNotification(item) },
+                verticalAlignment = Alignment.Top
+            ) {
             Box(modifier = Modifier.size(44.dp)) {
                 Box(
                     modifier = Modifier
@@ -598,13 +602,13 @@ internal fun ExpandedNotificationContent(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     text = if (hidden) item.appName else item.senderTitle,
                     fontFamily = LocalIslandDisplayFontFamily.current,
                     color = Color(0xFFF2EFE9),
-                    fontSize = 17.5.sp,
-                    lineHeight = 22.sp,
+                    fontSize = 17.sp,
+                    lineHeight = 21.5.sp,
                     letterSpacing = 0.25.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -665,7 +669,7 @@ internal fun ExpandedNotificationContent(
                                 }
                             }
                         }
-                        .padding(start = 13.dp, end = 10.dp, top = 6.5.dp, bottom = 6.5.dp)
+                        .padding(start = 13.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
                 ) {
                     Text(
                         text = when {
@@ -675,11 +679,12 @@ internal fun ExpandedNotificationContent(
                         },
                         color = Color(0xFFF2EFE9),
                         fontSize = 12.2.sp,
-                        lineHeight = 16.5.sp,
+                        lineHeight = 15.5.sp,
                         maxLines = if (showReplyInput) 2 else 3,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+            }
             }
         }
 
