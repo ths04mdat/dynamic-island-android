@@ -1,4 +1,4 @@
-/* Dynamic Island v5.2.0 — Soft Pastel Bento 4-Tab Companion App, 9 Semantic Dialogs, Lockscreen, Bank App & ColorOS QS Shade */
+/* Dynamic Island v5.3.0 — Rainbow Line Chalk & Matte OLED 4-Tab Companion App, 9 Semantic Dialogs, Lockscreen, Bank App & ColorOS QS Shade */
 (function () {
   const DI = (window.DI = window.DI || {});
 
@@ -271,7 +271,7 @@
             </div>
             <div class="comp-title">${esc(tabTitles[st.appTab])}</div>
           </div>
-          <span class="tnum" style="font-size:9.5px;font-weight:700;color:${activeTabCol};background:${DI.themes.hexAlpha(activeTabCol, 0.16)};border-radius:999px;padding:2.5px 8px;white-space:nowrap;">v5.2.0 · 120Hz</span>
+          <span class="tnum" style="font-size:9.5px;font-weight:700;color:${activeTabCol};background:${DI.themes.hexAlpha(activeTabCol, 0.16)};border-radius:999px;padding:2.5px 8px;white-space:nowrap;">v5.3.0 · 120Hz</span>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div class="comp-sub" style="color:${activeTabCol};font-weight:600;">OPPO CPH2781</div>
@@ -336,7 +336,7 @@
             </div>
             <div class="c-row gap6" style="margin-top:5px;">
               <span class="c-zone-badge" style="--zb-c:${heroCol};">${esc(badgeTxt)}</span>
-              <span class="c-muted tnum">v5.2.0 • Soft Pastel Bento</span>
+              <span class="c-muted tnum">v5.3.0 • Rainbow Line Chalk</span>
             </div>
           </div>
           ${switchHtml(p.masterEnabled, 'toggle-master', '', heroCol)}
@@ -621,7 +621,7 @@
         ${accordionCard(4, 'openFull', pal.z7, s.secExpandedState, `${Math.round(prof.expandedWidthDp)}×${Math.round(prof.expandedHeightDp)} dp`, st.runtime.isExpanded ? s.btnCollapse : s.btnTestExpand, 'toggle-expand-preview', '', `
           ${sliderRow(s.offsetX, Math.round(prof.expandedOffsetXDp) + ' dp', prof.expandedOffsetXDp, -40, 40, 1, `cal:${profKey}:expandedOffsetXDp`, pal.z7)}
           ${sliderRow(s.offsetY, Math.round(prof.expandedOffsetYDp) + ' dp', prof.expandedOffsetYDp, 0, 72, 1, `cal:${profKey}:expandedOffsetYDp`, pal.z7)}
-          ${sliderRow(s.expandedWidth, Math.round(prof.expandedWidthDp) + ' dp', prof.expandedWidthDp, 140, 440, 2, `cal:${profKey}:expandedWidthDp`, pal.z7)}
+          ${sliderRow(s.expandedWidth, Math.round(Math.min(360, prof.expandedWidthDp)) + ' dp', Math.min(360, prof.expandedWidthDp), 140, 360, 2, `cal:${profKey}:expandedWidthDp`, pal.z7)}
           ${sliderRow(s.expandedHeight, Math.round(prof.expandedHeightDp) + ' dp', prof.expandedHeightDp, 76, 320, 2, `cal:${profKey}:expandedHeightDp`, pal.z7)}
           ${sliderRow(s.expandedCornerRadius, Math.round(prof.expandedCornerRadiusDp) + ' dp', prof.expandedCornerRadiusDp, 8, 48, 1, `cal:${profKey}:expandedCornerRadiusDp`, pal.z7)}
           <button type="button" class="c-outline-btn" style="--ob-c:${pal.z7};" data-cact="sync-idle-pos" data-val="${profKey}:expanded">${esc(s.copyFromIdle)}</button>
@@ -1560,7 +1560,7 @@
           break;
         }
         case 'copy-diag': {
-          const txt = `DynamicIsland v5.2.0 | Pack=${p.appColorPack} | Host=${p.overlayHostMode === 0 ? 'BANKING_SAFE' : 'FULL'} | Redacted=true`;
+          const txt = `DynamicIsland v5.3.0 | Pack=${p.appColorPack} | Host=${p.overlayHostMode === 0 ? 'BANKING_SAFE' : 'FULL'} | Redacted=true`;
           if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
           st.showToast('Copied redacted diagnostic log (12 entries) ✓');
           break;

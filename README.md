@@ -1,20 +1,29 @@
-# Dynamic Island for Android (`v5.2.0` — Soft Pastel Bento & Velvety OLED Edition)
+# Dynamic Island for Android (`v5.3.0` — Rainbow Line Chalk & Matte OLED Edition)
 
 [![Android CI](https://github.com/ths04mdat/dynamic-island-android/actions/workflows/android-ci.yml/badge.svg)](https://github.com/ths04mdat/dynamic-island-android/actions/workflows/android-ci.yml)
-[![Version](https://img.shields.io/badge/release-v5.2.0-89B4FA?style=flat)](https://github.com/ths04mdat/dynamic-island-android/releases/tag/v5.2.0)
+[![Version](https://img.shields.io/badge/release-v5.3.0-8ECAE6?style=flat)](https://github.com/ths04mdat/dynamic-island-android/releases/tag/v5.3.0)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0%20%2B%20Compose-CBA6F7?style=flat)](https://kotlinlang.org/)
 [![Android](https://img.shields.io/badge/Android-12%E2%80%9315%20(API%2031--35)-A6E3A1?style=flat)](https://developer.android.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F9E2AF?style=flat)](LICENSE)
 
-> **Languages:** **English** • [Tiếng Việt (README.vi.md)](README.vi.md)
+> **Languages:** **English** • [Tiếng Việt (README.vi.md)](README.vi.md) • [Design System (`DESIGN.md`)](DESIGN.md)
 
 A **native, zero-bloat, 120Hz Dynamic Island** built with **Kotlin 2.0 + Jetpack Compose + Material 3**, engineered from the ground up for centered and off-center punch-hole AMOLED Android devices (first-class tuning for **OPPO / OnePlus / Realme ColorOS 15** with Multi-OEM support for Samsung, Xiaomi, and Pixel).
 
-Unlike ad-heavy Play Store clones that drain battery and break strict banking apps, **Dynamic Island for Android** features a **Banking-Safe Dual-Mode Architecture** (runs smoothly with **zero Accessibility Service**), a **Music Studio** (synced lyrics, interactive play queue, vinyl split bubble), **Study & Deep Focus tools** (Pomodoro + Focus Mute, Google Calendar next-class countdown, Quick Study Pin), **6 curated 9-zone pastel palettes** (defaulting to **Catppuccin Mocha / Latte** + **IBM Plex Sans**), and **zero third-party network/analytics/ad SDKs** (`< 5 MB` signed R8 Release APK).
+Built on the **v5.2.0 Tactile Bento & 100% Opaque Matte OLED** foundation and elevated in **v5.3.0** into the **Chalk-on-Blackboard × ToQGer Rainbow Line** design language, **Dynamic Island for Android** features a **Banking-Safe Dual-Mode Architecture** (runs smoothly with **zero Accessibility Service**), **129 hand-drawn pure-vector Chalk Icons** (100% `<path>` — zero SVG `<filter>` / `feTurbulence` / `backdrop-filter`), a **Chalk + Train Express Music Studio**, **ToQGer Station Dispatch Notifications**, **true edge-to-edge full-width Expanded Panels** (escaping Android's 320dp `WRAP_CONTENT` dialog cap), **Study & Deep Focus tools**, **6 curated 9-zone pastel palettes** (defaulting to **Rainbow Line Chalk** + **Patrick Hand** / **Be Vietnam Pro** / **IBM Plex Sans**), and **zero third-party network/analytics/ad SDKs** (`< 5 MB` signed R8 Release APK).
 
 ---
 
 ## Highlights
+
+### v5.3.0 Rainbow Line Chalk & Matte OLED Design System
+- **100% Opaque Matte OLED Blackboard + Tactile Bento**: True `#000000` Island shell and `#0D0F12` / `#15181E` / `#1F242E` layered cards with dashed chalk borders (`drawWithContent`), `<= 4.5%` deterministic chalk dust (never over small text), 120Hz tactile mochi press physics, and zero blur/glass overdraw.
+- **129 Pure-Vector Chalk Icons (Single-Source 80/20 Pipeline)**: Authored in [`design-system/chalk-icons-catalog.json`](design-system/chalk-icons-catalog.json), validated with `scripts/validate_chalk_icons.mjs`, and compiled into `ChalkIcons.kt` (136 Android symbols, isolated `PathParser` per stroke) and `docs/js/icons.js` (125 Web keys) — 22.5% hero ToQGer Railway motifs + 77.5% crisp chalk system silhouettes.
+- **Vietnamese Display & Tabular Typography**: Bundled offline **Patrick Hand** (`>= 15sp` headers, station signs, song/sender titles, action labels) paired with **Be Vietnam Pro** / **IBM Plex Sans** (`tabularTextStyle()` enforcing `tnum` without falling back to system Roboto).
+- **ToQGer Station Dispatch & Full-Width Overlay Engine**:
+  - **4-Station Floating Bottom Dock** with bottom scrim, symmetric **ChalkSwitch** toggles, and **ChalkRailwaySlider** tracks with slanted sleepers & rainbow chalk progress.
+  - **Station Dispatch Notification Panel**: `[🚂 App] ──╪──╪──╪── ● Now` railway header, single timestamp, chalk-accented blackboard message ticket, and `Patrick Hand` action pills.
+  - **True Edge-to-Edge Expanded Width**: Custom `OverlayRootContainer` signals `View.MEASURED_STATE_TOO_SMALL` to escape Android `ViewRootImpl`'s 320dp (`config_prefDialogWidth`) `WRAP_CONTENT` cap, expanding smoothly up to full physical display width (`360dp` edge-to-edge on 1080p @ 480dpi phones, up to `440dp` on wider displays).
 
 ### Banking-Safe Dual-Mode Engine
 - **Banking-Safe Mode (Default — Zero Accessibility)**: Renders via `TYPE_APPLICATION_OVERLAY` + Android 15 `WindowContext` inside a silent foreground keep-alive host, keeping strict banking and ride-hailing apps (VietinBank, Techcombank, Vietcombank, Green SM, etc.) happy.
@@ -25,7 +34,7 @@ Unlike ad-heavy Play Store clones that drain battery and break strict banking ap
 ### Music Studio (Album-Synced & Zero Background Drain)
 - **Live Synced Lyrics (LRCLIB + Offline Disk Cache)**: 1-line or 2-line preview with `±0.5s` sync offset, eighth-note accents, 100-track offline disk cache (`< 500 KB`), tap-to-copy lyric line, and instant shutdown when collapsed.
 - **Interactive Play Queue & Multi-Session Switcher**: Browse and jump to upcoming Spotify / YouTube Music tracks right inside the Island, or switch between active audio apps (`SPOTIFY ▾`).
-- **Soft Controls & Sleep Timer**: Custom Spotify/YT Music-inspired Shuffle, Loop, Play/Pause, Heart/Like (`CustomAction`), volume bar, and gentle `15 / 30 / 45m / End of Track` Sleep Timer with 5-second audio fade-out.
+- **Chalk + Train Express Controls & Sleep Timer**: Hand-drawn railway transport icons (Locomotive Play, Semaphore Pause, Buffer-Stop Prev/Next, X-Switch Shuffle, Turnaround Loop Repeat + Patrick Hand `"1"`), clean matte inner button rims, rainbow railway seekbar, Heart/Like (`CustomAction`), volume rail, and gentle `15 / 30 / 45m / End of Track` Sleep Timer with 5-second audio fade-out.
 - **Spinning Vinyl Split Bubble & Grayscale App Fallback**: Smooth GPU-rotated album vinyl bubble in Split Island multitasking; local audio without album art renders a sleek **grayscale app icon** that blends cleanly into AMOLED black.
 
 ### Study & Deep Focus
@@ -61,11 +70,11 @@ flowchart TD
         COORD["IslandStateCoordinator\nP0..P4 Priorities • Split Dual • Deferred Queue\nBanking Auto-Resume • Charge Alert • Daily Stats"]
         PREFS["PreferencesRepository + SettingsBackupManager\nJetpack DataStore + SAF JSON Export/Import"]
         OEM["DeviceOemProfile + SafeSettingsManager\nMulti-OEM Cutout & Floating Mode • 3-Layer Safe Restore"]
-        THEME["9-Zone ColorPacks (6 Packs) + IBM Plex Sans (tnum)\n+ AppStrings / DeStrings (EN | VI | DE)"]
+        THEME["Rainbow Line Chalk + 6 9-Zone Packs\n129 ChalkIcons • Patrick Hand / Be Vietnam Pro / IBM Plex (tnum)"]
     end
 
     subgraph Services["3. Dual-Mode Overlay Engine"]
-        HOST["OverlayWindowHost\nBANKING_SAFE (WindowContext) | FULL_ACCESSIBILITY\nTrue removeView() • Ghost Mode • NFC Watcher • Lifecycle Sleep"]
+        HOST["OverlayWindowHost + OverlayRootContainer\nBANKING_SAFE (WindowContext) | FULL_ACCESSIBILITY\nEscapes 320dp Cap • True removeView() • Ghost Mode • NFC Watcher"]
         KEEP["IslandKeepAliveService (Default Host) & IslandQuickTileService"]
         ACC["IslandAccessibilityService (Optional Full Mode)"]
     end
@@ -114,7 +123,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install_to_oppo.ps1
 ---
 
 ## Documentation & Interactive Preview
-- **[Interactive Live Web Preview (`docs/index.html`)](https://ths04mdat.github.io/dynamic-island-android/)** — experience 100% of v4.4.4 states, effects, gestures, 6 Color Packs, fonts, 4-tab Settings App & all 9 Dialogs live in your browser (see [`docs/PREVIEW.md`](docs/PREVIEW.md))
+- **[Interactive Live Web Preview (`docs/index.html`)](https://ths04mdat.github.io/dynamic-island-android/)** — experience 100% of v5.3.0 Rainbow Line Chalk states, ToQGer Station Dispatch notifications, Chalk + Train Media Deck, 6 Color Packs, Patrick Hand / Be Vietnam Pro / IBM Plex fonts, 4-Station Companion App & all 9 Dialogs live offline in your browser (see [`docs/PREVIEW.md`](docs/PREVIEW.md) & [`docs/chalk-preview.html`](docs/chalk-preview.html))
+- [Rainbow Line Chalk Design System (`DESIGN.md`)](DESIGN.md)
 - [Vietnamese README (`README.vi.md`)](README.vi.md)
 - [Release Changelog (`CHANGELOG.md`)](CHANGELOG.md)
 - [Initial Architecture Spec (`docs/DESIGN.md`)](docs/DESIGN.md)

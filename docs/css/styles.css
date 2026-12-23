@@ -2050,12 +2050,91 @@ button {
 .di-pill.is-expanded::after {
   border: 1px dashed rgba(242, 239, 233, 0.11);
 }
-.ov-notif-body {
-  background: #12151B;
-  border-radius: 10px;
-  padding: 6px 9px;
-  margin-top: 5px;
+.ov-notif-dispatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.ov-rail-divider {
+  flex: 1;
+  min-width: 18px;
+  height: 9px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.ov-rail-divider::before {
+  content: "";
+  width: 100%;
+  border-top: 1.3px dashed color-mix(in srgb, var(--rail-c, #F2EFE9) 46%, transparent);
+}
+.ov-rail-divider::after {
+  content: "";
+  position: absolute;
+  inset: 1px 4px;
+  background: repeating-linear-gradient(
+    -72deg,
+    color-mix(in srgb, var(--rail-c, #F2EFE9) 40%, transparent) 0 1.4px,
+    transparent 1.4px 12px
+  );
+  pointer-events: none;
+}
+.ov-notif-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #D6D2CA;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ov-signal-dot {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.ov-notif-avatar-ring {
+  border-radius: 999px;
+  padding: 1.5px;
+  border: 1.2px dashed color-mix(in srgb, var(--nt-c, var(--z5)) 60%, transparent);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.ov-notif-sender {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.22;
+  letter-spacing: 0.015em;
   color: #F2EFE9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ov-notif-body {
+  background: #13171F;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-left: 3px solid color-mix(in srgb, var(--nt-c, var(--z5)) 85%, transparent);
+  border-radius: 12px;
+  padding: 6px 10px;
+  margin-top: 4px;
+  color: #F2EFE9;
+}
+.ov-pill-btn.ov-chalk-action {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  letter-spacing: 0.015em;
+  font-weight: 400;
+  background: #151922;
+  color: #F2EFE9;
+  border: 1.25px dashed color-mix(in srgb, var(--btn-c, var(--z5)) 56%, transparent);
+}
+.ov-pill-btn.ov-chalk-action.on {
+  background: var(--btn-c, var(--z5));
+  color: #111318;
+  border: 1px solid rgba(17, 19, 24, 0.22);
 }
 
 /* Chalk Dashed Switches */
@@ -2139,7 +2218,7 @@ input[type="range"].c-slider {
   border-style: dashed;
 }
 
-/* Pure Chalk + ToQGer Train Express Media Deck & Station Badges */
+/* Pure Chalk + ToQGer Train Express Media Deck (Clean Matte Inner Rims) & Station Badges */
 .ov-source-pill {
   display: inline-flex !important;
   align-items: center;
@@ -2148,42 +2227,51 @@ input[type="range"].c-slider {
   padding: 2.5px 8px !important;
 }
 .ov-art-btn {
-  border: 1.3px dashed rgba(242, 239, 233, 0.45) !important;
+  border: 1px solid color-mix(in srgb, var(--btn-c, rgba(242, 239, 233, 0.34)) 40%, transparent) !important;
   box-shadow: none !important;
 }
 .ov-play-halo {
-  background: #11141B !important;
-  border: 1.5px dashed color-mix(in srgb, var(--btn-c, #93E1D8) 70%, transparent) !important;
-  border-radius: 20px !important;
-  padding: 3.5px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
 }
 .ov-play-morph {
+  width: 48px !important;
+  height: 48px !important;
   background: #F2EFE9 !important;
-  border-radius: 16px !important;
+  border: 1px solid color-mix(in srgb, var(--btn-c, #93E1D8) 36%, transparent) !important;
+  border-radius: 24px !important;
   box-shadow: none !important;
 }
 .ov-play-morph.playing {
   background: var(--btn-c, #93E1D8) !important;
+  border-color: rgba(242, 239, 233, 0.24) !important;
+  border-radius: 17px !important;
 }
 .ov-transport-btn {
-  background: #141820 !important;
-  border: 1.25px dashed rgba(242, 239, 233, 0.34) !important;
+  background: #171B24 !important;
+  border: 1px solid rgba(242, 239, 233, 0.14) !important;
   border-radius: 15px !important;
 }
 .ov-soft-toggle {
-  background: #13161D !important;
-  border: 1.2px dashed rgba(242, 239, 233, 0.22) !important;
+  background: #141820 !important;
+  border: 1px solid rgba(242, 239, 233, 0.11) !important;
   border-radius: 14px !important;
 }
 .ov-soft-toggle.on {
   background: #1A202A !important;
-  border-color: color-mix(in srgb, var(--btn-c, #93E1D8) 68%, transparent) !important;
+  border-color: color-mix(in srgb, var(--btn-c, #93E1D8) 42%, transparent) !important;
 }
 .ov-close-player-btn,
 .ov-circle-btn,
-.ov-util-btn,
 .ov-mini-chip {
-  border: 1.1px dashed rgba(242, 239, 233, 0.26) !important;
+  border: 1px solid rgba(242, 239, 233, 0.14) !important;
+}
+.ov-util-btn {
+  border: 1px solid transparent !important;
+}
+.ov-util-btn.on {
+  border-color: color-mix(in srgb, var(--btn-c, #93E1D8) 36%, transparent) !important;
 }
 .c-ico-box {
   border: 1.1px dashed color-mix(in srgb, currentColor 38%, transparent) !important;
