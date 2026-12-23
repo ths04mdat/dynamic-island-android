@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,18 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.DashboardCustomize
-import androidx.compose.material.icons.rounded.FlashlightOn
-import androidx.compose.material.icons.rounded.HourglassTop
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.PauseCircleOutline
-import androidx.compose.material.icons.rounded.Screenshot
-import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -97,7 +87,7 @@ fun QuickControlsPickerDialog(
                         modifier = Modifier.weight(1f)
                     ) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.DashboardCustomize,
+                            icon = ChalkIcons.DashboardCustomize,
                             tint = ZoneTime,
                             size = 36.dp,
                             iconSize = 19.dp
@@ -216,7 +206,7 @@ fun QuickControlsPickerDialog(
                                     )
                                 } else {
                                     Icon(
-                                        imageVector = Icons.Rounded.Check,
+                                        imageVector = ChalkIcons.Check,
                                         contentDescription = null,
                                         tint = Color.Transparent,
                                         modifier = Modifier.size(12.dp)
@@ -243,14 +233,14 @@ private data class QuickControlMeta(
 private fun quickControlMeta(action: QuickControlAction): QuickControlMeta {
     val s = LocalIslandStrings.current
     return when (action) {
-        QuickControlAction.TORCH -> QuickControlMeta(Icons.Rounded.FlashlightOn, s.torchOff, s.quickControlTorchDesc, ZoneBright)
-        QuickControlAction.POMODORO -> QuickControlMeta(Icons.Rounded.SelfImprovement, s.pomodoroShort, s.quickControlPomodoroDesc, ZoneTime)
-        QuickControlAction.TIMER_5M -> QuickControlMeta(Icons.Rounded.HourglassTop, s.timer5mShort, s.quickControlTimer5mDesc, ZoneTime)
-        QuickControlAction.CALCULATOR -> QuickControlMeta(Icons.Rounded.Calculate, s.calculatorShort, s.quickControlCalcDesc, ZoneSystem)
-        QuickControlAction.ALARM -> QuickControlMeta(Icons.Rounded.Alarm, s.alarmShort, s.quickControlAlarmDesc, ZoneWeather)
-        QuickControlAction.BANKING_PAUSE -> QuickControlMeta(Icons.Rounded.PauseCircleOutline, s.bankingPauseShort, s.quickControlBankDesc, ZoneEnergy)
-        QuickControlAction.SLEEP_TIMER -> QuickControlMeta(Icons.Rounded.Bedtime, s.sleepTileShort, s.quickControlSleepDesc, ZoneStyle)
-        QuickControlAction.SCREENSHOT -> QuickControlMeta(Icons.Rounded.Screenshot, s.screenshot, s.quickControlShotDesc, ZoneSystem)
-        QuickControlAction.LOCK_SCREEN -> QuickControlMeta(Icons.Rounded.Lock, s.lockScreenBtn, s.quickControlLockDesc, ZoneSystem)
+        QuickControlAction.TORCH -> QuickControlMeta(ChalkIcons.FlashlightOn, s.torchOff, s.quickControlTorchDesc, ZoneBright)
+        QuickControlAction.POMODORO -> QuickControlMeta(ChalkIcons.SelfImprovement, s.pomodoroShort, s.quickControlPomodoroDesc, ZoneTime)
+        QuickControlAction.TIMER_5M -> QuickControlMeta(ChalkIcons.HourglassTop, s.timer5mShort, s.quickControlTimer5mDesc, ZoneTime)
+        QuickControlAction.CALCULATOR -> QuickControlMeta(ChalkIcons.Calculate, s.calculatorShort, s.quickControlCalcDesc, ZoneSystem)
+        QuickControlAction.ALARM -> QuickControlMeta(ChalkIcons.Alarm, s.alarmShort, s.quickControlAlarmDesc, ZoneWeather)
+        QuickControlAction.BANKING_PAUSE -> QuickControlMeta(ChalkIcons.PauseCircleOutline, s.bankingPauseShort, s.quickControlBankDesc, ZoneEnergy)
+        QuickControlAction.SLEEP_TIMER -> QuickControlMeta(ChalkIcons.Bedtime, s.sleepTileShort, s.quickControlSleepDesc, ZoneStyle)
+        QuickControlAction.SCREENSHOT -> QuickControlMeta(ChalkIcons.Screenshot, s.screenshot, s.quickControlShotDesc, ZoneSystem)
+        QuickControlAction.LOCK_SCREEN -> QuickControlMeta(ChalkIcons.Lock, s.lockScreenBtn, s.quickControlLockDesc, ZoneSystem)
     }
 }

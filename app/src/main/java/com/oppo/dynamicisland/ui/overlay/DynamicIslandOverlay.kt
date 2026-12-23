@@ -92,6 +92,10 @@ import com.oppo.dynamicisland.core.model.isSystemConfigAlert
 import com.oppo.dynamicisland.ui.theme.IslandZonePalette
 import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.blendColor
+import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
+import com.oppo.dynamicisland.ui.theme.chalkDustOverlay
 import com.oppo.dynamicisland.ui.theme.deriveZoneAmbientPair
 import com.oppo.dynamicisland.ui.theme.rainbowSpectrum
 import com.oppo.dynamicisland.ui.theme.resolveFontFamily
@@ -150,6 +154,19 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
         val activeIdleH = profile.idleHeightDp
         val activeIdleCorner = profile.idleCornerRadiusDp
 
+        // Smart top clearance inside Expanded Panel: automatically adapts per Home / Lock offset!
+        val cutoutBottomDp = if (cal.cutoutDetected && cal.cutoutHeightPx > 0) {
+            (cal.cutoutTopPx + cal.cutoutHeightPx) / density
+        } else {
+            profile.idleOffsetYDp + activeIdleH
+        }
+        val expandedTopClearanceDp = IslandOverlayLayoutPolicy.resolveExpandedTopClearanceDp(
+            cutoutDetected = cal.cutoutDetected && cal.cutoutHeightPx > 0,
+            cutoutBottomDp = cutoutBottomDp,
+            expandedOffsetYDp = profile.expandedOffsetYDp
+        )
+        val expandedTopClearance: Dp = expandedTopClearanceDp.dp
+
         val targetWidth: Dp
         val targetHeight: Dp
         val targetCorner: Dp
@@ -198,47 +215,27 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                     targetHeight = profile.systemHeightDp.coerceIn(26f, 68f).dp
                     targetCorner = (targetHeight.value / 2f).coerceAtLeast(16f).dp
                 } else {
-                    targetWidth = profile.notifWidthDp.coerceIn(100f, 356f).dp
+                    targetWidth = profile.notifWidthDp.coerceIn(100f, IslandOverlayLayoutPolicy.MAX_NOTIF_WIDTH_DP).dp
                     targetHeight = profile.notifHeightDp.coerceIn(26f, 96f).dp
                     targetCorner = (targetHeight.value / 2f).coerceAtLeast(18f).dp
                 }
             }
             IslandDisplayMode.EXPANDED -> {
-                targetWidth = profile.expandedWidthDp.coerceIn(140f, 356f).dp
-                val userExpandedH = profile.expandedHeightDp.coerceIn(76f, 340f)
-                targetHeight = when (val p = state.primaryItem) {
-                    is NotificationIslandItem -> max(userExpandedH, if (state.isReplyInputFocused) 222f else 174f).dp
-                    is QuickActionsIslandItem -> {
-                        val hasStudyPinRow = p.pageIndex == 0 && prefs.quickStudyPinEnabled
-                        val hasMultiTorch = p.pageIndex == 0 && state.isTorchOn && state.torchMaxLevel > 1
-                        val minQuickH = when {
-                            hasMultiTorch && hasStudyPinRow -> 322f
-                            hasMultiTorch -> 292f
-                            hasStudyPinRow -> 290f
-                            p.pageIndex == 2 -> if (state.calendarWeekMode) 296f else 272f
-                            else -> 256f
-                        }
-                        max(userExpandedH, minQuickH).dp
-                    }
-                    is MediaIslandItem -> {
-                        val minMediaH = when {
-                            state.isQueueOpen -> max(userExpandedH + 122f, 356f)
-                            state.isLyricsEnabled && prefs.lyricsTwoLineMode -> max(userExpandedH + 124f, 364f)
-                            state.isLyricsEnabled -> max(userExpandedH + 86f, 324f)
-                            state.isSleepTimerMenuOpen -> max(userExpandedH + 56f, 296f)
-                            else -> max(userExpandedH, 254f)
-                        }
-                        minMediaH.dp
-                    }
-                    is AlarmRingingIslandItem -> max(userExpandedH, 186f).dp
-                    is CallIslandItem -> max(userExpandedH, 208f).dp
-                    is WalletPaymentIslandItem -> max(userExpandedH, 174f).dp
-                    is TimerIslandItem -> max(userExpandedH, if (p.isPomodoro) 206f else 178f).dp
-                    is NavigationIslandItem -> max(userExpandedH, 172f).dp
-                    is DownloadProgressIslandItem -> max(userExpandedH, 168f).dp
-                    is ChargingIslandItem, is BluetoothIslandItem -> max(userExpandedH, 156f).dp
-                    else -> max(userExpandedH, 248f).dp
-                }
+                targetWidth = IslandOverlayLayoutPolicy.resolveExpandedWidthDp(profile.expandedWidthDp).dp
+                val quickPage = (state.primaryItem as? QuickActionsIslandItem)?.pageIndex
+                targetHeight = IslandOverlayLayoutPolicy.resolveExpandedHeightDp(
+                    profileExpandedHeightDp = profile.expandedHeightDp,
+                    topClearanceDp = expandedTopClearanceDp,
+                    primaryItem = state.primaryItem,
+                    isReplyInputFocused = state.isReplyInputFocused,
+                    hasStudyPinRow = quickPage == 0 && prefs.quickStudyPinEnabled,
+                    hasMultiTorch = quickPage == 0 && state.isTorchOn && state.torchMaxLevel > 1,
+                    calendarWeekMode = state.calendarWeekMode,
+                    isQueueOpen = state.isQueueOpen,
+                    isLyricsEnabled = state.isLyricsEnabled,
+                    lyricsTwoLineMode = prefs.lyricsTwoLineMode,
+                    isSleepTimerMenuOpen = state.isSleepTimerMenuOpen
+                ).dp
                 targetCorner = profile.expandedCornerRadiusDp.coerceIn(8f, 48f).dp
             }
         }
@@ -254,14 +251,6 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
             targetWidth < 140.dp -> 11.dp
             else -> 14.dp
         }
-
-        // Smart top clearance inside Expanded Panel: automatically adapts per Home / Lock offset!
-        val cutoutBottomDp = if (cal.cutoutDetected && cal.cutoutHeightPx > 0) {
-            (cal.cutoutTopPx + cal.cutoutHeightPx) / density
-        } else {
-            profile.idleOffsetYDp + activeIdleH
-        }
-        val expandedTopClearance: Dp = (cutoutBottomDp - profile.expandedOffsetYDp + 8f).coerceIn(14f, 50f).dp
 
         // Silky, non-bouncy Fluid Motion physics: critically-damped glide on expand/panel, crisp smooth morph on pills
         val damping = cal.springDamping.coerceIn(0.70f, 1.0f)
@@ -428,7 +417,7 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                 }
             }
 
-            // Primary Dynamic Island Pill / Panel
+            // Primary Dynamic Island Pill / Panel (Matte OLED Blackboard + Chalk Dashed Seam)
             Box(
                 modifier = Modifier
                     .width(animatedWidth)
@@ -467,40 +456,22 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                                 }
                             } else {
                                 val resolvedWidth = when {
-                                    isPureIdleVisual -> idleBorderWidth
-                                    (state.primaryItem is ChargingIslandItem && prefs.superVoocEffectEnabled) ||
-                                        state.primaryItem is CallIslandItem ||
-                                        state.primaryItem is AlarmRingingIslandItem ||
-                                        state.primaryItem is WalletPaymentIslandItem ||
-                                        isExpandedNow -> 1.15.dp
-                                    else -> 0.9.dp
+                                    isExpandedNow -> TactileSurfaceTokens.CHALK_STROKE_DP.dp
+                                    isPureIdleVisual -> idleBorderWidth.coerceAtLeast(1.0.dp)
+                                    else -> 1.1.dp
                                 }
-                                val idleHighlightWhite = (0.14f + idleBorderBrightness * 0.36f).coerceIn(0.14f, 0.50f)
-                                Modifier.border(
-                                    width = resolvedWidth,
-                                    brush = Brush.linearGradient(
-                                        colors = when {
-                                            isExpandedNow -> listOf(
-                                                Color.White.copy(alpha = 0.28f),
-                                                borderColor.copy(alpha = 0.72f),
-                                                Color.White.copy(alpha = 0.08f),
-                                                borderColor.copy(alpha = 0.42f)
-                                            )
-                                            isPureIdleVisual -> listOf(
-                                                borderColor,
-                                                Color.White.copy(alpha = idleHighlightWhite),
-                                                borderColor.copy(alpha = (idleBorderBrightness * 0.65f).coerceIn(0.10f, 1f)),
-                                                borderColor
-                                            )
-                                            else -> listOf(
-                                                borderColor,
-                                                Color.White.copy(alpha = 0.16f),
-                                                borderColor.copy(alpha = 0.34f),
-                                                borderColor
-                                            )
-                                        }
-                                    ),
-                                    shape = shape
+                                val chalkBorderColor = when {
+                                    isExpandedNow -> borderColor.copy(alpha = 0.56f)
+                                    isPureIdleVisual -> borderColor.copy(alpha = idleBorderBrightness.coerceIn(0.24f, 1f))
+                                    else -> borderColor.copy(alpha = 0.50f)
+                                }
+                                Modifier.chalkDashedBorder(
+                                    color = chalkBorderColor,
+                                    cornerRadius = animatedCorner,
+                                    strokeWidth = resolvedWidth,
+                                    dashOn = if (isExpandedNow) TactileSurfaceTokens.CHALK_DASH_ON_DP.dp else 2.6.dp,
+                                    dashOff = if (isExpandedNow) TactileSurfaceTokens.CHALK_DASH_OFF_DP.dp else 2.8.dp,
+                                    innerSeamColor = if (isExpandedNow) Color(0xFFF2EFE9).copy(alpha = 0.11f) else null
                                 )
                             }
                         } else {
@@ -561,6 +532,13 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                             secondaryGlow = ambientColor2,
                             intensity = prefs.ambientGlowIntensity,
                             blendTopCutout = profile.expandedOffsetYDp < (cutoutBottomDp - 4f)
+                        )
+                    }
+                    if (isExpandedNow) {
+                        Spacer(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .chalkDustOverlay(alpha = 0.04f, tint = Color(0xFFF2EFE9))
                         )
                     }
 

@@ -89,29 +89,29 @@
         }
         break;
       case 'EXPANDED': {
-        w = Math.min(348, Math.max(140, prof.expandedWidthDp));
+        w = Math.min(360, Math.max(140, prof.expandedWidthDp));
         const baseH = Math.min(340, Math.max(76, prof.expandedHeightDp));
         const item = disp.primary;
-        if (item?.type === 'notification') h = Math.max(baseH, r.isReplyInputOpen ? 226 : 176);
+        if (item?.type === 'notification') h = Math.max(baseH, r.isReplyInputOpen ? 204 : 172);
         else if (item?.type === 'quick_actions') {
           const hasPin = item.pageIndex === 0 && p.quickStudyPinEnabled;
           const hasTorch = item.pageIndex === 0 && r.isTorchOn;
-          const minQ = (hasTorch && hasPin) ? 324 : (hasTorch ? 294 : (hasPin ? 292 : (item.pageIndex === 2 ? (r.calendarWeekMode ? 304 : 278) : 256)));
+          const minQ = (hasTorch && hasPin) ? 274 : (hasTorch ? 238 : (hasPin ? 240 : (item.pageIndex === 2 ? (r.calendarWeekMode ? 258 : 234) : 204)));
           h = Math.max(baseH, minQ);
         } else if (item?.type === 'media') {
-          const minM = r.isQueueOpen ? Math.max(baseH + 120, 358)
-            : (r.isLyricsEnabled && p.lyricsTwoLineMode ? Math.max(baseH + 122, 366)
-            : (r.isLyricsEnabled ? Math.max(baseH + 84, 326)
-            : (r.isSleepTimerMenuOpen ? Math.max(baseH + 54, 298) : Math.max(baseH, 254))));
-          h = minM;
-        } else if (item?.type === 'alarm') h = Math.max(baseH, 188);
-        else if (item?.type === 'call') h = Math.max(baseH, 208);
-        else if (item?.type === 'wallet') h = Math.max(baseH, 174);
-        else if (item?.type === 'timer') h = Math.max(baseH, item.isPomodoro ? 206 : 178);
-        else if (item?.type === 'nav') h = Math.max(baseH, 174);
-        else if (item?.type === 'vn_live') h = Math.max(baseH, 184);
-        else if (item?.type === 'download') h = Math.max(baseH, 168);
-        else h = Math.max(baseH, 158);
+          const baseM = Math.max(baseH, 228);
+          h = r.isQueueOpen ? baseM + 112
+            : (r.isLyricsEnabled && p.lyricsTwoLineMode ? baseM + 114
+            : (r.isLyricsEnabled ? baseM + 88
+            : (r.isSleepTimerMenuOpen ? baseM + 38 : baseM)));
+        } else if (item?.type === 'alarm') h = Math.max(baseH, 154);
+        else if (item?.type === 'call') h = Math.max(baseH, 134);
+        else if (item?.type === 'wallet') h = Math.max(baseH, 134);
+        else if (item?.type === 'timer') h = Math.max(baseH, item.isPomodoro ? 184 : 160);
+        else if (item?.type === 'nav') h = Math.max(baseH, 136);
+        else if (item?.type === 'vn_live') h = Math.max(baseH, 144);
+        else if (item?.type === 'download') h = Math.max(baseH, 144);
+        else h = Math.max(baseH, 94);
         rad = Math.min(48, Math.max(8, prof.expandedCornerRadiusDp));
         ox = prof.expandedOffsetXDp; oy = prof.expandedOffsetYDp;
         break;
@@ -531,11 +531,11 @@
 
     return `<div class="ov-exp-col">
       <div class="ov-media-top">
-        <button type="button" class="ov-art-btn" data-action="open-media-app" style="border-color:${DI.themes.hexAlpha(acc, 0.36)};">${artHtml}</button>
+        <button type="button" class="ov-art-btn" data-action="open-media-app" style="--btn-c:${acc};border-color:${DI.themes.hexAlpha(acc, 0.36)};">${artHtml}</button>
         <div class="ov-media-info">
           <div class="ov-media-strip">
             <div class="ov-row gap4">
-              <button type="button" class="ov-source-pill" data-action="cycle-media" style="color:${acc};background:${DI.themes.hexAlpha(acc, 0.16)};border-color:${DI.themes.hexAlpha(acc, 0.38)};">${esc(item.appName)} ▾</button>
+              <button type="button" class="ov-source-pill" data-action="cycle-media" style="color:${acc};background:#141820;border-color:${DI.themes.hexAlpha(acc, 0.56)};">${DI.icons.icon('trainBadge', 11, acc)}<span>${esc(item.appName)} ▾</span></button>
               ${visualizerHtml(item.isPlaying, acc, p.powerMode, true)}
             </div>
             <div class="ov-row gap4">
@@ -659,25 +659,28 @@
     </div>`;
   }
 
-  // --- Expanded Smart Notification (v5.1.0 Streamlined Capsule Style) ---
+  // --- Expanded Smart Notification (v5.3.0 ToQGer Station Dispatch + Chalk Blackboard Ticket) ---
   function renderExpandedNotif(item, maskLocked, z, s) {
     const st = DI.state;
     const p = st.prefs;
     const r = st.runtime;
+    const acc = item.accentColor || z.z5;
     const hidden = item.forceMaskAlways || (maskLocked && item.isSensitive);
     const bodyText = item.forceMaskAlways ? s.sensitiveNotifAppLockBody : (hidden ? s.sensitiveNotifLockedBody : item.messageText);
     const nowLabel = p.appLanguage === 'vi' ? 'Vừa xong' : (p.appLanguage === 'de-DE' ? 'Jetzt' : 'Now');
 
     return `<div class="ov-exp-col">
+      <div class="ov-notif-dispatch">
+        <span class="ov-source-pill" style="color:${acc};background:#141820;border-color:${DI.themes.hexAlpha(acc, 0.56)};">${DI.icons.icon('trainBadge', 11, acc)}<span>${esc(item.appName)}</span></span>
+        <span class="ov-rail-divider" style="--rail-c:${acc};"></span>
+        <span class="ov-notif-time"><i class="ov-signal-dot" style="background:${DI.themes.hexAlpha(acc, 0.85)};"></i><span class="tnum">${esc(nowLabel)}</span></span>
+      </div>
       <div class="ov-exp-hdr top" data-action="notif-open" style="cursor:pointer;">
         <div class="ov-row gap10 flex1 minw0 top">
-          ${DI.icons.appBadgeHtml(item.sourcePackage, 40, false)}
+          <span class="ov-notif-avatar-ring" style="--nt-c:${acc};">${DI.icons.appBadgeHtml(item.sourcePackage, 38, false)}</span>
           <div class="minw0 flex1">
-            <div class="ov-row between gap6">
-              <span class="ov-h-title">${esc(hidden ? item.appName : item.senderTitle)}</span>
-              <span style="color:rgba(255,255,255,0.55);font-size:10.5px;font-weight:600;white-space:nowrap;">${esc(nowLabel)}</span>
-            </div>
-            <div class="ov-notif-body">${esc(bodyText)}</div>
+            <span class="ov-notif-sender">${esc(hidden ? item.appName : item.senderTitle)}</span>
+            <div class="ov-notif-body" style="--nt-c:${acc};">${esc(bodyText)}</div>
           </div>
         </div>
       </div>
@@ -694,8 +697,8 @@
       ` : `
         <div class="ov-btn-row">
           ${(!hidden && item.otpCode && p.smartOtpCopyEnabled) ? `<button type="button" class="ov-solid-btn flex1 tnum" style="background:${z.z6};color:${z.onPrimary};" data-action="otp-copy" data-val="${esc(item.otpCode)}">${DI.icons.icon('copy', 14, z.onPrimary)}<span>${esc(s.otpCopyBtn(item.otpCode))}</span></button>` : ''}
-          ${(item.canDirectReply && !hidden) ? `<button type="button" class="ov-pill-btn on flex1" style="--btn-c:${z.z5};" data-action="notif-reply-open">${DI.icons.icon('reply', 14, z.z5)}<span>${esc(s.quickReply)}</span></button>` : ''}
-          <button type="button" class="ov-pill-btn flex1" style="--btn-c:${z.z5};" data-action="notif-mark-read">${DI.icons.icon('doneAll', 14, '#FFF')}<span>${esc(s.markRead)}</span></button>
+          ${(item.canDirectReply && !hidden) ? `<button type="button" class="ov-pill-btn ov-chalk-action on flex1" style="--btn-c:${z.z5};" data-action="notif-reply-open">${DI.icons.icon('reply', 15, '#111318')}<span>${esc(s.quickReply)}</span></button>` : ''}
+          <button type="button" class="ov-pill-btn ov-chalk-action flex1" style="--btn-c:${z.z5};" data-action="notif-mark-read">${DI.icons.icon('doneAll', 15, z.z5)}<span>${esc(s.markRead)}</span></button>
         </div>
       `}
     </div>`;
@@ -1262,17 +1265,20 @@
     pill.style.borderColor = m.borderCol;
     pill.classList.toggle('is-expanded', disp.displayMode === 'EXPANDED');
 
-    // Static GPU Ambient Glow inside Expanded Panel
+    // Static Velvety Matte OLED Backdrop inside Expanded Panel (matches Android v5.2.0 AmbientPanelBackdrop)
     if (disp.displayMode === 'EXPANDED' && p.ambientAlbumGlowEnabled) {
       const [amb1, amb2] = resolveAmbientColors(disp.primary, z);
       const inten = Math.max(0.25, Math.min(1.5, p.ambientGlowIntensity || 1));
       ambient.style.opacity = '1';
       ambient.style.background = `
-        linear-gradient(to bottom, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.45) 14%, transparent 28%),
-        radial-gradient(circle at 20% 34%, ${DI.themes.hexAlpha(amb1, Math.min(0.9, 0.56 * inten))} 0%, ${DI.themes.hexAlpha(amb2, Math.min(0.7, 0.30 * inten))} 45%, transparent 85%),
-        radial-gradient(circle at 84% 84%, ${DI.themes.hexAlpha(amb2, Math.min(0.85, 0.50 * inten))} 0%, ${DI.themes.hexAlpha(amb1, Math.min(0.5, 0.16 * inten))} 42%, transparent 78%),
+        linear-gradient(to bottom, #000000 0%, rgba(0,0,0,0.60) 12%, transparent 24%),
+        radial-gradient(circle at 22% 36%, ${DI.themes.hexAlpha(amb1, Math.min(0.40, 0.28 * inten))} 0%, ${DI.themes.hexAlpha(amb2, Math.min(0.24, 0.14 * inten))} 45%, transparent 88%),
+        radial-gradient(circle at 82% 84%, ${DI.themes.hexAlpha(amb2, Math.min(0.28, 0.18 * inten))} 0%, transparent 78%),
         ${z.overlayExpandedBg}
       `;
+    } else if (disp.displayMode === 'EXPANDED') {
+      ambient.style.opacity = '1';
+      ambient.style.background = z.overlayExpandedBg;
     } else {
       ambient.style.opacity = '0';
     }

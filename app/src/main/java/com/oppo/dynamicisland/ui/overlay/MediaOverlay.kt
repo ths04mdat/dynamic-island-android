@@ -1,5 +1,11 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+import com.oppo.dynamicisland.ui.screens.ChalkRailwaySlider
+import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -35,22 +41,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.BatteryStd
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Lyrics
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -86,7 +76,11 @@ import com.oppo.dynamicisland.core.model.MediaIslandItem
 import com.oppo.dynamicisland.core.model.MediaSessionSummary
 import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.core.model.SleepTimerMode
+import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.blendColor
+import com.oppo.dynamicisland.ui.theme.tactilePressClickable
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -150,7 +144,7 @@ internal fun CompactMediaContent(
                         )
                     }
                     else -> {
-                        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(13.dp))
+                        Icon(ChalkIcons.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(13.dp))
                     }
                 }
             }
@@ -188,7 +182,12 @@ internal fun ExpandedMediaContent(
     powerMode: PowerMode
 ) {
     val s = LocalIslandStrings.current
+    val overlayZones = LocalIslandZoneColors.current
     val accent = Color(item.accentColor)
+    val mediaTokens = TactileSurfaceTokens.resolve(overlayZones, accent)
+    val mediaContainerBg = TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.11f)
+    val mediaChipBg = TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.18f)
+    val mediaChipBorder = blendColor(overlayZones.overlayExpandedBg, accent, 0.42f)
     val controls = coordinator.quickControls
     var volumeFrac by remember { mutableFloatStateOf(controls.getMediaVolumeFraction()) }
     var lastNonZeroVolume by remember { mutableFloatStateOf(volumeFrac.coerceAtLeast(0.45f)) }
@@ -217,7 +216,7 @@ internal fun ExpandedMediaContent(
         }
     }
 
-    val artShape = RoundedCornerShape(18.dp)
+    val artShape = RoundedCornerShape(20.dp)
     val hasMultiSession = availableMediaSessions.size > 1
     val safeMarqueeVel = marqueeSpeedDp.coerceIn(18f, 60f)
 
@@ -227,31 +226,28 @@ internal fun ExpandedMediaContent(
             .padding(top = topClearance, start = 16.dp, end = 16.dp, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // ROW 1 (v5.0.0 Soft Liquid Glass Music Studio):
-        // Left: Luminous 58dp Album Art with directional specular glass border & subtle outer halo
-        // Right: Unified frosted source + status capsule row, crisp 15sp title & soft artist line
+        // ROW 1 (Obsidian Matte OLED + Album-Art Tonal Music Studio):
+        // Left: 58dp Album Art with crisp matte hardware hairline border
+        // Right: Opaque album-tinted source & battery chips, crisp 15sp title & artist line
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(58.dp)
+                    .size(54.dp)
                     .clip(artShape)
                     .background(
-                        if (item.albumArt == null && item.appIcon != null) Color.White.copy(alpha = 0.08f)
-                        else accent.copy(alpha = 0.22f)
+                        if (item.albumArt == null && item.appIcon != null) mediaTokens.matteOverlayTile
+                        else mediaChipBg
                     )
                     .border(
                         width = 1.dp,
-                        brush = Brush.linearGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = 0.40f),
-                                if (item.albumArt == null && item.appIcon != null) Color.White.copy(alpha = 0.18f)
-                                else accent.copy(alpha = 0.52f),
-                                Color.White.copy(alpha = 0.08f)
-                            )
-                        ),
+                        color = if (item.albumArt == null && item.appIcon != null) {
+                            Color(0xFFF2EFE9).copy(alpha = 0.16f)
+                        } else {
+                            accent.copy(alpha = 0.34f)
+                        },
                         shape = artShape
                     )
                     .clickable { coordinator.openCurrentMediaAppFromPanel() },
@@ -279,7 +275,7 @@ internal fun ExpandedMediaContent(
                         )
                     }
                     else -> {
-                        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(26.dp))
+                        Icon(ChalkIcons.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(26.dp))
                     }
                 }
             }
@@ -300,37 +296,12 @@ internal fun ExpandedMediaContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            accent.copy(alpha = if (hasMultiSession) 0.24f else 0.16f),
-                                            accent.copy(alpha = if (hasMultiSession) 0.12f else 0.08f)
-                                        )
-                                    )
-                                )
-                                .border(0.75.dp, accent.copy(alpha = 0.42f), RoundedCornerShape(10.dp))
-                                .then(
-                                    if (hasMultiSession) {
-                                        Modifier.clickable { coordinator.cycleNextMediaSession() }
-                                    } else {
-                                        Modifier
-                                    }
-                                )
-                                .padding(horizontal = 7.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = if (hasMultiSession) "${item.appName} ▾" else item.appName,
-                                color = accent,
-                                fontSize = 8.8.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.45.sp,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
+                        ChalkStationBoardBadge(
+                            label = if (hasMultiSession) "${item.appName} ▾" else item.appName,
+                            accent = accent,
+                            icon = ChalkIcons.TrainBadge,
+                            onClick = if (hasMultiSession) { { coordinator.cycleNextMediaSession() } } else null
+                        )
                         BatteryFriendlyVisualizerBars(
                             active = item.isPlaying && isScreenOn,
                             powerMode = powerMode,
@@ -354,14 +325,14 @@ internal fun ExpandedMediaContent(
                         }
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(accent.copy(alpha = 0.15f))
-                                .border(0.7.dp, accent.copy(alpha = 0.36f), RoundedCornerShape(10.dp))
-                                .padding(horizontal = 5.5.dp, vertical = 2.dp),
+                                .clip(CircleShape)
+                                .background(Color(0xFF141820))
+                                .border(0.85.dp, accent.copy(alpha = 0.30f), CircleShape)
+                                .padding(horizontal = 6.5.dp, vertical = 2.5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = if (isCharging) Icons.Rounded.Bolt else Icons.Rounded.BatteryStd,
+                                imageVector = if (isCharging) ChalkIcons.Bolt else ChalkIcons.BatteryStd,
                                 contentDescription = null,
                                 tint = accent,
                                 modifier = Modifier.size(10.5.dp)
@@ -371,14 +342,14 @@ internal fun ExpandedMediaContent(
                                 text = "$batteryPct%",
                                 color = accent,
                                 fontSize = 9.2.sp,
-                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                style = tabularTextStyle(),
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 softWrap = false
                             )
                         }
                         FrostedCircleIconButton(
-                            icon = Icons.Rounded.Settings,
+                            icon = ChalkIcons.Settings,
                             tint = accent,
                             size = 24.dp,
                             iconSize = 13.dp,
@@ -389,13 +360,14 @@ internal fun ExpandedMediaContent(
                     }
                 }
 
-                // Full-width Song Title & Artist with crisp hierarchy & customizable Marquee speed
+                // Full-width Song Title (Patrick Hand chalk display) & Artist with customizable Marquee speed
                 Text(
                     text = item.title,
-                    color = Color.White,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.2).sp,
+                    fontFamily = LocalIslandDisplayFontFamily.current,
+                    color = Color(0xFFF2EFE9),
+                    fontSize = 18.sp,
+                    lineHeight = 23.sp,
+                    letterSpacing = 0.25.sp,
                     maxLines = 1,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -489,16 +461,16 @@ internal fun ExpandedMediaContent(
                 text = formatTime(livePositionMs),
                 color = Color.White.copy(alpha = 0.78f),
                 fontSize = 10.5.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                style = tabularTextStyle()
             )
-            Spacer(modifier = Modifier.width(9.dp))
-            SlimDraggableBar(
-                fraction = seekFraction,
-                activeColor = accent,
-                trackHeightDp = 7.dp,
-                thumbRadiusDp = 7.2.dp,
-                modifier = Modifier.weight(1f).height(26.dp),
-                onFractionChange = { newFrac ->
+            Spacer(modifier = Modifier.width(8.dp))
+            ChalkRailwaySlider(
+                value = seekFraction,
+                valueRange = 0f..1f,
+                accent = accent,
+                rainbowTrack = true,
+                modifier = Modifier.weight(1f).height(24.dp),
+                onValueChange = { newFrac ->
                     coordinator.notifyExpandedUserInteraction()
                     if (durationSafe > 0L) {
                         val targetMs = (newFrac * durationSafe).toLong()
@@ -507,12 +479,12 @@ internal fun ExpandedMediaContent(
                     }
                 }
             )
-            Spacer(modifier = Modifier.width(9.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = formatTime(durationSafe),
                 color = Color.White.copy(alpha = 0.78f),
                 fontSize = 10.5.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                style = tabularTextStyle()
             )
         }
 
@@ -532,7 +504,7 @@ internal fun ExpandedMediaContent(
             }
 
             SoftMediaTransportButton(
-                icon = Icons.Rounded.SkipPrevious,
+                icon = ChalkIcons.SkipPrevious,
                 contentDescription = s.prevTrackCd
             ) {
                 coordinator.notifyExpandedUserInteraction()
@@ -550,7 +522,7 @@ internal fun ExpandedMediaContent(
             }
 
             SoftMediaTransportButton(
-                icon = Icons.Rounded.SkipNext,
+                icon = ChalkIcons.SkipNext,
                 contentDescription = s.nextTrackCd
             ) {
                 coordinator.notifyExpandedUserInteraction()
@@ -566,24 +538,24 @@ internal fun ExpandedMediaContent(
                 else coordinator.mediaTransportHandler?.onCycleLoopMode()
             }
 
-            // Soft circular Close Player button seamlessly integrated beside Repeat
+            // Clean matte circular Close Player button seamlessly integrated beside Repeat
             Box(
                 modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.11f), Color.White.copy(alpha = 0.05f))
-                        )
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(Color(0xFF161A23))
+                    .border(
+                        width = 0.85.dp,
+                        color = Color(0xFFF2EFE9).copy(alpha = 0.13f),
+                        shape = RoundedCornerShape(13.dp)
                     )
-                    .border(0.75.dp, Color.White.copy(alpha = 0.20f), CircleShape)
-                    .clickable { coordinator.closeActiveMediaPlayer() },
+                    .tactilePressClickable(pressedScale = 0.92f) { coordinator.closeActiveMediaPlayer() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Close,
+                    imageVector = ChalkIcons.Close,
                     contentDescription = s.closePlayerCd,
-                    tint = Color.White.copy(alpha = 0.78f),
+                    tint = Color(0xFFF2EFE9).copy(alpha = 0.84f),
                     modifier = Modifier.size(15.dp)
                 )
             }
@@ -596,7 +568,7 @@ internal fun ExpandedMediaContent(
         ) {
             val isMuted = volumeFrac <= 0.01f
             FrostedCircleIconButton(
-                icon = if (isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                icon = if (isMuted) ChalkIcons.VolumeOff else ChalkIcons.VolumeUp,
                 tint = if (isMuted) CallRed else accent,
                 size = 26.dp,
                 iconSize = 13.5.dp,
@@ -635,7 +607,7 @@ internal fun ExpandedMediaContent(
                 text = "${(volumeFrac * 100).roundToInt()}%",
                 color = accent.copy(alpha = 0.92f),
                 fontSize = 9.5.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.End,
                 modifier = Modifier.width(28.dp)
@@ -643,29 +615,18 @@ internal fun ExpandedMediaContent(
 
             Spacer(modifier = Modifier.width(6.dp))
 
-            // Unified Liquid Glass Utility Capsule (cohesive, soft, zero clutter!)
+            // Unified Velvety Matte OLED Full-Pill Utility Dock (Like / Sleep / Lyrics / Queue)
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(13.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.04f))
-                        )
-                    )
-                    .border(
-                        width = 0.75.dp,
-                        brush = Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.08f))
-                        ),
-                        shape = RoundedCornerShape(13.dp)
-                    )
-                    .padding(2.5.dp),
+                    .clip(CircleShape)
+                    .background(mediaContainerBg)
+                    .padding(3.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (item.hasLikeAction) {
                     SoftMediaUtilityIcon(
-                        icon = if (item.isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        icon = if (item.isLiked) ChalkIcons.Favorite else ChalkIcons.FavoriteBorder,
                         active = item.isLiked,
                         accent = accent,
                         contentDescription = s.likeTrackCd
@@ -673,21 +634,21 @@ internal fun ExpandedMediaContent(
                 }
 
                 SoftMediaUtilityIcon(
-                    icon = Icons.Rounded.Bedtime,
+                    icon = ChalkIcons.Bedtime,
                     active = isSleepTimerMenuOpen || sleepTimerMode != SleepTimerMode.OFF,
                     accent = accent,
                     contentDescription = s.sleepTimerCd
                 ) { coordinator.toggleSleepTimerMenu() }
 
                 SoftMediaUtilityIcon(
-                    icon = Icons.Rounded.Lyrics,
+                    icon = ChalkIcons.Lyrics,
                     active = isLyricsEnabled,
                     accent = accent,
                     contentDescription = s.lyricsCd
                 ) { coordinator.toggleMediaLyrics() }
 
                 SoftMediaUtilityIcon(
-                    icon = Icons.AutoMirrored.Rounded.QueueMusic,
+                    icon = ChalkIcons.QueueMusic,
                     active = isQueueOpen,
                     accent = accent,
                     contentDescription = s.queueCd
@@ -756,14 +717,16 @@ private fun MediaLyricsStage(
     val minStageHeight = if (twoLineMode && !isStatusText) 90.dp else 66.dp
     val maxStageHeight = if (twoLineMode && !isStatusText) 108.dp else 82.dp
 
+    val overlayZones = LocalIslandZoneColors.current
+    val stageBg = TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.12f)
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = minStageHeight, max = maxStageHeight)
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(0.7.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(14.dp))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .clip(RoundedCornerShape(18.dp))
+            .background(stageBg)
+            .padding(horizontal = 12.dp, vertical = 5.dp),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -804,7 +767,7 @@ private fun MediaLyricsStage(
                     ) {
                         if (showNotes) {
                             Icon(
-                                imageVector = Icons.Rounded.MusicNote,
+                                imageVector = ChalkIcons.MusicNote,
                                 contentDescription = null,
                                 tint = accent.copy(alpha = 0.82f),
                                 modifier = Modifier.size(12.5.dp)
@@ -829,7 +792,7 @@ private fun MediaLyricsStage(
                         if (showNotes) {
                             Spacer(modifier = Modifier.width(5.dp))
                             Icon(
-                                imageVector = Icons.Rounded.MusicNote,
+                                imageVector = ChalkIcons.MusicNote,
                                 contentDescription = null,
                                 tint = accent.copy(alpha = 0.82f),
                                 modifier = Modifier.size(12.5.dp)
@@ -894,19 +857,26 @@ private fun LyricMicroChip(
     accent: Color,
     onClick: () -> Unit
 ) {
+    val overlayZones = LocalIslandZoneColors.current
+    val chipTokens = TactileSurfaceTokens.resolve(overlayZones, accent)
+    val chipBg = if (highlighted) {
+        TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.24f)
+    } else {
+        chipTokens.matteOverlayTile
+    }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (highlighted) accent.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.08f))
+            .clip(CircleShape)
+            .background(chipBg)
             .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 1.5.dp),
+            .padding(horizontal = 7.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
             color = if (highlighted) accent else Color.White.copy(alpha = 0.68f),
             fontSize = 8.5.sp,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             fontWeight = FontWeight.Bold,
             maxLines = 1
         )
@@ -921,18 +891,20 @@ private fun MediaSleepTimerBar(
     onSelectMode: (SleepTimerMode) -> Unit
 ) {
     val s = LocalIslandStrings.current
+    val overlayZones = LocalIslandZoneColors.current
+    val sleepTokens = TactileSurfaceTokens.resolve(overlayZones, accent)
+    val sleepBarBg = TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.12f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(0.7.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(12.dp))
-            .padding(horizontal = 7.dp, vertical = 5.dp),
+            .clip(CircleShape)
+            .background(sleepBarBg)
+            .padding(horizontal = 8.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = Icons.Rounded.Bedtime,
+            imageVector = ChalkIcons.Bedtime,
             contentDescription = null,
             tint = accent,
             modifier = Modifier.size(13.dp)
@@ -942,7 +914,7 @@ private fun MediaSleepTimerBar(
                 text = formatTime(remainingMs),
                 color = accent,
                 fontSize = 9.5.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.Bold
             )
         }
@@ -958,8 +930,8 @@ private fun MediaSleepTimerBar(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (selected) accent else Color.White.copy(alpha = 0.08f))
+                    .clip(CircleShape)
+                    .background(if (selected) accent else sleepTokens.matteOverlayTile)
                     .clickable { onSelectMode(mode) }
                     .padding(vertical = 3.5.dp),
                 contentAlignment = Alignment.Center
@@ -993,14 +965,16 @@ private fun MediaPlayQueueDrawer(
         }
     }
 
+    val overlayZones = LocalIslandZoneColors.current
+    val queueBg = TactileSurfaceTokens.resolveMediaTonalSurface(overlayZones.overlayExpandedBg, accent, 0.11f)
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .height(106.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.07f))
-            .border(0.7.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
-            .padding(horizontal = 9.dp, vertical = 6.dp),
+            .clip(RoundedCornerShape(18.dp))
+            .background(queueBg)
+            .padding(horizontal = 11.dp, vertical = 7.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Row(
@@ -1010,7 +984,7 @@ private fun MediaPlayQueueDrawer(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
+                    imageVector = ChalkIcons.QueueMusic,
                     contentDescription = null,
                     tint = accent,
                     modifier = Modifier.size(13.dp)
@@ -1029,7 +1003,7 @@ private fun MediaPlayQueueDrawer(
                     text = "${tracks.size}",
                     color = Color.White.copy(alpha = 0.58f),
                     fontSize = 9.5.sp,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -1085,14 +1059,14 @@ private fun MediaPlayQueueDrawer(
                     ) {
                         if (track.isCurrent) {
                             Icon(
-                                imageVector = Icons.Rounded.GraphicEq,
+                                imageVector = ChalkIcons.GraphicEq,
                                 contentDescription = null,
                                 tint = accent,
                                 modifier = Modifier.size(12.dp)
                             )
                         } else {
                             Icon(
-                                imageVector = Icons.Rounded.MusicNote,
+                                imageVector = ChalkIcons.MusicNote,
                                 contentDescription = null,
                                 tint = Color.White.copy(alpha = 0.42f),
                                 modifier = Modifier.size(11.dp)

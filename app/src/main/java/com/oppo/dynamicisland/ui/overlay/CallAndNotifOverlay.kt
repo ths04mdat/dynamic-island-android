@@ -1,5 +1,11 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
+import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,18 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.automirrored.rounded.Reply
-import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CallEnd
-import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.MicOff
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,10 +40,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -69,7 +66,10 @@ import com.oppo.dynamicisland.core.model.CallIslandItem
 import com.oppo.dynamicisland.core.model.NotificationIslandItem
 import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
+import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.blendColor
 import kotlinx.coroutines.delay
 
 @Composable
@@ -99,7 +99,7 @@ internal fun CompactCallContent(
         horizontalPadDp = adaptivePad,
         left = {
             PastelIconBadge(
-                icon = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Call,
+                icon = if (item.isMuted) ChalkIcons.MicOff else ChalkIcons.Call,
                 accent = callAccent,
                 size = if (tightTimerText) 20.dp else 22.dp,
                 iconSize = if (tightTimerText) 11.dp else 12.dp,
@@ -131,7 +131,7 @@ internal fun CompactCallContent(
                 text = formatTime(elapsedMs),
                 color = callAccent,
                 fontSize = if (tightTimerText) 10.2.sp else 11.2.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false
@@ -148,6 +148,8 @@ internal fun TransientCallContent(
     hPad: Dp
 ) {
     val s = LocalIslandStrings.current
+    val overlayZones = LocalIslandZoneColors.current
+    val callTokens = TactileSurfaceTokens.resolve(overlayZones, SuperVoocGreen)
     CutoutSafeSplitRow(
         cameraGapDp = cameraGapDp,
         horizontalPadDp = hPad,
@@ -156,18 +158,14 @@ internal fun TransientCallContent(
                 modifier = Modifier
                     .size(26.dp)
                     .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(SuperVoocGreen.copy(alpha = 0.32f), SuperVoocGreen.copy(alpha = 0.14f))
-                        )
-                    )
-                    .border(0.85.dp, SuperVoocGreen.copy(alpha = 0.56f), CircleShape),
+                    .background(callTokens.matteOverlayTileActive)
+                    .border(0.85.dp, callTokens.matteOverlayBorderActive, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 if (item.avatarIcon != null) {
                     Image(bitmap = item.avatarIcon.asImageBitmap(), contentDescription = item.callerName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
-                    Icon(Icons.Rounded.Person, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(15.dp))
+                    Icon(ChalkIcons.Person, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(15.dp))
                 }
             }
             Spacer(modifier = Modifier.width(6.dp))
@@ -180,16 +178,11 @@ internal fun TransientCallContent(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(CallRed, CallRed.copy(alpha = 0.78f))
-                                )
-                            )
-                            .border(0.75.dp, Color.White.copy(alpha = 0.28f), CircleShape)
+                            .background(CallRed)
                             .clickable { coordinator.declineCall(item) },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.CallEnd, contentDescription = s.declineCall, tint = Color.White, modifier = Modifier.size(14.5.dp))
+                        Icon(ChalkIcons.CallEnd, contentDescription = s.declineCall, tint = Color.White, modifier = Modifier.size(14.5.dp))
                     }
                 }
                 if (item.hasAnswerAction && !item.isOngoing) {
@@ -197,16 +190,11 @@ internal fun TransientCallContent(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(SuperVoocGreen, SuperVoocGreen.copy(alpha = 0.80f))
-                                )
-                            )
-                            .border(0.85.dp, Color.White.copy(alpha = 0.42f), CircleShape)
+                            .background(SuperVoocGreen)
                             .clickable { coordinator.answerCall(item) },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Call, contentDescription = s.answerCall, tint = OverlayOnAccent, modifier = Modifier.size(14.5.dp))
+                        Icon(ChalkIcons.Call, contentDescription = s.answerCall, tint = OverlayOnAccent, modifier = Modifier.size(14.5.dp))
                     }
                 }
             }
@@ -256,12 +244,13 @@ internal fun ExpandedCallContent(
                     .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val avatarTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, callAccent)
                 Box(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(callAccent.copy(alpha = 0.16f))
-                        .border(0.85.dp, callAccent.copy(alpha = 0.36f), CircleShape),
+                        .background(avatarTokens.matteOverlayTileActive)
+                        .border(0.85.dp, avatarTokens.matteOverlayBorderActive, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     if (item.avatarIcon != null) {
@@ -279,7 +268,7 @@ internal fun ExpandedCallContent(
                         )
                     } else {
                         Icon(
-                            imageVector = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Call,
+                            imageVector = if (item.isMuted) ChalkIcons.MicOff else ChalkIcons.Call,
                             contentDescription = null,
                             tint = callAccent,
                             modifier = Modifier.size(21.dp)
@@ -299,7 +288,7 @@ internal fun ExpandedCallContent(
                             color = callAccent,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
-                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                            style = tabularTextStyle(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -344,7 +333,7 @@ internal fun ExpandedCallContent(
                     ExpressivePillButton(
                         label = s.declineCall,
                         accent = CallRed,
-                        icon = Icons.Rounded.CallEnd,
+                        icon = ChalkIcons.CallEnd,
                         filled = true,
                         modifier = Modifier.weight(1f),
                         onClick = { coordinator.declineCall(item) }
@@ -353,7 +342,7 @@ internal fun ExpandedCallContent(
                 ExpressivePillButton(
                     label = s.answerCall,
                     accent = SuperVoocGreen,
-                    icon = Icons.Rounded.Call,
+                    icon = ChalkIcons.Call,
                     filled = true,
                     modifier = Modifier.weight(1f),
                     onClick = { coordinator.answerCall(item) }
@@ -362,7 +351,7 @@ internal fun ExpandedCallContent(
                 ExpressivePillButton(
                     label = s.returnToCall,
                     accent = SuperVoocGreen,
-                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    icon = ChalkIcons.OpenInNew,
                     filled = false,
                     modifier = Modifier.weight(1.3f),
                     onClick = { coordinator.openCallApp(item) }
@@ -370,7 +359,7 @@ internal fun ExpandedCallContent(
 
                 if (item.hasMuteAction || item.isDemo) {
                     FrostedCircleIconButton(
-                        icon = if (item.isMuted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
+                        icon = if (item.isMuted) ChalkIcons.MicOff else ChalkIcons.Mic,
                         tint = if (item.isMuted) CallRed else Color.White,
                         size = 38.dp,
                         iconSize = 17.dp,
@@ -384,7 +373,7 @@ internal fun ExpandedCallContent(
                     ExpressivePillButton(
                         label = s.endCall,
                         accent = CallRed,
-                        icon = Icons.Rounded.CallEnd,
+                        icon = ChalkIcons.CallEnd,
                         filled = true,
                         onClick = { coordinator.declineCall(item) }
                     )
@@ -420,7 +409,7 @@ internal fun TransientNotificationContent(
                 if (leftBmp != null) {
                     Image(bitmap = leftBmp.asImageBitmap(), contentDescription = item.appName, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
-                    Icon(Icons.Rounded.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(13.5.dp))
+                    Icon(ChalkIcons.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(13.5.dp))
                 }
             }
             if (!isMinimal) {
@@ -439,7 +428,7 @@ internal fun TransientNotificationContent(
             if (isMinimal) {
                 if (hidden) {
                     PastelIconBadge(
-                        icon = Icons.Rounded.Lock,
+                        icon = ChalkIcons.Lock,
                         accent = ZoneCommsAccent,
                         size = 24.dp,
                         iconSize = 13.dp,
@@ -467,7 +456,7 @@ internal fun TransientNotificationContent(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 if (hidden) {
-                    Icon(Icons.Rounded.Lock, contentDescription = null, tint = ZoneCommsAccent, modifier = Modifier.size(13.dp))
+                    Icon(ChalkIcons.Lock, contentDescription = null, tint = ZoneCommsAccent, modifier = Modifier.size(13.dp))
                 } else {
                     Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(accent))
                 }
@@ -515,21 +504,68 @@ internal fun ExpandedNotificationContent(
             .padding(top = topClearance, start = ExpandedHorizontalPadding, end = ExpandedHorizontalPadding, bottom = ExpandedBottomPadding),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Streamlined header: Avatar + mini app badge on left, Sender + relative timestamp + message (tap card to open / Floating Window)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .clickable { coordinator.openNotification(item) }
-                .padding(vertical = 2.dp),
-            verticalAlignment = Alignment.Top
+        // Keep Station Dispatch Header + Sender/Message tightly bonded so they never drift apart on taller panels
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
+            // ToQGer Station Dispatch Header: [🚂 AppName] ──╪──╪──╪── ● Now (single timestamp, clear railway motif!)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ChalkStationBoardBadge(
+                    label = item.appName,
+                    accent = accent,
+                    icon = ChalkIcons.TrainBadge
+                )
+                ChalkRailDivider(
+                    accent = accent,
+                    modifier = Modifier.weight(1f)
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(5.5.dp)
+                            .clip(CircleShape)
+                            .background(accent.copy(alpha = 0.85f))
+                    )
+                    Text(
+                        text = timeLabel,
+                        color = Color(0xFFD6D2CA),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        style = tabularTextStyle(),
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable { coordinator.openNotification(item) },
+                verticalAlignment = Alignment.Top
+            ) {
             Box(modifier = Modifier.size(44.dp)) {
                 Box(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(CircleShape)
-                        .background(accent.copy(alpha = 0.20f)),
+                        .background(accent.copy(alpha = 0.20f))
+                        .chalkDashedBorder(
+                            color = accent.copy(alpha = 0.56f),
+                            cornerRadius = 999.dp,
+                            strokeWidth = 1.05.dp,
+                            dashOn = 2.2.dp,
+                            dashOff = 2.6.dp
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     val mainBmp = if (hidden) item.appIcon else (item.avatarIcon ?: item.appIcon)
@@ -541,7 +577,7 @@ internal fun ExpandedNotificationContent(
                             modifier = Modifier.fillMaxSize()
                         )
                     } else {
-                        Icon(Icons.Rounded.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
+                        Icon(ChalkIcons.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
                     }
                 }
                 if (!hidden && item.avatarIcon != null && item.appIcon != null) {
@@ -567,42 +603,88 @@ internal fun ExpandedNotificationContent(
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                Text(
+                    text = if (hidden) item.appName else item.senderTitle,
+                    fontFamily = LocalIslandDisplayFontFamily.current,
+                    color = Color(0xFFF2EFE9),
+                    fontSize = 17.sp,
+                    lineHeight = 21.5.sp,
+                    letterSpacing = 0.25.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                // Chalk Blackboard Message Ticket (clean matte body + curved flush pastel left border matching preview)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF13171F))
+                        .border(
+                            width = 1.dp,
+                            color = Color(0xFFF2EFE9).copy(alpha = 0.14f),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .drawWithCache {
+                            val r = minOf(12.dp.toPx(), size.height / 2f)
+                            val barW = 3.dp.toPx().coerceAtMost((r - 0.5f).coerceAtLeast(0f))
+                            val barColor = accent.copy(alpha = 0.85f)
+                            val leftCrescent = if (size.height > 0f && size.width > 0f && barW > 0f) {
+                                Path().apply {
+                                    arcTo(
+                                        rect = Rect(0f, 0f, 2f * r, 2f * r),
+                                        startAngleDegrees = -90f,
+                                        sweepAngleDegrees = -90f,
+                                        forceMoveTo = true
+                                    )
+                                    lineTo(0f, size.height - r)
+                                    arcTo(
+                                        rect = Rect(0f, size.height - 2f * r, 2f * r, size.height),
+                                        startAngleDegrees = 180f,
+                                        sweepAngleDegrees = -90f,
+                                        forceMoveTo = false
+                                    )
+                                    arcTo(
+                                        rect = Rect(barW, size.height - 2f * r, 2f * r - barW, size.height),
+                                        startAngleDegrees = 90f,
+                                        sweepAngleDegrees = 90f,
+                                        forceMoveTo = false
+                                    )
+                                    lineTo(barW, r)
+                                    arcTo(
+                                        rect = Rect(barW, 0f, 2f * r - barW, 2f * r),
+                                        startAngleDegrees = 180f,
+                                        sweepAngleDegrees = 90f,
+                                        forceMoveTo = false
+                                    )
+                                    close()
+                                }
+                            } else {
+                                null
+                            }
+                            onDrawWithContent {
+                                drawContent()
+                                if (leftCrescent != null) {
+                                    drawPath(path = leftCrescent, color = barColor)
+                                }
+                            }
+                        }
+                        .padding(start = 13.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
                 ) {
                     Text(
-                        text = if (hidden) item.appName else item.senderTitle,
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = timeLabel,
-                        color = Color.White.copy(alpha = 0.56f),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        softWrap = false
+                        text = when {
+                            item.forceMaskAlways -> s.sensitiveNotifAppLockBody
+                            hidden -> s.sensitiveNotifLockedBody
+                            else -> item.messageText
+                        },
+                        color = Color(0xFFF2EFE9),
+                        fontSize = 12.2.sp,
+                        lineHeight = 15.5.sp,
+                        maxLines = if (showReplyInput) 2 else 3,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                Text(
-                    text = when {
-                        item.forceMaskAlways -> s.sensitiveNotifAppLockBody
-                        hidden -> s.sensitiveNotifLockedBody
-                        else -> item.messageText
-                    },
-                    color = Color.White.copy(alpha = 0.84f),
-                    fontSize = 12.2.sp,
-                    lineHeight = 16.5.sp,
-                    maxLines = if (showReplyInput) 2 else 3,
-                    overflow = TextOverflow.Ellipsis
-                )
+            }
             }
         }
 
@@ -613,9 +695,16 @@ internal fun ExpandedNotificationContent(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.12f))
+                                .background(Color(0xFF1A1F29))
+                                .chalkDashedBorder(
+                                    color = ZoneCommsAccent.copy(alpha = 0.45f),
+                                    cornerRadius = 12.dp,
+                                    strokeWidth = 1.dp,
+                                    dashOn = 2.4.dp,
+                                    dashOff = 2.6.dp
+                                )
                                 .clickable { coordinator.sendNotificationReply(item, preset) }
-                                .padding(horizontal = 9.dp, vertical = 4.dp)
+                                .padding(horizontal = 9.dp, vertical = 5.dp)
                         ) {
                             Text(preset, color = Color.White, fontSize = 10.5.sp, maxLines = 1)
                         }
@@ -646,7 +735,7 @@ internal fun ExpandedNotificationContent(
                         modifier = Modifier.size(26.dp).clip(CircleShape).background(if (replyDraft.isNotBlank()) ZoneCommsAccent else Color.White.copy(alpha = 0.2f)).clickable { coordinator.sendNotificationReply(item, replyDraft) },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, tint = OverlayOnAccent, modifier = Modifier.size(14.dp))
+                        Icon(ChalkIcons.Send, contentDescription = null, tint = OverlayOnAccent, modifier = Modifier.size(14.dp))
                     }
                 }
             }
@@ -656,7 +745,7 @@ internal fun ExpandedNotificationContent(
                     ExpressivePillButton(
                         label = s.quickReply,
                         accent = ZoneCommsAccent,
-                        icon = Icons.AutoMirrored.Rounded.Reply,
+                        icon = ChalkIcons.Reply,
                         filled = true,
                         modifier = Modifier.weight(1f),
                         onClick = { showReplyInput = true }
@@ -665,7 +754,7 @@ internal fun ExpandedNotificationContent(
                 ExpressivePillButton(
                     label = s.markRead,
                     accent = ZoneCommsAccent,
-                    icon = Icons.Rounded.DoneAll,
+                    icon = ChalkIcons.DoneAll,
                     filled = false,
                     modifier = Modifier.weight(1f),
                     onClick = { coordinator.markNotificationRead(item) }

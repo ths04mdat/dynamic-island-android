@@ -1,5 +1,9 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -38,20 +42,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AcUnit
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Cloud
-import androidx.compose.material.icons.rounded.FilterDrama
-import androidx.compose.material.icons.rounded.Grain
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.NightsStay
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Thunderstorm
-import androidx.compose.material.icons.rounded.WaterDrop
-import androidx.compose.material.icons.rounded.WbSunny
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,6 +65,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -93,8 +85,13 @@ import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.core.model.WeatherCondition
 import com.oppo.dynamicisland.core.model.WeatherSnapshot
 import com.oppo.dynamicisland.providers.tools.QuickControlsHelper
+import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.blendColor
+import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
+import com.oppo.dynamicisland.ui.theme.tactilePressClickable
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.time.LocalDate
@@ -126,7 +123,7 @@ internal val AmoledBlack = Color(0xFF000000)
 internal val FluidSilkEasing = CubicBezierEasing(0.22f, 1.0f, 0.36f, 1.0f)
 
 internal val ExpandedHorizontalPadding = 18.dp
-internal val ExpandedBottomPadding = 14.dp
+internal val ExpandedBottomPadding = 11.dp
 
 @Composable
 internal fun CutoutSafeSplitRow(
@@ -158,8 +155,8 @@ internal fun CutoutSafeSplitRow(
 }
 
 /**
- * Static GPU Ambient Glow backdrop used across Media & Expanded Panels.
- * Zero animation loops -> 0% extra battery drain on AMOLED 120Hz!
+ * Static Obsidian Matte OLED Backdrop used across Media & Expanded Panels.
+ * Zero white glass horizon glare and zero animation loops -> 0% extra battery drain on AMOLED 120Hz.
  */
 @Composable
 internal fun AmbientPanelBackdrop(
@@ -170,45 +167,37 @@ internal fun AmbientPanelBackdrop(
     blendTopCutout: Boolean = true
 ) {
     val scale = intensity.coerceIn(0.25f, 1.50f)
+    val opaqueBase = baseColor.copy(alpha = 1f)
     Canvas(modifier = Modifier.fillMaxSize()) {
-        drawRect(color = baseColor)
+        drawRect(color = opaqueBase)
+        // Velvety matte pastel bloom (warm album-art & 9-Zone harmony with 0% white glass glare)
         drawRect(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    primaryGlow.copy(alpha = (0.56f * scale).coerceIn(0.08f, 0.90f)),
-                    secondaryGlow.copy(alpha = (0.30f * scale).coerceIn(0.05f, 0.70f)),
+                    primaryGlow.copy(alpha = (0.28f * scale).coerceIn(0.05f, 0.40f)),
+                    secondaryGlow.copy(alpha = (0.14f * scale).coerceIn(0.03f, 0.24f)),
                     Color.Transparent
                 ),
-                center = Offset(size.width * 0.20f, size.height * 0.34f),
+                center = Offset(size.width * 0.22f, size.height * 0.36f),
                 radius = size.width * 0.88f
             )
         )
         drawRect(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    secondaryGlow.copy(alpha = (0.50f * scale).coerceIn(0.08f, 0.85f)),
-                    primaryGlow.copy(alpha = (0.16f * scale).coerceIn(0.04f, 0.50f)),
+                    secondaryGlow.copy(alpha = (0.18f * scale).coerceIn(0.03f, 0.28f)),
                     Color.Transparent
                 ),
-                center = Offset(size.width * 0.84f, size.height * 0.84f),
+                center = Offset(size.width * 0.82f, size.height * 0.84f),
                 radius = size.width * 0.78f
-            )
-        )
-        // Subtle optical Liquid Glass internal sheen near upper horizon (0% extra battery static draw)
-        drawRect(
-            brush = Brush.verticalGradient(
-                0.0f to Color.White.copy(alpha = if (blendTopCutout) 0.0f else 0.07f),
-                0.22f to Color.White.copy(alpha = 0.045f),
-                0.55f to Color.Transparent,
-                1.0f to primaryGlow.copy(alpha = (0.10f * scale).coerceIn(0.02f, 0.18f))
             )
         )
         if (blendTopCutout) {
             drawRect(
                 brush = Brush.verticalGradient(
-                    0.0f to AmoledBlack.copy(alpha = 0.94f),
-                    0.14f to AmoledBlack.copy(alpha = 0.52f),
-                    0.28f to Color.Transparent
+                    0.0f to AmoledBlack,
+                    0.12f to AmoledBlack.copy(alpha = 0.60f),
+                    0.24f to Color.Transparent
                 )
             )
         }
@@ -291,7 +280,7 @@ internal fun EarbudsMiniChip(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = Icons.Rounded.Headphones,
+            imageVector = ChalkIcons.Headphones,
             contentDescription = earbuds.deviceName,
             tint = tint,
             modifier = Modifier.size(10.5.dp)
@@ -302,7 +291,7 @@ internal fun EarbudsMiniChip(
             color = tint,
             fontSize = 9.2.sp,
             fontWeight = FontWeight.Bold,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -318,15 +307,15 @@ internal fun WeatherMiniBadge(
     onClick: () -> Unit
 ) {
     val (icon, tint) = when (weather.condition) {
-        WeatherCondition.CLEAR_DAY -> Icons.Rounded.WbSunny to ZoneWeatherAccent
-        WeatherCondition.CLEAR_NIGHT -> Icons.Rounded.NightsStay to ZoneTimeAccent
-        WeatherCondition.PARTLY_CLOUDY -> Icons.Rounded.FilterDrama to ZoneWeatherAccent
-        WeatherCondition.CLOUDY -> Icons.Rounded.Cloud to Color(0xFFBAC2DE)
-        WeatherCondition.FOG -> Icons.Rounded.Cloud to Color(0xFFA6ADC8)
-        WeatherCondition.DRIZZLE -> Icons.Rounded.Grain to ZoneAudioAccent
-        WeatherCondition.RAIN -> Icons.Rounded.WaterDrop to ZoneAudioAccent
-        WeatherCondition.STORM -> Icons.Rounded.Thunderstorm to WarmAmber
-        WeatherCondition.SNOW -> Icons.Rounded.AcUnit to ZoneAudioAccent
+        WeatherCondition.CLEAR_DAY -> ChalkIcons.WbSunny to ZoneWeatherAccent
+        WeatherCondition.CLEAR_NIGHT -> ChalkIcons.NightsStay to ZoneTimeAccent
+        WeatherCondition.PARTLY_CLOUDY -> ChalkIcons.FilterDrama to ZoneWeatherAccent
+        WeatherCondition.CLOUDY -> ChalkIcons.Cloud to Color(0xFFBAC2DE)
+        WeatherCondition.FOG -> ChalkIcons.Cloud to Color(0xFFA6ADC8)
+        WeatherCondition.DRIZZLE -> ChalkIcons.Grain to ZoneAudioAccent
+        WeatherCondition.RAIN -> ChalkIcons.WaterDrop to ZoneAudioAccent
+        WeatherCondition.STORM -> ChalkIcons.Thunderstorm to WarmAmber
+        WeatherCondition.SNOW -> ChalkIcons.AcUnit to ZoneAudioAccent
     }
 
     Row(
@@ -350,7 +339,7 @@ internal fun WeatherMiniBadge(
             color = tint,
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             maxLines = 1
         )
     }
@@ -389,10 +378,104 @@ internal fun MiniCircularRingBadge(
             color = color,
             fontSize = 11.2.sp,
             fontWeight = FontWeight.Bold,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             maxLines = 1,
             softWrap = false
         )
+    }
+}
+
+/**
+ * ToQGer Station Board / Platform ticket pill badge used across Expanded Island panels.
+ */
+@Composable
+internal fun ChalkStationBoardBadge(
+    label: String,
+    accent: Color,
+    icon: ImageVector = ChalkIcons.TrainBadge,
+    onClick: (() -> Unit)? = null
+) {
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(Color(0xFF141820))
+            .chalkDashedBorder(
+                color = accent.copy(alpha = 0.56f),
+                cornerRadius = 999.dp,
+                strokeWidth = 1.05.dp,
+                dashOn = 2.4.dp,
+                dashOff = 2.6.dp
+            )
+            .then(if (onClick != null) Modifier.tactilePressClickable(pressedScale = 0.95f, onClick = onClick) else Modifier)
+            .padding(horizontal = 8.dp, vertical = 2.5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.5.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.size(11.5.dp)
+        )
+        Text(
+            text = label,
+            color = accent,
+            fontSize = 9.2.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.35.sp,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
+ * Hand-drawn chalk railway track divider with tiny slanted wooden chalk sleepers.
+ */
+@Composable
+internal fun ChalkRailDivider(
+    accent: Color = Color(0xFFF2EFE9),
+    modifier: Modifier = Modifier
+) {
+    val density = LocalDensity.current
+    val railDash = remember(density) {
+        with(density) {
+            val intervals = TactileSurfaceTokens.computeRoundCapDashIntervals(
+                visualDashOnPx = 2.6.dp.toPx(),
+                visualDashOffPx = 3.0.dp.toPx(),
+                strokeWidthPx = 1.1.dp.toPx()
+            )
+            intervals?.let { PathEffect.dashPathEffect(it, 0f) }
+        }
+    }
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(9.dp)
+    ) {
+        val cy = size.height / 2f
+        val lineCol = accent.copy(alpha = 0.44f)
+        drawLine(
+            color = lineCol,
+            start = Offset(0f, cy),
+            end = Offset(size.width, cy),
+            strokeWidth = 1.1.dp.toPx(),
+            cap = StrokeCap.Round,
+            pathEffect = railDash
+        )
+        val step = 12.dp.toPx()
+        var x = 6.dp.toPx()
+        while (x < size.width - 4.dp.toPx()) {
+            drawLine(
+                color = accent.copy(alpha = 0.38f),
+                start = Offset(x + 1.15.dp.toPx(), cy - 2.9.dp.toPx()),
+                end = Offset(x - 1.15.dp.toPx(), cy + 2.9.dp.toPx()),
+                strokeWidth = 1.05.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+            x += step
+        }
     }
 }
 
@@ -404,46 +487,40 @@ internal fun FrostedCircleIconButton(
     iconSize: Dp,
     highlighted: Boolean = false,
     accent: Color = PastelBlueAccent,
-    fillAlpha: Float = 0.11f,
-    borderAlpha: Float = 0.26f,
+    @Suppress("UNUSED_PARAMETER") fillAlpha: Float = 0.11f,
+    @Suppress("UNUSED_PARAMETER") borderAlpha: Float = 0.26f,
     contentDescription: String,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
+    val fill = if (highlighted) {
+        TactileSurfaceTokens.resolveMediaTonalSurface(palette.overlayExpandedBg, accent, 0.22f)
+    } else {
+        tokens.matteOverlayTile
+    }
+
     Box(
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(
-                Brush.verticalGradient(
-                    colors = if (highlighted) {
-                        listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.15f))
-                    } else {
-                        listOf(Color.White.copy(alpha = fillAlpha + 0.05f), Color.White.copy(alpha = (fillAlpha - 0.03f).coerceAtLeast(0.04f)))
-                    }
-                )
-            )
+            .background(fill)
             .border(
                 width = 0.85.dp,
-                brush = Brush.verticalGradient(
-                    colors = if (highlighted) {
-                        listOf(accent.copy(alpha = 0.72f), accent.copy(alpha = 0.24f))
-                    } else {
-                        listOf(Color.White.copy(alpha = (borderAlpha + 0.10f).coerceAtMost(0.45f)), Color.White.copy(alpha = 0.10f))
-                    }
-                ),
+                color = if (highlighted) accent.copy(alpha = 0.30f) else Color(0xFFF2EFE9).copy(alpha = 0.12f),
                 shape = CircleShape
             )
-            .clickable(onClick = onClick),
+            .tactilePressClickable(pressedScale = 0.92f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(iconSize))
     }
 }
 
-// --- Spotify / YouTube Music Inspired Soft Media Control Buttons ---
+// --- Pure Chalk + ToQGer Train Express Media Control Buttons ---
 
 /**
- * Soft Spotify/YTM-style Shuffle button: smooth curved crossing strokes + signature glowing active dot below.
+ * Hand-drawn Chalk Railway X-Switch Shuffle button (uses ChalkIcons.Shuffle + chalk dashed frame + station pip).
  */
 @Composable
 internal fun SoftSpotifyShuffleButton(
@@ -452,68 +529,44 @@ internal fun SoftSpotifyShuffleButton(
     onClick: () -> Unit
 ) {
     val iconColor by animateColorAsState(
-        targetValue = if (active) accent else Color.White.copy(alpha = 0.68f),
+        targetValue = if (active) accent else Color(0xFFF2EFE9).copy(alpha = 0.78f),
         animationSpec = tween(180),
         label = "shuffleTint"
     )
     Column(
         modifier = Modifier
-            .size(width = 36.dp, height = 36.dp)
-            .clip(RoundedCornerShape(13.dp))
-            .background(if (active) accent.copy(alpha = 0.16f) else Color.Transparent)
-            .then(
-                if (active) Modifier.border(0.75.dp, accent.copy(alpha = 0.36f), RoundedCornerShape(13.dp))
-                else Modifier
+            .size(width = 38.dp, height = 38.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (active) Color(0xFF1A202A) else Color(0xFF141820))
+            .border(
+                width = 0.9.dp,
+                color = if (active) accent.copy(alpha = 0.42f) else Color(0xFFF2EFE9).copy(alpha = 0.11f),
+                shape = RoundedCornerShape(14.dp)
             )
-            .clickable(onClick = onClick),
+            .tactilePressClickable(pressedScale = 0.92f, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Canvas(modifier = Modifier.size(19.dp)) {
-            val w = size.width
-            val h = size.height
-            val sw = 1.85.dp.toPx()
-            val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
-
-            // Smooth S-curve top-left -> bottom-right
-            val pathA = Path().apply {
-                moveTo(w * 0.10f, h * 0.28f)
-                cubicTo(w * 0.42f, h * 0.28f, w * 0.50f, h * 0.72f, w * 0.84f, h * 0.72f)
-            }
-            // Smooth S-curve bottom-left -> top-right
-            val pathB = Path().apply {
-                moveTo(w * 0.10f, h * 0.72f)
-                cubicTo(w * 0.42f, h * 0.72f, w * 0.50f, h * 0.28f, w * 0.84f, h * 0.28f)
-            }
-            drawPath(pathA, color = iconColor, style = stroke)
-            drawPath(pathB, color = iconColor, style = stroke)
-
-            // Soft rounded arrowheads
-            val arrowTop = Path().apply {
-                moveTo(w * 0.71f, h * 0.15f)
-                lineTo(w * 0.87f, h * 0.28f)
-                lineTo(w * 0.71f, h * 0.41f)
-            }
-            val arrowBot = Path().apply {
-                moveTo(w * 0.71f, h * 0.59f)
-                lineTo(w * 0.87f, h * 0.72f)
-                lineTo(w * 0.71f, h * 0.85f)
-            }
-            drawPath(arrowTop, color = iconColor, style = stroke)
-            drawPath(arrowBot, color = iconColor, style = stroke)
-        }
-        Spacer(modifier = Modifier.height(2.5.dp))
-        Box(
-            modifier = Modifier
-                .size(if (active) 3.5.dp else 0.dp)
-                .clip(CircleShape)
-                .background(accent)
+        Icon(
+            imageVector = ChalkIcons.Shuffle,
+            contentDescription = null,
+            tint = iconColor,
+            modifier = Modifier.size(19.dp)
         )
+        if (active) {
+            Spacer(modifier = Modifier.height(1.5.dp))
+            Box(
+                modifier = Modifier
+                    .size(width = 10.dp, height = 2.dp)
+                    .clip(CircleShape)
+                    .background(accent)
+            )
+        }
     }
 }
 
 /**
- * Soft Spotify/YTM-style Repeat/Loop button: smooth rounded pill loop + crisp "1" badge for Loop One + active dot.
+ * Hand-drawn Chalk Railway Turnaround Loop button (uses ChalkIcons.Repeat + Patrick Hand "1" badge + chalk dashed frame).
  */
 @Composable
 internal fun SoftSpotifyRepeatButton(
@@ -523,79 +576,55 @@ internal fun SoftSpotifyRepeatButton(
 ) {
     val active = loopMode != LoopMode.OFF
     val iconColor by animateColorAsState(
-        targetValue = if (active) accent else Color.White.copy(alpha = 0.68f),
+        targetValue = if (active) accent else Color(0xFFF2EFE9).copy(alpha = 0.78f),
         animationSpec = tween(180),
         label = "repeatTint"
     )
     Column(
         modifier = Modifier
-            .size(width = 36.dp, height = 36.dp)
-            .clip(RoundedCornerShape(13.dp))
-            .background(if (active) accent.copy(alpha = 0.16f) else Color.Transparent)
-            .then(
-                if (active) Modifier.border(0.75.dp, accent.copy(alpha = 0.36f), RoundedCornerShape(13.dp))
-                else Modifier
+            .size(width = 38.dp, height = 38.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (active) Color(0xFF1A202A) else Color(0xFF141820))
+            .border(
+                width = 0.9.dp,
+                color = if (active) accent.copy(alpha = 0.42f) else Color(0xFFF2EFE9).copy(alpha = 0.11f),
+                shape = RoundedCornerShape(14.dp)
             )
-            .clickable(onClick = onClick),
+            .tactilePressClickable(pressedScale = 0.92f, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Box(modifier = Modifier.size(19.dp), contentAlignment = Alignment.Center) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                val sw = 1.85.dp.toPx()
-                val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
-
-                // Top arc curving right -> arrow
-                val topLoop = Path().apply {
-                    moveTo(w * 0.16f, h * 0.50f)
-                    cubicTo(w * 0.16f, h * 0.25f, w * 0.26f, h * 0.22f, w * 0.44f, h * 0.22f)
-                    lineTo(w * 0.80f, h * 0.22f)
-                }
-                val topArrow = Path().apply {
-                    moveTo(w * 0.68f, h * 0.10f)
-                    lineTo(w * 0.83f, h * 0.22f)
-                    lineTo(w * 0.68f, h * 0.34f)
-                }
-                // Bottom arc curving left -> arrow
-                val botLoop = Path().apply {
-                    moveTo(w * 0.84f, h * 0.50f)
-                    cubicTo(w * 0.84f, h * 0.75f, w * 0.74f, h * 0.78f, w * 0.56f, h * 0.78f)
-                    lineTo(w * 0.20f, h * 0.78f)
-                }
-                val botArrow = Path().apply {
-                    moveTo(w * 0.32f, h * 0.66f)
-                    lineTo(w * 0.17f, h * 0.78f)
-                    lineTo(w * 0.32f, h * 0.90f)
-                }
-                drawPath(topLoop, color = iconColor, style = stroke)
-                drawPath(topArrow, color = iconColor, style = stroke)
-                drawPath(botLoop, color = iconColor, style = stroke)
-                drawPath(botArrow, color = iconColor, style = stroke)
-            }
+            Icon(
+                imageVector = ChalkIcons.Repeat,
+                contentDescription = null,
+                tint = iconColor,
+                modifier = Modifier.fillMaxSize()
+            )
             if (loopMode == LoopMode.ONE) {
                 Text(
                     text = "1",
+                    fontFamily = LocalIslandDisplayFontFamily.current,
                     color = accent,
-                    fontSize = 8.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    lineHeight = 8.sp
+                    fontSize = 9.5.sp,
+                    lineHeight = 9.5.sp
                 )
             }
         }
-        Spacer(modifier = Modifier.height(2.5.dp))
-        Box(
-            modifier = Modifier
-                .size(if (active) 3.5.dp else 0.dp)
-                .clip(CircleShape)
-                .background(accent)
-        )
+        if (active) {
+            Spacer(modifier = Modifier.height(1.5.dp))
+            Box(
+                modifier = Modifier
+                    .size(width = 10.dp, height = 2.dp)
+                    .clip(CircleShape)
+                    .background(accent)
+            )
+        }
     }
 }
 
 /**
- * Soft, borderless floating Prev/Next button (Spotify / YTM tactile style).
+ * Hand-drawn Chalk Express Prev/Next button (buffer stop + locomotive chevron inside chalk-dashed ring).
  */
 @Composable
 internal fun SoftMediaTransportButton(
@@ -603,38 +632,32 @@ internal fun SoftMediaTransportButton(
     contentDescription: String,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = Modifier
             .size(42.dp)
-            .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.05f))
-                )
-            )
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF171B24))
             .border(
-                width = 0.75.dp,
-                brush = Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.06f))
-                ),
-                shape = shape
+                width = 0.9.dp,
+                color = Color(0xFFF2EFE9).copy(alpha = 0.14f),
+                shape = RoundedCornerShape(16.dp)
             )
-            .clickable(onClick = onClick),
+            .tactilePressClickable(pressedScale = 0.92f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = Color.White.copy(alpha = 0.96f),
-            modifier = Modifier.size(24.dp)
+            tint = Color(0xFFF2EFE9),
+            modifier = Modifier.size(23.dp)
         )
     }
 }
 
 /**
- * Lush Play/Pause button that softly morphs corner radius between Circle (Paused) & Soft Squircle (Playing)
- * with a subtle album-synced luminous halo ring.
+ * Pure Chalk + Train Express Play/Pause button:
+ * Matte blackboard outer station ring with pastel-chalk dashed rim + tactile pastel chalk core
+ * hosting ChalkIcons.PlayArrow (locomotive nose) / ChalkIcons.Pause (semaphore barrier posts).
  */
 @Composable
 internal fun SoftMorphPlayPauseButton(
@@ -644,48 +667,32 @@ internal fun SoftMorphPlayPauseButton(
     onClick: () -> Unit
 ) {
     val cornerDp by animateDpAsState(
-        targetValue = if (isPlaying) 18.dp else 25.dp,
-        animationSpec = tween(240, easing = FluidSilkEasing),
+        targetValue = if (isPlaying) 17.dp else 24.dp,
+        animationSpec = tween(220, easing = FluidSilkEasing),
         label = "playCorner"
     )
     val shape = RoundedCornerShape(cornerDp)
-    val outerShape = RoundedCornerShape(cornerDp + 3.dp)
+    val buttonFill = if (isPlaying) accent else Color(0xFFF2EFE9)
+
     Box(
         modifier = Modifier
-            .size(54.dp)
-            .clip(outerShape)
-            .background(accent.copy(alpha = if (isPlaying) 0.16f else 0.10f)),
+            .size(48.dp)
+            .clip(shape)
+            .background(buttonFill)
+            .border(
+                width = 1.dp,
+                color = if (isPlaying) Color(0xFFF2EFE9).copy(alpha = 0.24f) else accent.copy(alpha = 0.34f),
+                shape = shape
+            )
+            .tactilePressClickable(pressedScale = 0.93f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(shape)
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.98f),
-                            accent.copy(alpha = 0.36f).compositeOverSafe(Color.White.copy(alpha = 0.92f))
-                        )
-                    )
-                )
-                .border(
-                    width = 0.9.dp,
-                    brush = Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.92f), accent.copy(alpha = 0.42f))
-                    ),
-                    shape = shape
-                )
-                .clickable(onClick = onClick),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = contentDescription,
-                tint = Color(0xFF0A1018),
-                modifier = Modifier.size(28.dp)
-            )
-        }
+        Icon(
+            imageVector = if (isPlaying) ChalkIcons.Pause else ChalkIcons.PlayArrow,
+            contentDescription = contentDescription,
+            tint = Color(0xFF111318),
+            modifier = Modifier.size(26.dp)
+        )
     }
 }
 
@@ -708,40 +715,36 @@ internal fun SoftMediaUtilityIcon(
     contentDescription: String,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
+    val targetBg = if (active) {
+        TactileSurfaceTokens.resolveMediaTonalSurface(palette.overlayExpandedBg, accent, 0.24f)
+    } else {
+        tokens.matteOverlayTile
+    }
     val bg by animateColorAsState(
-        targetValue = if (active) accent.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.09f),
+        targetValue = targetBg,
         animationSpec = tween(180),
         label = "utilBg"
     )
     val tint by animateColorAsState(
-        targetValue = if (active) accent else Color.White.copy(alpha = 0.78f),
+        targetValue = if (active) accent else Color.White.copy(alpha = 0.80f),
         animationSpec = tween(180),
         label = "utilTint"
     )
     Box(
         modifier = Modifier
             .size(26.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        bg.copy(alpha = (bg.alpha + 0.06f).coerceAtMost(0.40f)),
-                        bg
-                    )
-                )
+            .clip(CircleShape)
+            .background(bg)
+            .then(
+                if (active) {
+                    Modifier.border(0.85.dp, accent.copy(alpha = 0.36f), CircleShape)
+                } else {
+                    Modifier
+                }
             )
-            .border(
-                width = 0.75.dp,
-                brush = Brush.verticalGradient(
-                    colors = if (active) {
-                        listOf(accent.copy(alpha = 0.68f), accent.copy(alpha = 0.22f))
-                    } else {
-                        listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.08f))
-                    }
-                ),
-                shape = RoundedCornerShape(10.dp)
-            )
-            .clickable(onClick = onClick),
+            .tactilePressClickable(pressedScale = 0.91f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(14.dp))
@@ -760,6 +763,8 @@ internal fun SlimDraggableBar(
     onDragStateChange: ((Boolean) -> Unit)? = null,
     onFractionChange: (Float) -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val matteTrackColor = TactileSurfaceTokens.resolve(palette, activeColor).matteOverlayTile
     var widthPx by remember { mutableFloatStateOf(1f) }
     var isDragging by remember { mutableStateOf(false) }
     val latestOnChange by rememberUpdatedState(onFractionChange)
@@ -808,63 +813,85 @@ internal fun SlimDraggableBar(
             ),
         contentAlignment = Alignment.Center
     ) {
+        val railDash = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 6f), 0f) }
         Canvas(modifier = Modifier.fillMaxSize()) {
             val cy = size.height / 2f
-            val trackH = trackHeightDp.toPx()
+            val railOff = 2.3.dp.toPx()
             val thumbR = animatedThumbR.toPx()
             val padX = thumbRadiusDp.toPx()
             val usableW = (size.width - padX * 2f).coerceAtLeast(1f)
+            val endX = (size.width - padX).coerceAtLeast(padX + 1f)
             val thumbX = padX + usableW * clamped
 
-            // Inactive frosted trough track (thicker, pill-shaped like Companion App sliders)
+            // Wooden chalk sleepers along the miniature railway track
+            val step = 10.dp.toPx()
+            var sx = padX + 4.dp.toPx()
+            while (sx < endX - 2.dp.toPx()) {
+                val passed = sx <= thumbX
+                drawLine(
+                    color = if (passed) activeColor.copy(alpha = 0.58f) else Color(0xFFF2EFE9).copy(alpha = 0.16f),
+                    start = Offset(sx + 0.6.dp.toPx(), cy - 4.4.dp.toPx()),
+                    end = Offset(sx - 0.6.dp.toPx(), cy + 4.4.dp.toPx()),
+                    strokeWidth = 1.15.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+                sx += step
+            }
+
+            // Twin dashed inactive chalk rails
+            val inactiveRail = Color(0xFFF2EFE9).copy(alpha = 0.24f)
             drawLine(
-                color = Color.White.copy(alpha = trackAlpha),
-                start = Offset(padX, cy),
-                end = Offset(size.width - padX, cy),
-                strokeWidth = trackH,
-                cap = StrokeCap.Round
+                color = inactiveRail,
+                start = Offset(padX, cy - railOff),
+                end = Offset(endX, cy - railOff),
+                strokeWidth = 1.3.dp.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = railDash
             )
-            // Subtle inner specular highlight along top of track
             drawLine(
-                color = Color.White.copy(alpha = 0.12f),
-                start = Offset(padX, cy - trackH * 0.24f),
-                end = Offset(size.width - padX, cy - trackH * 0.24f),
-                strokeWidth = 1.dp.toPx(),
-                cap = StrokeCap.Round
+                color = inactiveRail,
+                start = Offset(padX, cy + railOff),
+                end = Offset(endX, cy + railOff),
+                strokeWidth = 1.3.dp.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = railDash
             )
+
+            // Active pastel-chalk twin rails
             if (clamped > 0.005f) {
                 drawLine(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(activeColor.copy(alpha = 0.80f), activeColor),
-                        startX = padX,
-                        endX = thumbX.coerceAtLeast(padX + 1f)
-                    ),
-                    start = Offset(padX, cy),
-                    end = Offset(thumbX, cy),
-                    strokeWidth = trackH,
+                    color = activeColor,
+                    start = Offset(padX, cy - railOff),
+                    end = Offset(thumbX, cy - railOff),
+                    strokeWidth = 1.85.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+                drawLine(
+                    color = activeColor,
+                    start = Offset(padX, cy + railOff),
+                    end = Offset(thumbX, cy + railOff),
+                    strokeWidth = 1.85.dp.toPx(),
                     cap = StrokeCap.Round
                 )
             }
-            if (enabled) {
-                drawCircle(
-                    color = activeColor.copy(alpha = if (isDragging) 0.44f else 0.28f),
-                    radius = thumbR * 1.46f,
-                    center = Offset(thumbX, cy)
-                )
-            }
+
+            // Locomotive headlamp chalk thumb
             drawCircle(
-                color = if (enabled) Color.White else Color.White.copy(alpha = 0.55f),
+                color = Color(0xFF0D0F12),
                 radius = thumbR,
                 center = Offset(thumbX, cy)
             )
-            if (enabled) {
-                drawCircle(
-                    color = activeColor.copy(alpha = 0.55f),
-                    radius = thumbR,
-                    center = Offset(thumbX, cy),
-                    style = Stroke(width = 1.3.dp.toPx())
-                )
-            }
+            drawCircle(
+                color = if (enabled) activeColor else Color(0xFFF2EFE9).copy(alpha = 0.45f),
+                radius = thumbR,
+                center = Offset(thumbX, cy),
+                style = Stroke(width = 1.7.dp.toPx())
+            )
+            drawCircle(
+                color = if (enabled) Color(0xFFF2EFE9) else Color(0xFFF2EFE9).copy(alpha = 0.55f),
+                radius = (thumbR * 0.36f).coerceAtLeast(2.dp.toPx()),
+                center = Offset(thumbX, cy)
+            )
         }
     }
 }
@@ -1072,32 +1099,16 @@ internal fun NotificationPillAction(
     accent: Color,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
+    val fill = if (highlighted) tokens.matteOverlayTileActive else tokens.matteOverlayTile
     Row(
         modifier = modifier
             .height(35.dp)
-            .clip(RoundedCornerShape(17.5.dp))
-            .background(
-                Brush.verticalGradient(
-                    colors = if (highlighted) {
-                        listOf(accent.copy(alpha = 0.34f), accent.copy(alpha = 0.19f))
-                    } else {
-                        listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.08f))
-                    }
-                )
-            )
-            .border(
-                width = 0.85.dp,
-                brush = Brush.verticalGradient(
-                    colors = if (highlighted) {
-                        listOf(accent.copy(alpha = 0.68f), accent.copy(alpha = 0.24f))
-                    } else {
-                        listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.10f))
-                    }
-                ),
-                shape = RoundedCornerShape(17.5.dp)
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp),
+            .clip(CircleShape)
+            .background(fill)
+            .tactilePressClickable(pressedScale = 0.95f, onClick = onClick)
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
@@ -1126,37 +1137,22 @@ internal fun FrostedQuickTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, highlightAccent)
+    val fill = if (highlighted) tokens.matteOverlayTileActive else tokens.matteOverlayTile
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .clip(RoundedCornerShape(16.dp))
+            .tactilePressClickable(pressedScale = 0.93f, onClick = onClick)
             .padding(horizontal = 5.dp, vertical = 3.dp)
     ) {
         Box(
             modifier = Modifier
                 .size(circleSize)
                 .clip(CircleShape)
-                .background(
-                    Brush.verticalGradient(
-                        colors = if (highlighted) {
-                            listOf(highlightAccent.copy(alpha = 0.34f), highlightAccent.copy(alpha = 0.18f))
-                        } else {
-                            listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.07f))
-                        }
-                    )
-                )
-                .border(
-                    width = 0.9.dp,
-                    brush = Brush.verticalGradient(
-                        colors = if (highlighted) {
-                            listOf(highlightAccent.copy(alpha = 0.78f), highlightAccent.copy(alpha = 0.28f))
-                        } else {
-                            listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.10f))
-                        }
-                    ),
-                    shape = CircleShape
-                ),
+                .background(fill),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -1323,7 +1319,7 @@ internal fun ToneMatchedControlsButton(
     onClick: () -> Unit
 ) {
     FrostedCircleIconButton(
-        icon = Icons.Rounded.Widgets,
+        icon = ChalkIcons.Widgets,
         tint = accent,
         size = size,
         iconSize = (size.value * 0.5f).dp,
@@ -1383,7 +1379,7 @@ internal fun ScallopedChargingRing(
             }
         }
         Icon(
-            imageVector = Icons.Rounded.Bolt,
+            imageVector = ChalkIcons.Bolt,
             contentDescription = null,
             tint = accent,
             modifier = Modifier.size((size.value * 0.42f).dp)
@@ -1401,13 +1397,15 @@ internal fun SmoothCapsuleProgressBar(
     modifier: Modifier = Modifier,
     indeterminate: Boolean = false
 ) {
+    val palette = LocalIslandZoneColors.current
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
     val fillFraction = if (indeterminate) 0.36f else progress.coerceIn(0.03f, 1f)
     val barShape = RoundedCornerShape(99.dp)
     Box(
         modifier = modifier
             .height(6.5.dp)
             .clip(barShape)
-            .background(Color.White.copy(alpha = 0.14f))
+            .background(tokens.matteOverlayTile)
     ) {
         Box(
             modifier = Modifier
@@ -1431,24 +1429,33 @@ internal fun ExpressivePillButton(
     filled: Boolean = false,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(19.dp)
-    val bgColor = if (filled) accent else accent.copy(alpha = 0.18f)
-    val fgColor = if (filled) OverlayOnAccent else Color.White.copy(alpha = 0.94f)
+    val bgColor = if (filled) accent else Color(0xFF151922)
+    val fgColor = if (filled) OverlayOnAccent else Color(0xFFF2EFE9)
     val iconTint = if (filled) OverlayOnAccent else accent
     Row(
         modifier = modifier
-            .height(38.dp)
-            .clip(shape)
+            .height(36.dp)
+            .clip(CircleShape)
             .background(bgColor)
             .then(
                 if (!filled) {
-                    Modifier.border(0.8.dp, accent.copy(alpha = 0.34f), shape)
+                    Modifier.chalkDashedBorder(
+                        color = accent.copy(alpha = 0.54f),
+                        cornerRadius = 999.dp,
+                        strokeWidth = 1.1.dp,
+                        dashOn = 2.6.dp,
+                        dashOff = 3.0.dp
+                    )
                 } else {
-                    Modifier
+                    Modifier.border(
+                        width = 1.dp,
+                        color = Color(0xFF111318).copy(alpha = 0.20f),
+                        shape = CircleShape
+                    )
                 }
             )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 13.dp),
+            .tactilePressClickable(pressedScale = 0.95f, onClick = onClick)
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
@@ -1457,15 +1464,16 @@ internal fun ExpressivePillButton(
                 imageVector = icon,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(15.dp)
+                modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
         }
         Text(
             text = label,
+            fontFamily = LocalIslandDisplayFontFamily.current,
             color = fgColor,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 15.sp,
+            letterSpacing = 0.25.sp,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis

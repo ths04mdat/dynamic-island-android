@@ -94,7 +94,8 @@ fun DynamicIslandTheme(
 
     CompositionLocalProvider(
         LocalIslandZoneColors provides palette,
-        LocalIslandFontFamily provides fontFamily
+        LocalIslandFontFamily provides fontFamily,
+        LocalIslandDisplayFontFamily provides PatrickHandFontFamily
     ) {
         MaterialTheme(
             colorScheme = scheme,

@@ -1,5 +1,9 @@
 package com.oppo.dynamicisland.ui
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import android.app.Activity
 import android.app.TimePickerDialog
 import android.content.Intent
@@ -28,17 +32,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -197,7 +190,7 @@ fun AlarmManagerDialog(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.Alarm,
+                            icon = ChalkIcons.Alarm,
                             tint = accent,
                             size = 36.dp,
                             iconSize = 19.dp
@@ -218,7 +211,7 @@ fun AlarmManagerDialog(
                         }
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = s.close, tint = OppoTextSecondary, modifier = Modifier.size(18.dp))
+                        Icon(ChalkIcons.Close, contentDescription = s.close, tint = OppoTextSecondary, modifier = Modifier.size(18.dp))
                     }
                 }
 
@@ -229,7 +222,7 @@ fun AlarmManagerDialog(
                 ) {
                     LiquidGlassActionButton(
                         label = s.alarmAddBtn,
-                        icon = Icons.Rounded.Add,
+                        icon = ChalkIcons.Add,
                         accent = accent,
                         filled = true,
                         modifier = Modifier.weight(1f),
@@ -237,7 +230,7 @@ fun AlarmManagerDialog(
                     )
                     LiquidGlassActionButton(
                         label = s.alarmTestRingBtn,
-                        icon = Icons.Rounded.NotificationsActive,
+                        icon = ChalkIcons.NotificationsActive,
                         accent = accent,
                         modifier = Modifier.weight(1f)
                     ) {
@@ -249,7 +242,7 @@ fun AlarmManagerDialog(
                 // 1-Tap shortcut to Native System Clock app (Single Source of Truth for OPPO/Google Clock alarms)
                 LiquidGlassActionButton(
                     label = s.alarmOpenNativeClockBtn,
-                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    icon = ChalkIcons.OpenInNew,
                     accent = accent,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -341,14 +334,14 @@ fun AlarmManagerDialog(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Rounded.Schedule, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+                            Icon(ChalkIcons.Schedule, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = IslandAlarmScheduler.formatAlarmClock(hour, minute),
                                 color = accent,
                                 fontSize = 26.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                                style = tabularTextStyle()
                             )
                         }
 
@@ -376,7 +369,7 @@ fun AlarmManagerDialog(
                                         color = if (sel) OppoOnPrimary else OppoTextPrimary,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                                        style = tabularTextStyle()
                                     )
                                 }
                             }
@@ -411,7 +404,7 @@ fun AlarmManagerDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Icon(Icons.Rounded.Repeat, contentDescription = null, tint = OppoTextSecondary, modifier = Modifier.size(14.dp))
+                                Icon(ChalkIcons.Repeat, contentDescription = null, tint = OppoTextSecondary, modifier = Modifier.size(14.dp))
                                 Text(s.calendarFieldRepeatLabel, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
                                 Spacer(modifier = Modifier.weight(1f))
                                 listOf(
@@ -491,7 +484,7 @@ fun AlarmManagerDialog(
                                 .padding(horizontal = 11.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
+                            Icon(ChalkIcons.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(s.alarmRingtoneLabel, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
@@ -519,17 +512,14 @@ fun AlarmManagerDialog(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Vibration, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
+                                Icon(ChalkIcons.Vibration, contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(s.alarmVibrateLabel, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = OppoTextPrimary)
                             }
-                            Switch(
+                            com.oppo.dynamicisland.ui.screens.ChalkSwitch(
                                 checked = vibrate,
-                                onCheckedChange = { vibrate = it },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = OppoOnPrimary,
-                                    checkedTrackColor = accent
-                                )
+                                accent = accent,
+                                onCheckedChange = { vibrate = it }
                             )
                         }
 
@@ -546,7 +536,7 @@ fun AlarmManagerDialog(
                                         isEditing = false
                                     }
                                 ) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = OppoDanger, modifier = Modifier.size(16.dp))
+                                    Icon(ChalkIcons.DeleteOutline, contentDescription = null, tint = OppoDanger, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(3.dp))
                                     Text(s.calendarDeleteBtn, color = OppoDanger, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 }
@@ -632,7 +622,7 @@ fun AlarmManagerDialog(
                                             color = if (alarm.enabled) OppoTextPrimary else OppoTextSecondary,
                                             fontSize = 20.sp,
                                             fontWeight = FontWeight.ExtraBold,
-                                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                                            style = tabularTextStyle()
                                         )
                                         if (alarm.label.isNotBlank()) {
                                             Text(
@@ -658,7 +648,7 @@ fun AlarmManagerDialog(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         if (alarm.vibrate) {
-                                            Icon(Icons.Rounded.Vibration, contentDescription = null, tint = OppoTextSecondary, modifier = Modifier.size(11.dp))
+                                            Icon(ChalkIcons.Vibration, contentDescription = null, tint = OppoTextSecondary, modifier = Modifier.size(11.dp))
                                         }
                                         if (alarm.ringtoneTitle.isNotBlank()) {
                                             Text(
@@ -671,19 +661,16 @@ fun AlarmManagerDialog(
                                         }
                                     }
                                 }
-                                Switch(
+                                com.oppo.dynamicisland.ui.screens.ChalkSwitch(
                                     checked = alarm.enabled,
-                                    onCheckedChange = { onToggleAlarm(alarm.id, it) },
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = OppoOnPrimary,
-                                        checkedTrackColor = accent
-                                    )
+                                    accent = accent,
+                                    onCheckedChange = { onToggleAlarm(alarm.id, it) }
                                 )
                                 IconButton(
                                     onClick = { onDeleteAlarm(alarm.id) },
                                     modifier = Modifier.size(28.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Close, contentDescription = s.calendarDeleteBtn, tint = OppoTextSecondary, modifier = Modifier.size(15.dp))
+                                    Icon(ChalkIcons.Close, contentDescription = s.calendarDeleteBtn, tint = OppoTextSecondary, modifier = Modifier.size(15.dp))
                                 }
                             }
                         }

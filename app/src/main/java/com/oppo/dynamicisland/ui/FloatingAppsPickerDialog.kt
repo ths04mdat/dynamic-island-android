@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -115,7 +115,7 @@ fun FloatingAppsPickerDialog(
                         modifier = Modifier.weight(1f)
                     ) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.PictureInPictureAlt,
+                            icon = ChalkIcons.PictureInPictureAlt,
                             tint = ZoneComms,
                             size = 36.dp,
                             iconSize = 19.dp

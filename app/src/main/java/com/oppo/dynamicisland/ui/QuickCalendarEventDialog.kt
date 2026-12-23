@@ -1,5 +1,11 @@
 package com.oppo.dynamicisland.ui
 
+import com.oppo.dynamicisland.ui.theme.LocalIslandFontFamily
+
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.widget.Toast
@@ -23,19 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.EventNote
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudSync
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -238,7 +231,7 @@ fun QuickCalendarEventDialog(
                         modifier = Modifier.weight(1f)
                     ) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.CalendarMonth,
+                            icon = ChalkIcons.CalendarMonth,
                             tint = selectedSwatch,
                             size = 36.dp,
                             iconSize = 19.dp
@@ -262,7 +255,7 @@ fun QuickCalendarEventDialog(
                         }
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = s.close, tint = OppoTextSecondary, modifier = Modifier.size(18.dp))
+                        Icon(ChalkIcons.Close, contentDescription = s.close, tint = OppoTextSecondary, modifier = Modifier.size(18.dp))
                     }
                 }
 
@@ -289,7 +282,7 @@ fun QuickCalendarEventDialog(
                         color = selectedSwatch,
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.Bold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         modifier = Modifier.width(70.dp),
                         maxLines = 1
                     )
@@ -306,7 +299,7 @@ fun QuickCalendarEventDialog(
                         if (location.isNotBlank()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Rounded.LocationOn,
+                                    imageVector = ChalkIcons.LocationOn,
                                     contentDescription = null,
                                     tint = Color.White.copy(alpha = 0.58f),
                                     modifier = Modifier.size(10.dp)
@@ -326,7 +319,7 @@ fun QuickCalendarEventDialog(
                         text = String.format(Locale.US, "%02d/%02d", selectedDate.dayOfMonth, selectedDate.monthValue),
                         color = Color.White.copy(alpha = 0.52f),
                         fontSize = 10.sp,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                        style = tabularTextStyle()
                     )
                 }
 
@@ -336,7 +329,7 @@ fun QuickCalendarEventDialog(
                     onValueChange = { if (it.length <= 80) title = it },
                     label = { Text(s.calendarFieldTitleLabel, fontSize = 12.sp) },
                     placeholder = { Text(s.calendarFieldTitleHint, fontSize = 12.sp, color = OppoTextSecondary.copy(alpha = 0.6f)) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.EventNote, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(ChalkIcons.EventNote, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Sentences,
@@ -359,7 +352,7 @@ fun QuickCalendarEventDialog(
                     onValueChange = { if (it.length <= 60) location = it },
                     label = { Text(s.calendarFieldLocationLabel, fontSize = 12.sp) },
                     placeholder = { Text(s.calendarFieldLocationHint, fontSize = 12.sp, color = OppoTextSecondary.copy(alpha = 0.6f)) },
-                    leadingIcon = { Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = OppoTextSecondary, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(ChalkIcons.LocationOn, contentDescription = null, tint = OppoTextSecondary, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Characters,
@@ -404,7 +397,7 @@ fun QuickCalendarEventDialog(
                             label = s.calendarDatePick,
                             selected = dateEpochDay != todayEpoch && dateEpochDay != todayEpoch + 1L,
                             accent = selectedSwatch,
-                            icon = Icons.Rounded.CalendarMonth,
+                            icon = ChalkIcons.CalendarMonth,
                             modifier = Modifier.weight(1.25f)
                         ) {
                             DatePickerDialog(
@@ -438,7 +431,7 @@ fun QuickCalendarEventDialog(
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = selectedSwatch,
-                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                            style = tabularTextStyle()
                         )
                     }
 
@@ -467,7 +460,7 @@ fun QuickCalendarEventDialog(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Rounded.Schedule, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(14.dp))
+                            Icon(ChalkIcons.Schedule, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(5.dp))
                             Text(
                                 text = "${s.calendarTimeStartLabel} ",
@@ -480,7 +473,7 @@ fun QuickCalendarEventDialog(
                                 color = selectedSwatch,
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                style = tabularTextStyle(),
                                 maxLines = 1
                             )
                         }
@@ -527,7 +520,7 @@ fun QuickCalendarEventDialog(
                                 color = selectedSwatch,
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                style = tabularTextStyle(),
                                 maxLines = 1
                             )
                         }
@@ -572,7 +565,7 @@ fun QuickCalendarEventDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Icon(Icons.Rounded.Repeat, contentDescription = null, tint = OppoTextSecondary, modifier = Modifier.size(15.dp))
+                    Icon(ChalkIcons.Repeat, contentDescription = null, tint = OppoTextSecondary, modifier = Modifier.size(15.dp))
                     Text(
                         text = s.calendarFieldRepeatLabel,
                         fontSize = 11.5.sp,
@@ -633,7 +626,7 @@ fun QuickCalendarEventDialog(
                             ) {
                                 if (isSelected) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Check,
+                                        imageVector = ChalkIcons.Check,
                                         contentDescription = null,
                                         tint = OppoOnPrimary,
                                         modifier = Modifier.size(16.dp)
@@ -649,7 +642,7 @@ fun QuickCalendarEventDialog(
                     if (hasWritePerm && writableCalendars.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(14.dp))
+                                Icon(ChalkIcons.CloudSync, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(14.dp))
                                 Text(
                                     text = s.calendarSyncTargetLabel,
                                     fontSize = 11.5.sp,
@@ -703,7 +696,7 @@ fun QuickCalendarEventDialog(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
-                                    Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = OppoTextSecondary, modifier = Modifier.size(14.dp))
+                                    Icon(ChalkIcons.NotificationsActive, contentDescription = null, tint = OppoTextSecondary, modifier = Modifier.size(14.dp))
                                     Text(
                                         text = s.calendarReminderLabel,
                                         fontSize = 11.5.sp,
@@ -734,7 +727,7 @@ fun QuickCalendarEventDialog(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = OppoDanger, modifier = Modifier.size(15.dp))
+                                    Icon(ChalkIcons.WarningAmber, contentDescription = null, tint = OppoDanger, modifier = Modifier.size(15.dp))
                                     Text(
                                         text = s.calendarRecurringWarn,
                                         color = OppoTextPrimary,
@@ -769,7 +762,7 @@ fun QuickCalendarEventDialog(
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(14.dp))
+                                    Icon(ChalkIcons.CloudSync, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(s.calendarGrantWriteBtn, color = OppoTextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                 }
@@ -799,7 +792,7 @@ fun QuickCalendarEventDialog(
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(14.dp))
+                                    Icon(ChalkIcons.OpenInNew, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(s.calendarFallbackInsertBtn, color = OppoTextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                 }
@@ -825,7 +818,7 @@ fun QuickCalendarEventDialog(
                                 onDismiss()
                             }
                         ) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = OppoDanger, modifier = Modifier.size(16.dp))
+                            Icon(ChalkIcons.DeleteOutline, contentDescription = null, tint = OppoDanger, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(3.dp))
                             Text(s.calendarDeleteBtn, color = OppoDanger, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
@@ -893,7 +886,7 @@ fun QuickCalendarEventDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Rounded.CloudSync, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(16.dp))
+                            Icon(ChalkIcons.CloudSync, contentDescription = null, tint = selectedSwatch, modifier = Modifier.size(16.dp))
                             Text(
                                 text = s.calendarMigrateBanner(existingEvents.size),
                                 color = OppoTextPrimary,
@@ -983,7 +976,7 @@ fun QuickCalendarEventDialog(
                                         text = sub,
                                         color = OppoTextSecondary,
                                         fontSize = 10.sp,
-                                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                        style = tabularTextStyle(),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -1000,7 +993,7 @@ fun QuickCalendarEventDialog(
                                     modifier = Modifier.size(26.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Close,
+                                        imageVector = ChalkIcons.Close,
                                         contentDescription = s.calendarDeleteCustomCd,
                                         tint = OppoTextSecondary,
                                         modifier = Modifier.size(15.dp)
@@ -1053,7 +1046,7 @@ private fun QuickFormChip(
             color = if (selected) OppoOnPrimary else OppoTextPrimary,
             fontSize = 10.5.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            style = if (tabular) TextStyle(fontFeatureSettings = TABULAR_NUMS) else TextStyle.Default,
+            style = if (tabular) tabularTextStyle() else TextStyle(fontFamily = LocalIslandFontFamily.current),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

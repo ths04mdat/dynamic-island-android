@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,16 +23,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BrightnessAuto
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
+import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
+import com.oppo.dynamicisland.ui.theme.chalkDustOverlay
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -80,20 +79,22 @@ import com.oppo.dynamicisland.ui.screens.HomeTab
 import com.oppo.dynamicisland.ui.screens.ModulesTab
 import com.oppo.dynamicisland.ui.screens.StatusDot
 import com.oppo.dynamicisland.ui.screens.SystemTab
-import com.oppo.dynamicisland.ui.theme.LiquidGlassBackdrop
 import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.OppoEmerald
 import com.oppo.dynamicisland.ui.theme.OppoOnPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextPrimary
 import com.oppo.dynamicisland.ui.theme.OppoTextSecondary
+import com.oppo.dynamicisland.ui.theme.TactileBentoCanvas
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.tactilePressClickable
 import com.oppo.dynamicisland.ui.theme.ZoneBright
 import com.oppo.dynamicisland.ui.theme.ZoneComms
 import com.oppo.dynamicisland.ui.theme.ZoneEnergy
 import com.oppo.dynamicisland.ui.theme.ZoneStyle
 import com.oppo.dynamicisland.ui.theme.ZoneSystem
 import com.oppo.dynamicisland.ui.theme.ZoneTime
+import com.oppo.dynamicisland.ui.theme.ZoneWeather
 import com.oppo.dynamicisland.ui.theme.blendColor
-import com.oppo.dynamicisland.ui.theme.liquidGlassBorderBrush
 import com.oppo.dynamicisland.ui.util.PermissionChecker
 import kotlinx.coroutines.launch
 
@@ -270,15 +271,12 @@ fun MainScreen(
         val isIslandRunning = uiState.serviceConnected && prefs.masterEnabled && !uiState.isBankingPaused
 
         Box(modifier = Modifier.fillMaxSize()) {
-            // 1. Atmospheric Liquid Glass Dark / Light Mesh Backdrop (0% battery overhead static GPU draw)
-            LiquidGlassBackdrop(
-                primaryGlow = ZoneSystem,
-                secondaryGlow = backdropSecondaryGlow
-            )
+            // 1. Flat 100% opaque Tactile Bento Canvas (0 radial draws -> 0% GPU overdraw at 120Hz)
+            TactileBentoCanvas()
 
-            // 2. Main Foreground Layout (Glass Command Header + Animated Tab Canvas)
+            // 2. Main Foreground Layout (Tactile Top Header + Animated Tab Canvas)
             Column(modifier = Modifier.fillMaxSize()) {
-                LiquidGlassTopHeader(
+                TactileTopHeader(
                     title = tabTitle,
                     deviceModel = deviceModelLabel,
                     versionHzBadge = versionHzBadge,
@@ -408,21 +406,33 @@ fun MainScreen(
                 }
             }
 
-            // 3. Floating Liquid Glass Bottom Navigation Dock (respects Android system gesture insets)
-            LiquidGlassBottomDock(
-                selectedTab = selectedTab,
-                onSelectTab = { selectedTab = it },
+            // 3. Floating Opaque 4-Station Chalk Dock with bottom matte fade scrim so scrolled content never clashes underneath
+            val dockScrimBg = LocalIslandZoneColors.current.bg
+            Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to Color.Transparent,
+                            0.38f to dockScrimBg.copy(alpha = 0.88f),
+                            1.0f to dockScrimBg
+                        )
+                    )
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
-            )
+            ) {
+                TactileBottomDock(
+                    selectedTab = selectedTab,
+                    onSelectTab = { selectedTab = it }
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun LiquidGlassTopHeader(
+private fun TactileTopHeader(
     title: String,
     deviceModel: String,
     versionHzBadge: String,
@@ -436,41 +446,19 @@ private fun LiquidGlassTopHeader(
 ) {
     val s = LocalIslandStrings.current
     val palette = LocalIslandZoneColors.current
-    val headerBg = if (palette.isDark) {
-        Brush.verticalGradient(
-            listOf(
-                palette.bg.copy(alpha = 0.88f),
-                palette.bg.copy(alpha = 0.56f),
-                Color.Transparent
-            )
-        )
-    } else {
-        Brush.verticalGradient(
-            listOf(
-                palette.bg.copy(alpha = 0.94f),
-                palette.bg.copy(alpha = 0.65f),
-                Color.Transparent
-            )
-        )
-    }
-
-    val pillFill = if (palette.isDark) {
-        palette.surface.copy(alpha = 0.76f)
-    } else {
-        Color.White.copy(alpha = 0.88f)
-    }
-    val pillBorder = liquidGlassBorderBrush(palette, ZoneSystem)
-    val capsuleShape = RoundedCornerShape(13.dp)
+    val tokens = TactileSurfaceTokens.resolve(palette, accent)
+    val pillFill = tokens.cardSurface
+    val capsuleShape = CircleShape
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(headerBg)
+            .background(tokens.canvasBg)
             .statusBarsPadding()
             .padding(start = 16.dp, end = 14.dp, top = 10.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Row 1: Mini-Island Emblem + Full Tab Title + Compact Version/Hz Badge (0% truncation on 360dp!)
+        // Row 1: Mini-Island Emblem + Full Tab Title + Compact Version/Hz Pill (0% truncation on 360dp!)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -482,19 +470,15 @@ private fun LiquidGlassTopHeader(
             ) {
                 Row(
                     modifier = Modifier
-                        .height(25.dp)
+                        .height(26.dp)
                         .clip(CircleShape)
                         .background(Color(0xFF000000))
-                        .border(
-                            width = 0.9.dp,
-                            brush = Brush.linearGradient(
-                                listOf(
-                                    accent.copy(alpha = 0.72f),
-                                    Color.White.copy(alpha = 0.16f),
-                                    accent.copy(alpha = 0.32f)
-                                )
-                            ),
-                            shape = CircleShape
+                        .chalkDashedBorder(
+                            color = accent.copy(alpha = 0.62f),
+                            cornerRadius = 999.dp,
+                            strokeWidth = 1.1.dp,
+                            dashOn = 2.4.dp,
+                            dashOff = 2.6.dp
                         )
                         .padding(horizontal = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -504,12 +488,7 @@ private fun LiquidGlassTopHeader(
                         modifier = Modifier
                             .size(9.dp)
                             .clip(CircleShape)
-                            .background(
-                                Brush.radialGradient(
-                                    listOf(Color(0xFF2E3B5C), Color(0xFF080A12))
-                                )
-                            )
-                            .border(0.6.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+                            .background(Color(0xFF121520))
                     )
                     StatusDot(active = isIslandRunning, activeColor = liveStatusColor)
                 }
@@ -518,8 +497,10 @@ private fun LiquidGlassTopHeader(
 
                 Text(
                     text = title,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontFamily = LocalIslandDisplayFontFamily.current,
+                    fontSize = 21.sp,
+                    lineHeight = 26.sp,
+                    letterSpacing = 0.25.sp,
                     color = OppoTextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -531,19 +512,36 @@ private fun LiquidGlassTopHeader(
 
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(accent.copy(alpha = if (palette.isDark) 0.16f else 0.12f))
-                    .border(0.75.dp, accent.copy(alpha = 0.36f), RoundedCornerShape(9.dp))
-                    .padding(horizontal = 6.dp, vertical = 2.5.dp)
+                    .clip(CircleShape)
+                    .background(tokens.zoneBadgeBg)
+                    .chalkDashedBorder(
+                        color = accent.copy(alpha = 0.48f),
+                        cornerRadius = 999.dp,
+                        strokeWidth = 1.05.dp,
+                        dashOn = 2.4.dp,
+                        dashOff = 2.6.dp
+                    )
+                    .padding(horizontal = 8.5.dp, vertical = 3.5.dp)
             ) {
-                Text(
-                    text = versionHzBadge,
-                    fontSize = 9.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = accent,
-                    maxLines = 1,
-                    softWrap = false
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = ChalkIcons.TrainBadge,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(11.dp)
+                    )
+                    Text(
+                        text = versionHzBadge,
+                        fontSize = 9.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = accent,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
         }
 
@@ -573,19 +571,25 @@ private fun LiquidGlassTopHeader(
                     modifier = Modifier
                         .clip(capsuleShape)
                         .background(pillFill)
-                        .border(0.8.dp, pillBorder, capsuleShape)
-                        .padding(2.5.dp),
+                        .chalkDashedBorder(
+                            color = tokens.chalkBorder,
+                            cornerRadius = 999.dp,
+                            strokeWidth = 1.0.dp,
+                            dashOn = 2.4.dp,
+                            dashOff = 2.6.dp
+                        )
+                        .padding(3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     listOf(
-                        Triple(AppThemeMode.DARK, Icons.Rounded.DarkMode, s.themeDark),
-                        Triple(AppThemeMode.LIGHT, Icons.Rounded.LightMode, s.themeLight),
-                        Triple(AppThemeMode.SYSTEM, Icons.Rounded.BrightnessAuto, s.themeSystem)
+                        Triple(AppThemeMode.DARK, ChalkIcons.DarkMode, s.themeDark),
+                        Triple(AppThemeMode.LIGHT, ChalkIcons.LightMode, s.themeLight),
+                        Triple(AppThemeMode.SYSTEM, ChalkIcons.BrightnessAuto, s.themeSystem)
                     ).forEach { (mode, icon, cd) ->
                         val selected = themeMode == mode
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
                                 .background(if (selected) OppoEmerald else Color.Transparent)
                                 .clickable(role = Role.RadioButton) { onSelectThemeMode(mode) }
                                 .padding(horizontal = 6.5.dp, vertical = 5.dp),
@@ -605,18 +609,24 @@ private fun LiquidGlassTopHeader(
                     modifier = Modifier
                         .clip(capsuleShape)
                         .background(pillFill)
-                        .border(0.8.dp, pillBorder, capsuleShape)
-                        .padding(2.5.dp),
+                        .chalkDashedBorder(
+                            color = tokens.chalkBorder,
+                            cornerRadius = 999.dp,
+                            strokeWidth = 1.0.dp,
+                            dashOn = 2.4.dp,
+                            dashOff = 2.6.dp
+                        )
+                        .padding(3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AppLanguage.entries.forEach { lang ->
                         val selected = appLanguage == lang
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(CircleShape)
                                 .background(if (selected) OppoEmerald else Color.Transparent)
                                 .clickable(role = Role.RadioButton) { onSelectLanguage(lang) }
-                                .padding(horizontal = 6.dp, vertical = 4.5.dp),
+                                .padding(horizontal = 6.5.dp, vertical = 4.5.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -641,7 +651,7 @@ private data class DockTabSpec(
 )
 
 @Composable
-private fun LiquidGlassBottomDock(
+private fun TactileBottomDock(
     selectedTab: Int,
     onSelectTab: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -649,120 +659,104 @@ private fun LiquidGlassBottomDock(
     val s = LocalIslandStrings.current
     val palette = LocalIslandZoneColors.current
     val tabs = listOf(
-        DockTabSpec(0, Icons.Rounded.Home, s.tabHome, ZoneSystem),
-        DockTabSpec(1, Icons.Rounded.Widgets, s.tabFeatures, ZoneComms),
-        DockTabSpec(2, Icons.Rounded.Tune, s.tabAppearance, ZoneStyle),
-        DockTabSpec(3, Icons.Rounded.PhoneAndroid, s.tabSystem, ZoneEnergy)
+        DockTabSpec(0, ChalkIcons.Home, s.tabHome, ZoneSystem),
+        DockTabSpec(1, ChalkIcons.Widgets, s.tabFeatures, ZoneEnergy),
+        DockTabSpec(2, ChalkIcons.Tune, s.tabAppearance, ZoneComms),
+        DockTabSpec(3, ChalkIcons.PhoneAndroid, s.tabSystem, ZoneWeather)
     )
     val activeAccent = tabs.getOrNull(selectedTab)?.accent ?: ZoneSystem
-    val dockShape = RoundedCornerShape(28.dp)
+    val dockTokens = TactileSurfaceTokens.resolve(palette, activeAccent)
+    val dockCorner = 28.dp
+    val dockShape = RoundedCornerShape(dockCorner)
+    val railDash = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f) }
 
-    val dockBg = if (palette.isDark) {
-        Brush.verticalGradient(
-            listOf(
-                blendColor(palette.surface, activeAccent, 0.08f).copy(alpha = 0.92f),
-                blendColor(palette.bg, palette.surface, 0.45f).copy(alpha = 0.94f)
-            )
-        )
-    } else {
-        Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = 0.95f),
-                blendColor(Color.White, palette.bg, 0.35f).copy(alpha = 0.93f)
-            )
-        )
-    }
-
-    Row(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(dockShape)
-            .background(dockBg)
-            .drawBehind {
-                // Soft inner top catchlight mimicking curved Liquid Glass refraction
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            activeAccent.copy(alpha = if (palette.isDark) 0.16f else 0.10f),
-                            Color.Transparent
-                        ),
-                        center = Offset(size.width * ((selectedTab + 0.5f) / 4f), 0f),
-                        radius = size.width * 0.42f
-                    )
-                )
-            }
-            .border(
-                width = 1.dp,
-                brush = liquidGlassBorderBrush(palette, activeAccent, focused = true),
-                shape = dockShape
+            .background(dockTokens.dockSurface)
+            .chalkDustOverlay(alpha = dockTokens.chalkDustAlpha, tint = palette.textPrimary)
+            .chalkDashedBorder(
+                color = dockTokens.chalkBorder,
+                cornerRadius = dockCorner
             )
-            .padding(horizontal = 6.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 6.dp, vertical = 6.dp)
     ) {
-        tabs.forEach { tab ->
-            val isSelected = selectedTab == tab.index
-            val pillBg by animateColorAsState(
-                targetValue = if (isSelected) {
-                    tab.accent.copy(alpha = if (palette.isDark) 0.22f else 0.16f)
-                } else {
-                    Color.Transparent
-                },
-                animationSpec = tween(200),
-                label = "dockPill_${tab.index}"
+        // Subtle dashed railway track connecting the 4 ToQGer stations
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(2.dp)
+                .align(Alignment.TopCenter)
+                .padding(horizontal = 32.dp)
+                .padding(top = 20.dp)
+        ) {
+            drawLine(
+                color = palette.textPrimary.copy(alpha = 0.10f),
+                start = Offset(0f, 0f),
+                end = Offset(size.width, 0f),
+                strokeWidth = 1.2.dp.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = railDash
             )
-            val contentTint by animateColorAsState(
-                targetValue = if (isSelected) tab.accent else OppoTextSecondary,
-                animationSpec = tween(200),
-                label = "dockTint_${tab.index}"
-            )
-            val itemShape = RoundedCornerShape(22.dp)
+        }
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(52.dp)
-                    .clip(itemShape)
-                    .background(pillBg)
-                    .then(
-                        if (isSelected) {
-                            Modifier.border(
-                                width = 0.85.dp,
-                                brush = Brush.verticalGradient(
-                                    listOf(
-                                        tab.accent.copy(alpha = 0.55f),
-                                        tab.accent.copy(alpha = 0.16f)
-                                    )
-                                ),
-                                shape = itemShape
-                            )
-                        } else {
-                            Modifier
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            tabs.forEach { tab ->
+                val isSelected = selectedTab == tab.index
+                val tabTokens = TactileSurfaceTokens.resolve(palette, tab.accent)
+                val pillBg by animateColorAsState(
+                    targetValue = if (isSelected) tabTokens.tileSelected else Color.Transparent,
+                    animationSpec = tween(200),
+                    label = "dockPill_${tab.index}"
+                )
+                val contentTint by animateColorAsState(
+                    targetValue = if (isSelected) tab.accent else OppoTextSecondary,
+                    animationSpec = tween(200),
+                    label = "dockTint_${tab.index}"
+                )
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(54.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(pillBg)
+                        .semantics {
+                            selected = isSelected
+                            contentDescription = tab.label
                         }
+                        .tactilePressClickable(pressedScale = 0.95f, role = Role.Tab) { onSelectTab(tab.index) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = null,
+                        tint = contentTint,
+                        modifier = Modifier.size(21.dp)
                     )
-                    .semantics {
-                        selected = isSelected
-                        contentDescription = tab.label
-                    }
-                    .clickable(role = Role.Tab) { onSelectTab(tab.index) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = tab.icon,
-                    contentDescription = null,
-                    tint = contentTint,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = tab.label,
-                    fontSize = 10.sp,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    color = contentTint,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = tab.label,
+                        fontSize = 10.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = contentTint,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(width = 20.dp, height = 2.5.dp)
+                            .clip(CircleShape)
+                            .background(if (isSelected) tab.accent else Color.Transparent)
+                    )
+                }
             }
         }
     }

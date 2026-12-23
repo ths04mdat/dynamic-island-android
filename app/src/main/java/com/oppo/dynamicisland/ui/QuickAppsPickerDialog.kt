@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -22,8 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -136,7 +136,7 @@ fun QuickAppsPickerDialog(
                         modifier = Modifier.weight(1f)
                     ) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.Apps,
+                            icon = ChalkIcons.Apps,
                             tint = ZoneTime,
                             size = 36.dp,
                             iconSize = 19.dp
@@ -199,7 +199,7 @@ fun QuickAppsPickerDialog(
                                         modifier = Modifier.size(30.dp)
                                     )
                                 } else {
-                                    Icon(Icons.Rounded.Apps, contentDescription = null, tint = ZoneTime, modifier = Modifier.size(18.dp))
+                                    Icon(ChalkIcons.Apps, contentDescription = null, tint = ZoneTime, modifier = Modifier.size(18.dp))
                                 }
                             }
                             Spacer(modifier = Modifier.width(10.dp))

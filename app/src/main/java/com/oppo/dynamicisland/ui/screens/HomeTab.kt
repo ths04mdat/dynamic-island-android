@@ -1,5 +1,9 @@
 package com.oppo.dynamicisland.ui.screens
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,33 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudUpload
-import androidx.compose.material.icons.rounded.Contactless
-import androidx.compose.material.icons.rounded.DashboardCustomize
-import androidx.compose.material.icons.rounded.Downloading
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.HourglassTop
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MarkChatUnread
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.PauseCircleOutline
-import androidx.compose.material.icons.rounded.PlayCircleOutline
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.SelfImprovement
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -86,6 +63,9 @@ import com.oppo.dynamicisland.core.model.IslandUiState
 import com.oppo.dynamicisland.core.model.OverlayHostMode
 import com.oppo.dynamicisland.core.model.RingerModeType
 import com.oppo.dynamicisland.ui.PermissionSnapshot
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
+import com.oppo.dynamicisland.ui.theme.blendColor
+import com.oppo.dynamicisland.ui.theme.tactilePressClickable
 import com.oppo.dynamicisland.ui.theme.LiquidGlassActionButton
 import com.oppo.dynamicisland.ui.theme.LiquidGlassCard
 import com.oppo.dynamicisland.ui.theme.LiquidGlassDialogSurface
@@ -154,7 +134,7 @@ fun HomeTab(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.SelfImprovement,
+                            icon = ChalkIcons.SelfImprovement,
                             tint = ZoneTime,
                             size = 36.dp,
                             iconSize = 19.dp
@@ -202,7 +182,7 @@ fun HomeTab(
                         Spacer(modifier = Modifier.width(8.dp))
                         LiquidGlassActionButton(
                             label = s.pomodoroStartBtn,
-                            icon = Icons.Rounded.PlayCircleOutline,
+                            icon = ChalkIcons.PlayCircleOutline,
                             accent = ZoneTime,
                             filled = true
                         ) {
@@ -248,11 +228,11 @@ fun HomeTab(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = FloatingDockBottomClearance),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 1. Hero Liquid Glass Mission Control Card
+        // 1. Hero Soft Pastel Bento Mission Control Card
         item {
             LiquidGlassCard(
                 zoneAccent = modeBadgeColor,
-                cornerRadius = 26.dp,
+                cornerRadius = 28.dp,
                 elevated = true,
                 focused = isLiveActive,
                 contentPadding = PaddingValues(16.dp)
@@ -268,13 +248,11 @@ fun HomeTab(
                             .clip(CircleShape)
                             .background(Color(0xFF000000))
                             .border(
-                                width = 1.dp,
-                                brush = Brush.linearGradient(
-                                    listOf(
-                                        modeBadgeColor.copy(alpha = if (isLiveActive) 0.78f else 0.35f),
-                                        Color.White.copy(alpha = 0.14f),
-                                        ZoneSystem.copy(alpha = 0.40f)
-                                    )
+                                width = 0.75.dp,
+                                color = blendColor(
+                                    Color(0xFF000000),
+                                    modeBadgeColor,
+                                    if (isLiveActive) 0.38f else 0.22f
                                 ),
                                 shape = CircleShape
                             )
@@ -300,12 +278,8 @@ fun HomeTab(
                             modifier = Modifier
                                 .size(13.dp)
                                 .clip(CircleShape)
-                                .background(
-                                    Brush.radialGradient(
-                                        listOf(Color(0xFF314066), Color(0xFF0A0D18), Color(0xFF020306))
-                                    )
-                                )
-                                .border(0.75.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+                                .background(Color(0xFF10131C))
+                                .border(0.75.dp, Color(0xFF2A3042), CircleShape)
                         )
                         Text(
                             text = if (uiState.isBankingPaused && uiState.bankingResumeRemainingSec > 0) {
@@ -317,7 +291,7 @@ fun HomeTab(
                             },
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Bold,
-                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                            style = tabularTextStyle(),
                             color = Color.White.copy(alpha = 0.80f),
                             maxLines = 1
                         )
@@ -352,14 +326,10 @@ fun HomeTab(
                         )
                     }
                     Spacer(modifier = Modifier.width(10.dp))
-                    Switch(
+                    ChalkSwitch(
                         checked = prefs.masterEnabled,
-                        onCheckedChange = onToggleMaster,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = OppoOnPrimary,
-                            checkedTrackColor = modeBadgeColor,
-                            checkedBorderColor = modeBadgeColor
-                        )
+                        accent = modeBadgeColor,
+                        onCheckedChange = onToggleMaster
                     )
                 }
 
@@ -372,7 +342,7 @@ fun HomeTab(
                 ) {
                     TelemetryMiniTile(
                         modifier = Modifier.weight(1f),
-                        icon = Icons.Rounded.Shield,
+                        icon = ChalkIcons.Shield,
                         label = s.telemetryHostLabel,
                         value = modeBadgeText,
                         tint = modeBadgeColor,
@@ -380,7 +350,7 @@ fun HomeTab(
                     )
                     TelemetryMiniTile(
                         modifier = Modifier.weight(1f),
-                        icon = Icons.Rounded.Palette,
+                        icon = ChalkIcons.Palette,
                         label = s.telemetryThemeLabel,
                         value = activePackName,
                         tint = ZoneStyle,
@@ -388,7 +358,7 @@ fun HomeTab(
                     )
                     TelemetryMiniTile(
                         modifier = Modifier.weight(1f),
-                        icon = if (missingCorePerms == 0) Icons.Rounded.VerifiedUser else Icons.Rounded.WarningAmber,
+                        icon = if (missingCorePerms == 0) ChalkIcons.VerifiedUser else ChalkIcons.WarningAmber,
                         label = s.telemetryPermsLabel,
                         value = if (missingCorePerms == 0) s.telemetryReady else s.telemetryNeedsSetup(missingCorePerms),
                         tint = if (missingCorePerms == 0) ZoneEnergy else ZoneBright,
@@ -423,7 +393,7 @@ fun HomeTab(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = if (uiState.isBankingPaused) Icons.Rounded.PlayCircleOutline else Icons.Rounded.PauseCircleOutline,
+                            imageVector = if (uiState.isBankingPaused) ChalkIcons.PlayCircleOutline else ChalkIcons.PauseCircleOutline,
                             contentDescription = null,
                             tint = pauseTint,
                             modifier = Modifier.size(19.dp)
@@ -441,7 +411,7 @@ fun HomeTab(
                             },
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                            style = tabularTextStyle(),
                             color = if (uiState.isBankingPaused) PastelGreen else OppoTextPrimary,
                             modifier = Modifier.weight(1f)
                         )
@@ -451,7 +421,7 @@ fun HomeTab(
                 if (missingCorePerms > 0) {
                     Spacer(modifier = Modifier.height(10.dp))
                     GlassWarningBanner(
-                        icon = Icons.Rounded.WarningAmber,
+                        icon = ChalkIcons.WarningAmber,
                         text = s.missingPermsBanner(missingCorePerms),
                         tint = OppoWarning,
                         onClick = onGoToSystemTab
@@ -459,7 +429,7 @@ fun HomeTab(
                 } else if (bankingAttentionNeeded) {
                     Spacer(modifier = Modifier.height(10.dp))
                     GlassWarningBanner(
-                        icon = Icons.Rounded.Shield,
+                        icon = ChalkIcons.Shield,
                         text = s.bankingCheckBanner,
                         tint = OppoWarning,
                         onClick = onGoToSystemTab
@@ -507,7 +477,7 @@ fun HomeTab(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             LiquidGlassIconBadge(
-                                icon = Icons.Rounded.SelfImprovement,
+                                icon = ChalkIcons.SelfImprovement,
                                 tint = ZoneTime,
                                 size = 30.dp,
                                 iconSize = 16.dp,
@@ -540,7 +510,7 @@ fun HomeTab(
                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.NotificationsOff,
+                                imageVector = ChalkIcons.NotificationsOff,
                                 contentDescription = null,
                                 tint = if (muteOn) ZoneStyle else OppoTextSecondary,
                                 modifier = Modifier.size(13.5.dp)
@@ -560,15 +530,15 @@ fun HomeTab(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        QuickPillChip(Modifier.weight(1f), Icons.Rounded.SelfImprovement, "25/5", ZoneTime) {
+                        QuickPillChip(Modifier.weight(1f), ChalkIcons.SelfImprovement, "25/5", ZoneTime) {
                             coordinator.startPomodoro(25, 5)
                         }
-                        QuickPillChip(Modifier.weight(1f), Icons.Rounded.SelfImprovement, "50/10", ZoneTime) {
+                        QuickPillChip(Modifier.weight(1f), ChalkIcons.SelfImprovement, "50/10", ZoneTime) {
                             coordinator.startPomodoro(50, 10)
                         }
                         QuickPillChip(
                             Modifier.weight(1.1f),
-                            Icons.Rounded.Timer,
+                            ChalkIcons.Timer,
                             "${prefs.pomodoroFocusMin}/${prefs.pomodoroBreakMin}",
                             ZoneStyle
                         ) {
@@ -584,7 +554,7 @@ fun HomeTab(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Tune,
+                                imageVector = ChalkIcons.Tune,
                                 contentDescription = s.pomodoroCustomTitle,
                                 tint = ZoneStyle,
                                 modifier = Modifier.size(18.dp)
@@ -605,7 +575,7 @@ fun HomeTab(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             LiquidGlassIconBadge(
-                                icon = Icons.Rounded.PushPin,
+                                icon = ChalkIcons.PushPin,
                                 tint = ZoneTime,
                                 size = 28.dp,
                                 iconSize = 15.dp,
@@ -686,7 +656,7 @@ fun HomeTab(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Check,
+                                imageVector = ChalkIcons.Check,
                                 contentDescription = s.studyPinSave,
                                 tint = if (isDirty) OppoOnPrimary else ZoneTime,
                                 modifier = Modifier.size(21.dp)
@@ -709,13 +679,13 @@ fun HomeTab(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    QuickPillChip(Modifier.weight(1f), Icons.Rounded.HourglassTop, s.timer1m, ZoneTime) {
+                    QuickPillChip(Modifier.weight(1f), ChalkIcons.HourglassTop, s.timer1m, ZoneTime) {
                         coordinator.startQuickTimer(1)
                     }
-                    QuickPillChip(Modifier.weight(1f), Icons.Rounded.HourglassTop, s.timer5m, ZoneTime) {
+                    QuickPillChip(Modifier.weight(1f), ChalkIcons.HourglassTop, s.timer5m, ZoneTime) {
                         coordinator.startQuickTimer(5)
                     }
-                    QuickPillChip(Modifier.weight(1f), Icons.Rounded.HourglassTop, s.timer15m, ZoneTime) {
+                    QuickPillChip(Modifier.weight(1f), ChalkIcons.HourglassTop, s.timer15m, ZoneTime) {
                         coordinator.startQuickTimer(15)
                     }
                 }
@@ -724,26 +694,26 @@ fun HomeTab(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    QuickPillChip(Modifier.weight(1.06f), Icons.Rounded.Timer, s.stopwatch, ZoneTime) {
+                    QuickPillChip(Modifier.weight(1.06f), ChalkIcons.Timer, s.stopwatch, ZoneTime) {
                         coordinator.startQuickStopwatch()
                     }
-                    QuickPillChip(Modifier.weight(1.18f), Icons.Rounded.DashboardCustomize, s.quickPanel, ZoneSystem) {
+                    QuickPillChip(Modifier.weight(1.18f), ChalkIcons.DashboardCustomize, s.quickPanel, ZoneSystem) {
                         coordinator.openQuickActions(0)
                     }
-                    QuickPillChip(Modifier.weight(0.76f), Icons.Rounded.Close, s.stopTimer, ZoneDanger) {
+                    QuickPillChip(Modifier.weight(0.76f), ChalkIcons.Close, s.stopTimer, ZoneDanger) {
                         coordinator.timerEngine.stopAndClear()
                     }
                 }
             }
         }
 
-        // 4. Interactive 9-Zone Test Studio (4x3 Liquid Glass Bento Grid)
+        // 4. Interactive 9-Zone Test Studio (4x3 Soft Pastel Bento Grid)
         item {
             SectionLabel(text = s.testStudio, zoneColor = ZoneStyle)
             LiquidGlassCard(
                 zoneAccent = ZoneStyle,
-                cornerRadius = 22.dp,
-                contentPadding = PaddingValues(14.dp)
+                cornerRadius = 28.dp,
+                contentPadding = PaddingValues(16.dp)
             ) {
                 Text(
                     text = s.homeLivePreviewHint,
@@ -753,46 +723,46 @@ fun HomeTab(
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.Layers, s.demoSplit, ZoneStyle) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.Layers, s.demoSplit, ZoneStyle) {
                             coordinator.triggerDemoSplitIsland()
                         }
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.Navigation, s.demoMaps, ZoneEnergy) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.Navigation, s.demoMaps, ZoneEnergy) {
                             coordinator.toggleDemoNavigation()
                         }
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.Downloading, s.demoDownload, ZoneAudio) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.Downloading, s.demoDownload, ZoneAudio) {
                             coordinator.toggleDemoDownload(isUploading = false)
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.MarkChatUnread, s.demoMessage, ZoneComms) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.MarkChatUnread, s.demoMessage, ZoneComms) {
                             coordinator.triggerDemoNotification()
                         }
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.Call, s.demoCall, ZoneEnergy) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.Call, s.demoCall, ZoneEnergy) {
                             coordinator.toggleDemoCall()
                         }
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.MusicNote, s.demoMedia, ZoneStyle) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.MusicNote, s.demoMedia, ZoneStyle) {
                             coordinator.toggleDemoMedia()
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.Contactless, s.demoWallet, ZoneEnergy) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.Contactless, s.demoWallet, ZoneEnergy) {
                             coordinator.triggerDemoWalletPayment()
                         }
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.CloudUpload, s.demoSending, ZoneEnergy) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.CloudUpload, s.demoSending, ZoneEnergy) {
                             coordinator.toggleDemoDownload(isUploading = true)
                         }
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.Headphones, s.demoEarbuds, ZoneAudio) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.Headphones, s.demoEarbuds, ZoneAudio) {
                             coordinator.triggerDemoBluetooth()
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.Bolt, s.demoSuperVooc, ZoneEnergy) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.Bolt, s.demoSuperVooc, ZoneEnergy) {
                             coordinator.triggerDemoSuperVooc()
                         }
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.LockOpen, s.demoUnlock, ZoneSystem) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.LockOpen, s.demoUnlock, ZoneSystem) {
                             coordinator.onDeviceUnlocked(forceImmediate = true)
                         }
-                        TestGridTile(Modifier.weight(1f), Icons.Rounded.NotificationsOff, s.demoSilent, ZoneDanger) {
+                        TestGridTile(Modifier.weight(1f), ChalkIcons.NotificationsOff, s.demoSilent, ZoneDanger) {
                             coordinator.triggerDemoRinger(RingerModeType.SILENT)
                         }
                     }
@@ -812,14 +782,14 @@ private fun TelemetryMiniTile(
     onClick: () -> Unit
 ) {
     val palette = LocalIslandZoneColors.current
-    val shape = RoundedCornerShape(14.dp)
+    val tokens = TactileSurfaceTokens.resolve(palette, tint)
+    val shape = RoundedCornerShape(TactileSurfaceTokens.TILE_CORNER_DP.dp)
     Column(
         modifier = modifier
             .clip(shape)
-            .background(liquidGlassTileFill(palette, tint, selected = false))
-            .border(0.75.dp, tint.copy(alpha = if (palette.isDark) 0.28f else 0.22f), shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 9.dp, vertical = 8.dp),
+            .background(tokens.tileSurface)
+            .tactilePressClickable(pressedScale = 0.96f, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 11.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         Row(
@@ -855,16 +825,16 @@ private fun GlassWarningBanner(
     onClick: () -> Unit
 ) {
     val palette = LocalIslandZoneColors.current
-    val shape = RoundedCornerShape(14.dp)
+    val tokens = TactileSurfaceTokens.resolve(palette, tint)
+    val shape = RoundedCornerShape(18.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 44.dp)
             .clip(shape)
-            .background(tint.copy(alpha = if (palette.isDark) 0.14f else 0.11f))
-            .border(0.85.dp, tint.copy(alpha = 0.40f), shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .background(tokens.zoneBadgeBg)
+            .tactilePressClickable(pressedScale = 0.98f, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
@@ -889,24 +859,14 @@ private fun QuickPillChip(
     onClick: () -> Unit
 ) {
     val palette = LocalIslandZoneColors.current
-    val shape = RoundedCornerShape(14.dp)
+    val tokens = TactileSurfaceTokens.resolve(palette, tint)
     Row(
         modifier = modifier
             .height(44.dp)
-            .clip(shape)
-            .background(liquidGlassTileFill(palette, tint, selected = false))
-            .border(
-                width = 0.8.dp,
-                brush = Brush.verticalGradient(
-                    listOf(
-                        tint.copy(alpha = if (palette.isDark) 0.36f else 0.28f),
-                        tint.copy(alpha = 0.10f)
-                    )
-                ),
-                shape = shape
-            )
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 6.dp),
+            .clip(CircleShape)
+            .background(tokens.tileSurface)
+            .tactilePressClickable(pressedScale = 0.95f, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
@@ -917,7 +877,7 @@ private fun QuickPillChip(
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             color = OppoTextPrimary,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis
@@ -934,43 +894,21 @@ private fun TestGridTile(
     onClick: () -> Unit
 ) {
     val palette = LocalIslandZoneColors.current
-    val shape = RoundedCornerShape(16.dp)
+    val tokens = TactileSurfaceTokens.resolve(palette, tint)
+    val shape = RoundedCornerShape(TactileSurfaceTokens.TILE_CORNER_DP.dp)
     Column(
         modifier = modifier
             .clip(shape)
-            .background(liquidGlassTileFill(palette, tint, selected = false))
-            .drawBehind {
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            tint.copy(alpha = if (palette.isDark) 0.14f else 0.08f),
-                            Color.Transparent
-                        ),
-                        center = Offset(size.width * 0.5f, size.height * 0.22f),
-                        radius = size.width * 0.85f
-                    )
-                )
-            }
-            .border(
-                width = 0.8.dp,
-                brush = Brush.verticalGradient(
-                    listOf(
-                        tint.copy(alpha = if (palette.isDark) 0.36f else 0.26f),
-                        tint.copy(alpha = 0.09f)
-                    )
-                ),
-                shape = shape
-            )
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 11.dp, horizontal = 6.dp),
+            .background(tokens.tileSurface)
+            .tactilePressClickable(pressedScale = 0.94f, role = Role.Button, onClick = onClick)
+            .padding(vertical = 12.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         LiquidGlassIconBadge(
             icon = icon,
             tint = tint,
-            size = 34.dp,
-            iconSize = 18.dp,
-            cornerRadius = 11.dp
+            size = 36.dp,
+            iconSize = 18.dp
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(

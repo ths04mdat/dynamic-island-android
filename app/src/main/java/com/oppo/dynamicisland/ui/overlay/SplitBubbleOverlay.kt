@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -13,17 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CloudUpload
-import androidx.compose.material.icons.rounded.Downloading
-import androidx.compose.material.icons.rounded.HourglassTop
-import androidx.compose.material.icons.rounded.LocalCafe
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.SelfImprovement
-import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +45,7 @@ import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.core.model.TimerIslandItem
 import com.oppo.dynamicisland.core.model.TimerKind
 import com.oppo.dynamicisland.core.model.VnLiveActivityIslandItem
+import com.oppo.dynamicisland.ui.theme.blendColor
 import kotlinx.coroutines.delay
 
 @Composable
@@ -121,6 +113,11 @@ private fun SecondarySplitBubble(
         is CallIslandItem, is NavigationIslandItem -> SuperVoocGreen
         else -> Color(item.accentColor)
     }
+    val bubbleRimColor = if (adaptiveGlow) {
+        blendColor(AmoledBlack, accent, 0.38f)
+    } else {
+        blendColor(AmoledBlack, PastelBlueAccent, 0.24f)
+    }
     Box(
         modifier = Modifier
             .size(size)
@@ -128,14 +125,8 @@ private fun SecondarySplitBubble(
             .clip(CircleShape)
             .background(AmoledBlack)
             .border(
-                width = 1.dp,
-                brush = Brush.linearGradient(
-                    colors = if (adaptiveGlow) {
-                        listOf(Color.White.copy(alpha = 0.32f), accent.copy(alpha = 0.78f), accent.copy(alpha = 0.28f))
-                    } else {
-                        listOf(Color.White.copy(alpha = 0.26f), PastelBlueAccent.copy(alpha = 0.44f), PastelBlueAccent.copy(alpha = 0.16f))
-                    }
-                ),
+                width = 0.75.dp,
+                color = bubbleRimColor,
                 shape = CircleShape
             )
             .clickable(onClick = onClick),
@@ -223,20 +214,20 @@ private fun SecondarySplitBubble(
                             )
                         }
                     } else {
-                        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(iconSize))
+                        Icon(ChalkIcons.MusicNote, contentDescription = null, tint = accent, modifier = Modifier.size(iconSize))
                     }
                 }
             }
             is CallIslandItem -> {
-                Icon(Icons.Rounded.Call, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(iconSize))
+                Icon(ChalkIcons.Call, contentDescription = null, tint = SuperVoocGreen, modifier = Modifier.size(iconSize))
             }
             is TimerIslandItem -> {
                 val icon = when (item.kind) {
-                    TimerKind.COUNTDOWN -> Icons.Rounded.HourglassTop
-                    TimerKind.STOPWATCH -> Icons.Rounded.Timer
-                    TimerKind.RECORDER -> Icons.Rounded.Mic
-                    TimerKind.POMODORO_FOCUS -> Icons.Rounded.SelfImprovement
-                    TimerKind.POMODORO_BREAK -> Icons.Rounded.LocalCafe
+                    TimerKind.COUNTDOWN -> ChalkIcons.HourglassTop
+                    TimerKind.STOPWATCH -> ChalkIcons.Timer
+                    TimerKind.RECORDER -> ChalkIcons.Mic
+                    TimerKind.POMODORO_FOCUS -> ChalkIcons.SelfImprovement
+                    TimerKind.POMODORO_BREAK -> ChalkIcons.LocalCafe
                 }
                 Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(iconSize))
             }
@@ -245,7 +236,7 @@ private fun SecondarySplitBubble(
             }
             is DownloadProgressIslandItem -> {
                 Icon(
-                    imageVector = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
+                    imageVector = if (item.isUploading) ChalkIcons.CloudUpload else ChalkIcons.Downloading,
                     contentDescription = null,
                     tint = accent,
                     modifier = Modifier.size(iconSize)
@@ -260,7 +251,7 @@ private fun SecondarySplitBubble(
                 )
             }
             else -> {
-                Icon(Icons.Rounded.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(iconSize))
+                Icon(ChalkIcons.Notifications, contentDescription = null, tint = accent, modifier = Modifier.size(iconSize))
             }
         }
     }

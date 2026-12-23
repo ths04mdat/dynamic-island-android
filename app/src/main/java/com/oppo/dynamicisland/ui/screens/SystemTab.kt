@@ -1,5 +1,7 @@
 package com.oppo.dynamicisland.ui.screens
 
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -27,34 +29,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccessibilityNew
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.BrightnessHigh
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Contactless
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material.icons.rounded.DeveloperMode
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Fingerprint
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Terminal
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -169,7 +143,7 @@ fun SystemTab(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.DeleteForever,
+                            icon = ChalkIcons.DeleteForever,
                             tint = ZoneDanger,
                             size = 38.dp,
                             iconSize = 20.dp
@@ -198,7 +172,7 @@ fun SystemTab(
                         Spacer(modifier = Modifier.width(8.dp))
                         LiquidGlassActionButton(
                             label = s.uninstallConfirm,
-                            icon = Icons.Rounded.DeleteForever,
+                            icon = ChalkIcons.DeleteForever,
                             accent = ZoneDanger,
                             filled = true
                         ) {
@@ -366,7 +340,7 @@ fun SystemTab(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.Palette,
+                            icon = ChalkIcons.Palette,
                             tint = ZoneStyle,
                             size = 32.dp,
                             iconSize = 17.dp,
@@ -388,7 +362,7 @@ fun SystemTab(
                             )
                         }
                         Icon(
-                            imageVector = Icons.Rounded.ExpandMore,
+                            imageVector = ChalkIcons.ExpandMore,
                             contentDescription = null,
                             tint = ZoneStyle,
                             modifier = Modifier.size(20.dp).rotate(zoneChevronRot)
@@ -464,7 +438,7 @@ fun SystemTab(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(7.dp)
                             ) {
-                                Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = ZoneSystem, modifier = Modifier.size(14.dp))
+                                Icon(ChalkIcons.MusicNote, contentDescription = null, tint = ZoneSystem, modifier = Modifier.size(14.dp))
                                 Text(
                                     text = s.zoneMapMediaExemptNote,
                                     fontSize = 10.5.sp,
@@ -580,7 +554,7 @@ fun SystemTab(
                 }
                 GroupDivider()
                 CompactChecklistRow(
-                    icon = Icons.Rounded.Layers,
+                    icon = ChalkIcons.Layers,
                     title = s.permOverlayTitle,
                     subtitle = s.permOverlayDesc,
                     done = permSnap.overlay,
@@ -590,7 +564,7 @@ fun SystemTab(
                 GroupDivider()
                 if (isBankingMode) {
                     CompactChecklistRow(
-                        icon = Icons.Rounded.Shield,
+                        icon = ChalkIcons.Shield,
                         title = s.bankingCheckAccTitle,
                         subtitle = if (accClean) s.bankingCheckAccSafe else s.bankingCheckAccWarn,
                         done = accClean,
@@ -601,7 +575,7 @@ fun SystemTab(
                     )
                 } else {
                     CompactChecklistRow(
-                        icon = Icons.Rounded.AccessibilityNew,
+                        icon = ChalkIcons.AccessibilityNew,
                         title = s.permAccessibilityTitle,
                         subtitle = s.permAccessibilityDesc,
                         done = permSnap.accessibility,
@@ -611,7 +585,7 @@ fun SystemTab(
                 }
                 GroupDivider()
                 CompactChecklistRow(
-                    icon = Icons.Rounded.DeveloperMode,
+                    icon = ChalkIcons.DeveloperMode,
                     title = s.bankingCheckDevTitle,
                     subtitle = if (devClean) s.bankingCheckDevSafe else s.bankingCheckDevWarn,
                     done = devClean,
@@ -626,7 +600,7 @@ fun SystemTab(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     LiquidGlassIconBadge(
-                        icon = Icons.Rounded.Tune,
+                        icon = ChalkIcons.Tune,
                         tint = ZoneSystem,
                         size = 34.dp,
                         iconSize = 17.dp,
@@ -642,7 +616,7 @@ fun SystemTab(
                 Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LiquidGlassIconBadge(
-                            icon = Icons.Rounded.Timer,
+                            icon = ChalkIcons.Timer,
                             tint = ZoneEnergy,
                             size = 28.dp,
                             iconSize = 15.dp,
@@ -662,7 +636,7 @@ fun SystemTab(
                 }
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.AutoAwesome,
+                    icon = ChalkIcons.AutoAwesome,
                     iconTint = ZoneEnergy,
                     title = s.bankingAutoTitle,
                     subtitle = s.bankingAutoDesc,
@@ -689,7 +663,7 @@ fun SystemTab(
                         )
                         LiquidGlassActionButton(
                             label = s.bankingAutoCopySetupBtn,
-                            icon = Icons.Rounded.ContentCopy,
+                            icon = ChalkIcons.ContentCopy,
                             accent = ZoneEnergy,
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -735,7 +709,7 @@ fun SystemTab(
             )
             SettingsGroupCard(zoneAccent = ZoneSystem) {
                 CompactChecklistRow(
-                    icon = Icons.Rounded.Security,
+                    icon = ChalkIcons.Security,
                     title = s.permRestrictedTitle,
                     subtitle = s.permRestrictedDesc,
                     done = permSnap.notification || permSnap.accessibility,
@@ -743,7 +717,7 @@ fun SystemTab(
                 )
                 GroupDivider()
                 CompactChecklistRow(
-                    icon = Icons.Rounded.NotificationsActive,
+                    icon = ChalkIcons.NotificationsActive,
                     title = s.permNotifTitle,
                     subtitle = s.permNotifDesc,
                     done = permSnap.notification,
@@ -751,7 +725,7 @@ fun SystemTab(
                 )
                 GroupDivider()
                 CompactChecklistRow(
-                    icon = Icons.Rounded.BatteryChargingFull,
+                    icon = ChalkIcons.BatteryChargingFull,
                     title = s.permBatteryTitle,
                     subtitle = s.permBatteryDesc,
                     done = permSnap.battery,
@@ -759,7 +733,7 @@ fun SystemTab(
                 )
                 GroupDivider()
                 CompactChecklistRow(
-                    icon = Icons.Rounded.Bluetooth,
+                    icon = ChalkIcons.Bluetooth,
                     title = s.permBluetoothTitle,
                     subtitle = s.permBluetoothDesc,
                     done = permSnap.bluetooth,
@@ -767,7 +741,7 @@ fun SystemTab(
                 )
                 GroupDivider()
                 CompactChecklistRow(
-                    icon = Icons.Rounded.BrightnessHigh,
+                    icon = ChalkIcons.BrightnessHigh,
                     title = s.permBrightnessTitle,
                     subtitle = s.permBrightnessDesc,
                     done = permSnap.writeSettings,
@@ -775,7 +749,7 @@ fun SystemTab(
                 )
                 GroupDivider()
                 CompactChecklistRow(
-                    icon = Icons.Rounded.CalendarMonth,
+                    icon = ChalkIcons.CalendarMonth,
                     title = s.permCalendarTitle,
                     subtitle = s.permCalendarDesc,
                     done = permSnap.calendar,
@@ -783,7 +757,7 @@ fun SystemTab(
                 )
                 GroupDivider()
                 CompactChecklistRow(
-                    icon = Icons.Rounded.LocationOn,
+                    icon = ChalkIcons.LocationOn,
                     title = s.permLocationTitle,
                     subtitle = s.permLocationDesc,
                     done = permSnap.location,
@@ -791,7 +765,7 @@ fun SystemTab(
                 )
                 GroupDivider()
                 CompactChecklistRow(
-                    icon = Icons.Rounded.Contactless,
+                    icon = ChalkIcons.Contactless,
                     title = s.permUsageNfcTitle,
                     subtitle = s.permUsageNfcDesc,
                     done = permSnap.usageAccess,
@@ -810,7 +784,7 @@ fun SystemTab(
             SectionLabel(text = s.secColorOsAdb, zoneColor = ZoneBright)
             SettingsGroupCard(zoneAccent = ZoneBright) {
                 SettingSwitchRow(
-                    icon = Icons.Rounded.NotificationsOff,
+                    icon = ChalkIcons.NotificationsOff,
                     iconTint = ZoneBright,
                     title = s.suppressHeadsUpTitle,
                     subtitle = if (permSnap.writeSecure) {
@@ -836,7 +810,7 @@ fun SystemTab(
                 )
                 GroupDivider()
                 SettingSwitchRow(
-                    icon = Icons.Rounded.Fingerprint,
+                    icon = ChalkIcons.Fingerprint,
                     iconTint = ZoneSystem,
                     title = s.fpSoundTitle,
                     subtitle = if (permSnap.fingerprintSoundDisabled) s.fpSoundDisabledDesc else s.fpSoundEnabledDesc,
@@ -864,7 +838,7 @@ fun SystemTab(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     LiquidGlassIconBadge(
-                        icon = Icons.Rounded.Terminal,
+                        icon = ChalkIcons.Terminal,
                         tint = ZoneSystem,
                         size = 34.dp,
                         iconSize = 18.dp,
@@ -879,7 +853,7 @@ fun SystemTab(
                         modifier = Modifier.weight(1f)
                     )
                     Icon(
-                        imageVector = Icons.Rounded.ExpandMore,
+                        imageVector = ChalkIcons.ExpandMore,
                         contentDescription = null,
                         tint = OppoTextSecondary,
                         modifier = Modifier.size(20.dp).rotate(adbChevronRot)
@@ -906,14 +880,14 @@ fun SystemTab(
                     ) {
                         LiquidGlassActionButton(
                             label = s.btnExportJson,
-                            icon = Icons.Rounded.Upload,
+                            icon = ChalkIcons.Upload,
                             accent = ZoneSystem,
                             modifier = Modifier.weight(1f),
                             onClick = onExportSettingsJson
                         )
                         LiquidGlassActionButton(
                             label = s.btnImportJson,
-                            icon = Icons.Rounded.Download,
+                            icon = ChalkIcons.Download,
                             accent = ZoneEnergy,
                             modifier = Modifier.weight(1f),
                             onClick = onImportSettingsJson
@@ -922,7 +896,7 @@ fun SystemTab(
 
                     LiquidGlassActionButton(
                         label = s.btnCopyDiagLog,
-                        icon = Icons.Rounded.Terminal,
+                        icon = ChalkIcons.Terminal,
                         accent = ZoneSystem,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -938,7 +912,7 @@ fun SystemTab(
 
                     LiquidGlassActionButton(
                         label = s.btnReopenOnboarding,
-                        icon = Icons.Rounded.AutoAwesome,
+                        icon = ChalkIcons.AutoAwesome,
                         accent = ZoneStyle,
                         modifier = Modifier.fillMaxWidth(),
                         onClick = onReopenOnboarding
@@ -946,7 +920,7 @@ fun SystemTab(
 
                     LiquidGlassActionButton(
                         label = s.btnRestoreDefaults,
-                        icon = Icons.Rounded.Restore,
+                        icon = ChalkIcons.Restore,
                         accent = ZoneSystem,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -959,7 +933,7 @@ fun SystemTab(
 
                     LiquidGlassActionButton(
                         label = s.btnSafeUninstall,
-                        icon = Icons.Rounded.DeleteForever,
+                        icon = ChalkIcons.DeleteForever,
                         danger = true,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1027,7 +1001,7 @@ private fun ColorPackSwatchCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Check,
+                        imageVector = ChalkIcons.Check,
                         contentDescription = null,
                         tint = preview.onPrimary,
                         modifier = Modifier.size(12.dp)
@@ -1085,7 +1059,7 @@ private fun CompactChecklistRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         LiquidGlassIconBadge(
-            icon = if (done) Icons.Rounded.Check else icon,
+            icon = if (done) ChalkIcons.Check else icon,
             tint = if (done) doneColor else OppoTextSecondary,
             size = 34.dp,
             iconSize = 17.dp,
@@ -1152,7 +1126,7 @@ private fun CopyableCommandBox(label: String, command: String, copiedToast: Stri
                 },
                 modifier = Modifier.size(34.dp)
             ) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy", tint = ZoneSystem, modifier = Modifier.size(16.dp))
+                Icon(ChalkIcons.ContentCopy, contentDescription = "Copy", tint = ZoneSystem, modifier = Modifier.size(16.dp))
             }
         }
     }

@@ -1,17 +1,21 @@
-# Dynamic Island for Android (`v5.0.0` — Liquid Glass Edition) — Interactive Live Preview Guide
+# Dynamic Island for Android (`v5.3.0` — Rainbow Line Chalk & Matte OLED Edition) — Interactive Live Preview Guide
 
 > **Live Website (GitHub Pages):** `https://ths04mdat.github.io/dynamic-island-android/`  
-> **Local Entry File:** [`docs/index.html`](index.html) *(pure HTML/CSS/JS — opens directly offline or via any static server, zero build step required)*
+> **Local Entry File:** [`docs/index.html`](index.html) *(pure HTML/CSS/JS — opens directly offline or via any static server, zero build step required)*  
+> **Design System Vertical Slice:** [`docs/chalk-preview.html`](chalk-preview.html) • **Spec:** [`DESIGN.md`](../DESIGN.md)
 
-## ✨ Điểm mới đại tu UI/UX `v5.0.0` trong Preview Webapp
-- **Liquid Glass + Blue Pastel + Dark Mode (cùng chuẩn tương phản WCAG AA cho Light Mode)** phủ đồng bộ trên toàn bộ 4 tab App Cài đặt, 9 Dialogs và Dynamic Island Overlay.
-- **Hệ thống 9 Vùng Màu Ngữ Nghĩa (`Z1–Z9`) trực quan hóa ngay trong App**:
+## ✨ Điểm mới đại tu UI/UX `v5.3.0` trong Preview Webapp
+- **Rainbow Line Chalk × 100% Opaque Matte OLED (kế thừa nền Tactile Bento v5.2.0)** phủ đồng bộ trên toàn bộ 4 tab App Cài đặt, 9 Dialogs và Dynamic Island Overlay (`0` `backdrop-filter`, `0` SVG `<filter>`/`feTurbulence`, bụi phấn thuần CSS `<= 4%`).
+- **129 Icon Nét Phấn Vector Thuần (`docs/js/icons.js`, 125 khóa Web)** sinh từ cùng 1 nguồn `design-system/chalk-icons-catalog.json` với Android `ChalkIcons.kt` (tỷ lệ 80/20: 22.5% motif tàu hỏa ToQGer + 77.5% icon hệ thống nét phấn) cùng phông offline **Patrick Hand** + **Be Vietnam Pro** (`tabular-nums`).
+- **Music Studio Chalk + Train Express & Thông báo Bảng tin Nhà ga ToQGer**:
+  - **Media Panel**: Thanh trượt đường ray cầu vồng, viền nút lì sạch gọn, huy hiệu nhà ga `SPOTIFY ▾`, bộ nút tàu hỏa/tín hiệu, và chiều cao mở rộng đồng bộ ngăn Lyrics `1L/2L`, Queue & Sleep Timer.
+  - **Notification Panel**: Thanh điều độ `[🚂 Messenger] ──╪──╪──╪── ● Now`, 1 mốc thời gian duy nhất, hộp tin nhắn bảng đen có viền trái `3px` bo cong ôm góc `12px`, nút `Quick Reply` & `Mark Read` dùng chữ `Patrick Hand`.
+- **Hệ thống 9 Vùng Màu Ngữ Nghĩa (`Z1–Z9`) & 4 Nhà Ga trực quan hóa ngay trong App**:
   - Tab **Trang chủ (Home)**: Biểu tượng AMOLED Mini-Island trên thanh tiêu đề, thẻ **Mission Control** với mô phỏng lỗ đục camera sống động, thanh **3 ô Telemetry (`Động cơ Z6 | Bộ màu Z7 | Cốt lõi`)**, và lưới **4×3 Bento Test Studio** phát sáng theo từng vùng màu.
-  - Tab **Tính năng (Features)**: Viền kính, huy hiệu và công tắc nhuộm theo từng vùng ngữ nghĩa (`Z6` Pin, `Z5` Thông báo, `Z4` Hoạt động trực tiếp, `Z7` Hiệu ứng/Cử chỉ), bổ sung công tắc **Live Activities VN (`Grab • Xanh SM • Be • Shopee`)** và **Chép nhanh OTP 1 chạm**.
-  - Tab **Giao diện & Chuyển động (Style & Motion)**: Thẻ sơ đồ lỗ camera phần cứng, 6 thẻ Accordion hình học nhuộm vùng màu kèm mũi tên xoay mượt, và **3 thẻ Preset lò xo (`Fluid Silk`, `Snappy`, `Gentle Elastic`) có đồ thị đáp ứng SVG theo phương trình dao động tắt dần thực tế**.
-  - Tab **Hệ thống (System)**: 6 thẻ Bộ màu hiển thị đủ **9 chấm `Z1–Z9`**, **Bản đồ 9 Vùng Màu Ngữ Nghĩa đóng/mở trực tiếp trong App** (kèm ghi chú miễn trừ màu ảnh bìa động của Music Studio), huy hiệu trạng thái **`Chuẩn Bank`**, **Tự ẩn Bank qua ColorOS Routines (kèm mã token cục bộ)** và tiến trình quyền **`X/8 đã cấp`**.
-- **9 Dialogs Liquid Glass đồng bộ**: Bao gồm **Đồng bộ 2 chiều Google Calendar + Nhắc trước (`Tắt / 15p / 30p / 1g`)**, **Báo thức 2 động cơ (`Đồng hồ hệ thống` vs `Báo thức Island`)**, và ô tìm kiếm kính có nút xóa nhanh.
-- **Mô phỏng trực tiếp Live Activities VN & Smart OTP 1 chạm** trên Dynamic Island (gồm GrabCar `51G-123.45`, Xanh SM `51K-889.20`, ShopeeFood, Split Bubble kết hợp đĩa Vinyl Spotify, và VietinBank OTP chép nhanh 1 chạm).
+  - Tab **Tính năng (Features)**: Công tắc nét phấn **ChalkSwitch**, huy hiệu nhuộm theo từng vùng ngữ nghĩa (`Z6` Pin, `Z5` Thông báo, `Z4` Hoạt động trực tiếp, `Z7` Hiệu ứng/Cử chỉ), bổ sung **Live Activities VN (`Grab • Xanh SM • Be • Shopee`)** và **Chép nhanh OTP 1 chạm**.
+  - Tab **Giao diện & Chuyển động (Style & Motion)**: Thẻ sơ đồ lỗ camera phần cứng, 6 thẻ Accordion hình học (gồm thanh trượt chiều rộng tới `360dp` và chiều cao mở rộng khít động), và **3 thẻ Preset lò xo (`Fluid Silk`, `Snappy`, `Gentle Elastic`) có đồ thị đáp ứng SVG theo phương trình dao động tắt dần thực tế**.
+  - Tab **Hệ thống (System)**: 6 thẻ Bộ màu hiển thị đủ **9 chấm `Z1–Z9`** (mặc định **Rainbow Line Chalk**), **Bản đồ 9 Vùng Màu Ngữ Nghĩa đóng/mở trực tiếp trong App**, huy hiệu trạng thái **`Chuẩn Bank`**, **Tự ẩn Bank qua ColorOS Routines** và tiến trình quyền **`X/8 đã cấp`**.
+- **9 Dialogs đồng bộ & Mô phỏng trực tiếp Live Activities VN / Smart OTP 1 chạm** trên Dynamic Island.
 
 ---
 
@@ -19,7 +23,7 @@
 
 ### Mở trực tiếp trên máy (Offline — 0 cài đặt)
 - Mở trực tiếp file [`docs/index.html`](index.html) bằng Chrome / Edge / Firefox / Safari.
-- Toàn bộ ảnh nền [`topOppoPhoneScreen.jpg`](assets/topOppoPhoneScreen.jpg), phông chữ gốc (`IBM Plex Sans Variable`, `Be Vietnam Pro`) và toàn bộ 119 icon SVG đều được đóng gói sẵn trong `docs/assets/`.
+- Toàn bộ ảnh nền [`topOppoPhoneScreen.jpg`](assets/topOppoPhoneScreen.jpg), phông chữ gốc (`Patrick Hand`, `Be Vietnam Pro`, `IBM Plex Sans Variable`) và toàn bộ 125 khóa icon nét phấn SVG thuần đều được đóng gói sẵn trong `docs/assets/` & `docs/js/icons.js`.
 
 ### Xuất bản công khai trên GitHub Pages (2 bước)
 1. Push thư mục `docs/` lên nhánh `main` của repo `ths04mdat/dynamic-island-android`.

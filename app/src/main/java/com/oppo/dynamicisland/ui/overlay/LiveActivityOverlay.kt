@@ -1,5 +1,9 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -20,28 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudUpload
-import androidx.compose.material.icons.rounded.Downloading
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.HourglassTop
-import androidx.compose.material.icons.rounded.LocalCafe
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Navigation
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SelfImprovement
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.Straight
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.TurnLeft
-import androidx.compose.material.icons.rounded.TurnRight
-import androidx.compose.material.icons.rounded.UTurnLeft
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,7 +56,9 @@ import com.oppo.dynamicisland.core.model.NavigationIslandItem
 import com.oppo.dynamicisland.core.model.PowerMode
 import com.oppo.dynamicisland.core.model.TimerIslandItem
 import com.oppo.dynamicisland.core.model.TimerKind
+import com.oppo.dynamicisland.ui.theme.LocalIslandDisplayFontFamily
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.chalkDashedBorder
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -89,11 +73,11 @@ internal fun CompactTimerContent(
 ) {
     val accent = if (item.kind == TimerKind.POMODORO_BREAK) SuperVoocGreen else ZoneTimeAccent
     val icon = when (item.kind) {
-        TimerKind.COUNTDOWN -> Icons.Rounded.HourglassTop
-        TimerKind.STOPWATCH -> Icons.Rounded.Timer
-        TimerKind.RECORDER -> Icons.Rounded.Mic
-        TimerKind.POMODORO_FOCUS -> Icons.Rounded.SelfImprovement
-        TimerKind.POMODORO_BREAK -> Icons.Rounded.LocalCafe
+        TimerKind.COUNTDOWN -> ChalkIcons.HourglassTop
+        TimerKind.STOPWATCH -> ChalkIcons.Timer
+        TimerKind.RECORDER -> ChalkIcons.Mic
+        TimerKind.POMODORO_FOCUS -> ChalkIcons.SelfImprovement
+        TimerKind.POMODORO_BREAK -> ChalkIcons.LocalCafe
     }
     val isNarrow = IslandOverlayLayoutPolicy.isCompactTimerNarrow(pillWidthDp.value, isSplitDual)
     val adaptivePad = minOf(hPad.value, IslandOverlayLayoutPolicy.resolveCompactHorizontalPadDp(pillWidthDp.value)).dp
@@ -127,7 +111,7 @@ internal fun CompactTimerContent(
         right = {
             if (!isNarrow && item.focusMuteActive) {
                 Icon(
-                    imageVector = Icons.Rounded.NotificationsOff,
+                    imageVector = ChalkIcons.NotificationsOff,
                     contentDescription = null,
                     tint = ZoneStyleAccent.copy(alpha = 0.88f),
                     modifier = Modifier.size(11.dp)
@@ -138,7 +122,7 @@ internal fun CompactTimerContent(
                 text = formatTime(item.remainingOrElapsedMs),
                 color = accent,
                 fontSize = if (tightTimerText) 10.2.sp else 11.5.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false
@@ -175,16 +159,26 @@ internal fun ExpandedTimerContent(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 Box(
-                    modifier = Modifier.size(40.dp).clip(CircleShape).background(accent.copy(alpha = 0.20f)),
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(accent.copy(alpha = 0.20f))
+                        .chalkDashedBorder(
+                            color = accent.copy(alpha = 0.56f),
+                            cornerRadius = 999.dp,
+                            strokeWidth = 1.05.dp,
+                            dashOn = 2.2.dp,
+                            dashOff = 2.6.dp
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = when (item.kind) {
-                            TimerKind.COUNTDOWN -> Icons.Rounded.HourglassTop
-                            TimerKind.STOPWATCH -> Icons.Rounded.Timer
-                            TimerKind.RECORDER -> Icons.Rounded.Mic
-                            TimerKind.POMODORO_FOCUS -> Icons.Rounded.SelfImprovement
-                            TimerKind.POMODORO_BREAK -> Icons.Rounded.LocalCafe
+                            TimerKind.COUNTDOWN -> ChalkIcons.HourglassTop
+                            TimerKind.STOPWATCH -> ChalkIcons.Timer
+                            TimerKind.RECORDER -> ChalkIcons.Mic
+                            TimerKind.POMODORO_FOCUS -> ChalkIcons.SelfImprovement
+                            TimerKind.POMODORO_BREAK -> ChalkIcons.LocalCafe
                         },
                         contentDescription = null,
                         tint = accent,
@@ -193,7 +187,15 @@ internal fun ExpandedTimerContent(
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(item.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        text = item.label,
+                        fontFamily = LocalIslandDisplayFontFamily.current,
+                        color = Color(0xFFF2EFE9),
+                        fontSize = 17.sp,
+                        lineHeight = 22.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     Text(
                         text = if (showDailyStats) {
                             "${if (item.isRunning) s.timerRunning else s.timerPaused} • ${s.dailyFocusShort(dailyFocusSessions, dailyFocusMinutes)}"
@@ -202,7 +204,7 @@ internal fun ExpandedTimerContent(
                         },
                         color = Color.White.copy(alpha = 0.65f),
                         fontSize = 11.sp,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -213,7 +215,7 @@ internal fun ExpandedTimerContent(
                 text = formatTime(item.remainingOrElapsedMs),
                 color = accent,
                 fontSize = 24.sp,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 fontWeight = FontWeight.ExtraBold
             )
         }
@@ -245,7 +247,7 @@ internal fun ExpandedTimerContent(
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Icon(
-                        imageVector = if (item.focusMuteActive) Icons.Rounded.NotificationsOff else Icons.Rounded.NotificationsActive,
+                        imageVector = if (item.focusMuteActive) ChalkIcons.NotificationsOff else ChalkIcons.NotificationsActive,
                         contentDescription = null,
                         tint = muteTint,
                         modifier = Modifier.size(12.5.dp)
@@ -259,7 +261,7 @@ internal fun ExpandedTimerContent(
                         color = if (item.focusMuteActive) Color.White else Color.White.copy(alpha = 0.70f),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -280,13 +282,13 @@ internal fun ExpandedTimerContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, tint = accent, modifier = Modifier.size(12.dp))
+                    Icon(ChalkIcons.Add, contentDescription = null, tint = accent, modifier = Modifier.size(12.dp))
                     Text(
                         text = "1m",
                         color = accent,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                        style = tabularTextStyle()
                     )
                 }
             }
@@ -306,7 +308,7 @@ internal fun ExpandedTimerContent(
                 ExpressivePillButton(
                     label = if (item.isRunning) s.pause else s.resume,
                     accent = accent,
-                    icon = if (item.isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    icon = if (item.isRunning) ChalkIcons.Pause else ChalkIcons.PlayArrow,
                     filled = true,
                     modifier = Modifier.weight(1.08f),
                     onClick = { coordinator.timerEngine.togglePauseResume() }
@@ -315,7 +317,7 @@ internal fun ExpandedTimerContent(
                     ExpressivePillButton(
                         label = if (item.kind == TimerKind.POMODORO_FOCUS) s.pomodoroSkipToBreak else s.pomodoroSkipToFocus,
                         accent = if (item.kind == TimerKind.POMODORO_FOCUS) SuperVoocGreen else ZoneTimeAccent,
-                        icon = Icons.Rounded.SkipNext,
+                        icon = ChalkIcons.SkipNext,
                         filled = false,
                         modifier = Modifier.weight(0.96f),
                         onClick = { coordinator.timerEngine.skipPomodoroPhase() }
@@ -324,7 +326,7 @@ internal fun ExpandedTimerContent(
                     ExpressivePillButton(
                         label = "+1m",
                         accent = accent,
-                        icon = Icons.Rounded.Add,
+                        icon = ChalkIcons.Add,
                         filled = false,
                         modifier = Modifier.weight(0.76f),
                         onClick = { coordinator.timerEngine.addOneMinute() }
@@ -333,7 +335,7 @@ internal fun ExpandedTimerContent(
                 ExpressivePillButton(
                     label = s.stop,
                     accent = CallRed,
-                    icon = Icons.Rounded.Close,
+                    icon = ChalkIcons.Close,
                     filled = false,
                     modifier = Modifier.weight(0.86f),
                     onClick = { coordinator.timerEngine.stopAndClear() }
@@ -392,7 +394,7 @@ internal fun ExpandedNavigationContent(
             ExpressivePillButton(
                 label = s.openGoogleMaps,
                 accent = accent,
-                icon = Icons.Rounded.Navigation,
+                icon = ChalkIcons.Navigation,
                 filled = true,
                 modifier = Modifier.weight(1f),
                 onClick = {
@@ -404,7 +406,7 @@ internal fun ExpandedNavigationContent(
                 ExpressivePillButton(
                     label = s.close,
                     accent = CallRed,
-                    icon = Icons.Rounded.Close,
+                    icon = ChalkIcons.Close,
                     filled = false,
                     modifier = Modifier.weight(0.60f),
                     onClick = { coordinator.removeItem(item.id) }
@@ -478,7 +480,7 @@ internal fun CompactDownloadContent(
                         )
                     }
                     Icon(
-                        imageVector = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
+                        imageVector = if (item.isUploading) ChalkIcons.CloudUpload else ChalkIcons.Downloading,
                         contentDescription = null,
                         tint = accent,
                         modifier = Modifier.size(11.5.dp).offset(y = bobOffsetY * 0.6f)
@@ -487,7 +489,7 @@ internal fun CompactDownloadContent(
             } else {
                 Box(modifier = Modifier.offset(y = bobOffsetY)) {
                     PastelIconBadge(
-                        icon = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
+                        icon = if (item.isUploading) ChalkIcons.CloudUpload else ChalkIcons.Downloading,
                         accent = accent,
                         size = 22.dp,
                         iconSize = 13.5.dp,
@@ -503,7 +505,7 @@ internal fun CompactDownloadContent(
                     color = accent,
                     fontSize = if (tightPctText) 10.sp else 11.sp,
                     fontWeight = FontWeight.Bold,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     maxLines = 1,
                     softWrap = false
                 )
@@ -546,7 +548,7 @@ internal fun ExpandedDownloadContent(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 PastelIconBadge(
-                    icon = if (item.isUploading) Icons.Rounded.CloudUpload else Icons.Rounded.Downloading,
+                    icon = if (item.isUploading) ChalkIcons.CloudUpload else ChalkIcons.Downloading,
                     accent = accent,
                     size = 40.dp,
                     iconSize = 20.dp,
@@ -559,7 +561,7 @@ internal fun ExpandedDownloadContent(
                         color = Color.White,
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.Bold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -593,11 +595,11 @@ internal fun ExpandedDownloadContent(
 }
 
 internal fun navDirectionIcon(dir: NavDirection): ImageVector = when (dir) {
-    NavDirection.LEFT -> Icons.Rounded.TurnLeft
-    NavDirection.RIGHT -> Icons.Rounded.TurnRight
-    NavDirection.UTURN -> Icons.Rounded.UTurnLeft
-    NavDirection.ARRIVE -> Icons.Rounded.Flag
-    NavDirection.STRAIGHT -> Icons.Rounded.Straight
+    NavDirection.LEFT -> ChalkIcons.TurnLeft
+    NavDirection.RIGHT -> ChalkIcons.TurnRight
+    NavDirection.UTURN -> ChalkIcons.UTurnLeft
+    NavDirection.ARRIVE -> ChalkIcons.Flag
+    NavDirection.STRAIGHT -> ChalkIcons.Straight
 }
 
 // --- Calls & Google Meet (Fixed Interactive Call Panel with Quick Menu + Return-to-Call!) ---

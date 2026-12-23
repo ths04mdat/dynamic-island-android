@@ -1,5 +1,9 @@
 package com.oppo.dynamicisland.ui.overlay
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,13 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.DeliveryDining
-import androidx.compose.material.icons.rounded.DirectionsCar
-import androidx.compose.material.icons.rounded.LocalShipping
-import androidx.compose.material.icons.rounded.Password
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,12 +38,14 @@ import com.oppo.dynamicisland.core.i18n.LocalIslandStrings
 import com.oppo.dynamicisland.core.model.OtpIslandItem
 import com.oppo.dynamicisland.core.model.VnLiveActivityIslandItem
 import com.oppo.dynamicisland.core.model.VnServiceKind
+import com.oppo.dynamicisland.ui.theme.LocalIslandZoneColors
 import com.oppo.dynamicisland.ui.theme.TABULAR_NUMS
+import com.oppo.dynamicisland.ui.theme.TactileSurfaceTokens
 
 internal fun vnServiceIcon(kind: VnServiceKind): ImageVector = when (kind) {
-    VnServiceKind.RIDE_HAILING -> Icons.Rounded.DirectionsCar
-    VnServiceKind.FOOD_DELIVERY -> Icons.Rounded.DeliveryDining
-    VnServiceKind.PARCEL_DELIVERY -> Icons.Rounded.LocalShipping
+    VnServiceKind.RIDE_HAILING -> ChalkIcons.DirectionsCar
+    VnServiceKind.FOOD_DELIVERY -> ChalkIcons.DeliveryDining
+    VnServiceKind.PARCEL_DELIVERY -> ChalkIcons.LocalShipping
 }
 
 @Composable
@@ -72,7 +71,7 @@ internal fun CompactVnLiveActivityContent(
                 color = Color.White,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -83,7 +82,7 @@ internal fun CompactVnLiveActivityContent(
                 color = accent,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold,
-                style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                style = tabularTextStyle(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -140,7 +139,7 @@ internal fun ExpandedVnLiveActivityContent(
                                     color = Color.White,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                                    style = tabularTextStyle(),
                                     maxLines = 1
                                 )
                             }
@@ -164,20 +163,20 @@ internal fun ExpandedVnLiveActivityContent(
                 }
             }
             if (item.etaText.isNotBlank()) {
+                val etaTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, accent)
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(accent.copy(alpha = 0.20f))
-                        .border(0.8.dp, accent.copy(alpha = 0.48f), RoundedCornerShape(10.dp))
-                        .padding(horizontal = 9.dp, vertical = 5.dp)
+                        .clip(CircleShape)
+                        .background(etaTokens.matteOverlayTileActive)
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
                 ) {
                     Text(
                         text = item.etaText,
                         color = accent,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                        style = tabularTextStyle(),
                         maxLines = 1
                     )
                 }
@@ -187,7 +186,7 @@ internal fun ExpandedVnLiveActivityContent(
         ExpressivePillButton(
             label = s.openAppCd,
             accent = accent,
-            icon = Icons.AutoMirrored.Rounded.OpenInNew,
+            icon = ChalkIcons.OpenInNew,
             filled = false,
             modifier = Modifier.fillMaxWidth(),
             onClick = { coordinator.openVnLiveActivityApp(item.notificationKey, item.sourcePackage) }
@@ -208,7 +207,7 @@ internal fun TransientOtpContent(
         cameraGapDp = cameraGapDp,
         horizontalPadDp = hPad,
         left = {
-            Icon(Icons.Rounded.Password, contentDescription = null, tint = accent, modifier = Modifier.size(14.5.dp))
+            Icon(ChalkIcons.Password, contentDescription = null, tint = accent, modifier = Modifier.size(14.5.dp))
             Spacer(modifier = Modifier.width(5.dp))
             Text(
                 text = item.senderLabel,
@@ -220,23 +219,23 @@ internal fun TransientOtpContent(
             )
         },
         right = {
+            val otpTokens = TactileSurfaceTokens.resolve(LocalIslandZoneColors.current, accent)
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(accent.copy(alpha = 0.24f))
-                    .border(0.8.dp, accent.copy(alpha = 0.56f), RoundedCornerShape(10.dp))
+                    .clip(CircleShape)
+                    .background(otpTokens.matteOverlayTileActive)
                     .clickable { coordinator.copyOtpCodeToClipboard(item.otpCode) }
-                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(3.5.dp)
             ) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = accent, modifier = Modifier.size(11.dp))
+                Icon(ChalkIcons.ContentCopy, contentDescription = null, tint = accent, modifier = Modifier.size(11.dp))
                 Text(
                     text = s.otpCopyBtn(item.otpCode),
                     color = accent,
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     maxLines = 1
                 )
             }
@@ -265,7 +264,7 @@ internal fun ExpandedOtpContent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Password, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+                Icon(ChalkIcons.Password, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = item.senderLabel,
@@ -290,13 +289,13 @@ internal fun ExpandedOtpContent(
             fontSize = 26.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 3.sp,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+            style = tabularTextStyle()
         )
 
         ExpressivePillButton(
             label = s.otpCopyBtn(item.otpCode),
             accent = accent,
-            icon = Icons.Rounded.ContentCopy,
+            icon = ChalkIcons.ContentCopy,
             filled = true,
             modifier = Modifier.fillMaxWidth(),
             onClick = { coordinator.copyOtpCodeToClipboard(item.otpCode) }

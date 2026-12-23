@@ -1,5 +1,9 @@
 package com.oppo.dynamicisland.ui.screens
 
+import com.oppo.dynamicisland.ui.theme.tabularTextStyle
+
+import com.oppo.dynamicisland.ui.icons.ChalkIcons
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -22,28 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CameraFront
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Contactless
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.Lyrics
-import androidx.compose.material.icons.rounded.MarkChatUnread
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.OpenInFull
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Sync
-import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -129,7 +111,11 @@ fun AppearanceTab(
 ) {
     val s = LocalIslandStrings.current
     val cal = prefs.calibration
-    val maxOffsetXDp = ((LocalConfiguration.current.screenWidthDp / 2f) - 44f).coerceIn(40f, 180f)
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp.toFloat()
+    val maxCompactWidthDp = screenWidthDp.coerceIn(356f, com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MAX_COMPACT_SINGLE_WIDTH_DP)
+    val maxNotifWidthDp = screenWidthDp.coerceIn(360f, com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MAX_NOTIF_WIDTH_DP)
+    val maxExpandedWidthDp = com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.resolveMaxExpandedSliderWidthDp(screenWidthDp)
+    val maxOffsetXDp = ((screenWidthDp / 2f) - 44f).coerceIn(40f, 180f)
     val offsetXRange = -maxOffsetXDp..maxOffsetXDp
     // 0 = Home Screen, 1 = Lock Screen, 2 = Motion & Physics
     var subTab by remember { mutableIntStateOf(0) }
@@ -208,7 +194,7 @@ fun AppearanceTab(
                                 fontSize = 12.sp,
                                 color = ZoneSystem,
                                 fontWeight = FontWeight.Bold,
-                                style = TextStyle(fontFeatureSettings = TABULAR_NUMS)
+                                style = tabularTextStyle()
                             )
                             if (isLock) {
                                 Text(
@@ -225,7 +211,7 @@ fun AppearanceTab(
                         Spacer(modifier = Modifier.height(10.dp))
                         LiquidGlassActionButton(
                             label = s.copyAllFromHome,
-                            icon = Icons.Rounded.ContentCopy,
+                            icon = ChalkIcons.ContentCopy,
                             accent = ZoneStyle,
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -238,7 +224,7 @@ fun AppearanceTab(
             // 1. IDLE PILL (Zone 1 System)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.CameraFront,
+                    icon = ChalkIcons.CameraFront,
                     iconTint = ZoneSystem,
                     title = s.secIdlePill,
                     summary = "${profile.idleWidthDp.roundToInt()}×${profile.idleHeightDp.roundToInt()} dp",
@@ -248,7 +234,7 @@ fun AppearanceTab(
                     onTestClick = { onToggleAlwaysOn(!prefs.alwaysOnPill) }
                 ) {
                     SettingSwitchRow(
-                        icon = Icons.Rounded.Visibility,
+                        icon = ChalkIcons.Visibility,
                         iconTint = ZoneSystem,
                         title = s.showPillWhileCalibrating,
                         checked = prefs.alwaysOnPill,
@@ -286,7 +272,7 @@ fun AppearanceTab(
             // 2. MEDIA & LIVE ACTIVITIES (Zone 2 Audio)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.MusicNote,
+                    icon = ChalkIcons.MusicNote,
                     iconTint = ZoneAudio,
                     title = s.secCompactState,
                     summary = "${profile.compactWidthDp.roundToInt()}×${profile.compactHeightDp.roundToInt()} dp",
@@ -301,7 +287,7 @@ fun AppearanceTab(
                     CompactSliderRow(s.offsetY, "${profile.compactOffsetYDp.roundToInt()} dp", profile.compactOffsetYDp, 0f..56f, ZoneAudio) { v ->
                         updateProfile { it.copy(compactOffsetYDp = v) }
                     }
-                    CompactSliderRow(s.compactWidth, "${profile.compactWidthDp.roundToInt()} dp", profile.compactWidthDp, 84f..356f, ZoneAudio) { v ->
+                    CompactSliderRow(s.compactWidth, "${profile.compactWidthDp.coerceIn(84f, maxCompactWidthDp).roundToInt()} dp", profile.compactWidthDp.coerceIn(84f, maxCompactWidthDp), 84f..maxCompactWidthDp, ZoneAudio) { v ->
                         updateProfile { it.copy(compactWidthDp = v) }
                     }
                     CompactSliderRow(s.compactHeight, "${profile.compactHeightDp.roundToInt()} dp", profile.compactHeightDp, 24f..64f, ZoneAudio) { v ->
@@ -316,7 +302,7 @@ fun AppearanceTab(
             // 3. NOTIFICATION ALERTS (Zone 5 Comms)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.MarkChatUnread,
+                    icon = ChalkIcons.MarkChatUnread,
                     iconTint = ZoneComms,
                     title = s.secTransientState,
                     summary = "${profile.notifWidthDp.roundToInt()}×${profile.notifHeightDp.roundToInt()} dp",
@@ -331,7 +317,7 @@ fun AppearanceTab(
                     CompactSliderRow(s.offsetY, "${profile.notifOffsetYDp.roundToInt()} dp", profile.notifOffsetYDp, 0f..56f, ZoneComms) { v ->
                         updateProfile { it.copy(notifOffsetYDp = v) }
                     }
-                    CompactSliderRow(s.transientWidth, "${profile.notifWidthDp.roundToInt()} dp", profile.notifWidthDp, 100f..356f, ZoneComms) { v ->
+                    CompactSliderRow(s.transientWidth, "${profile.notifWidthDp.coerceIn(100f, maxNotifWidthDp).roundToInt()} dp", profile.notifWidthDp.coerceIn(100f, maxNotifWidthDp), 100f..maxNotifWidthDp, ZoneComms) { v ->
                         updateProfile { it.copy(notifWidthDp = v) }
                     }
                     CompactSliderRow(s.transientHeight, "${profile.notifHeightDp.roundToInt()} dp", profile.notifHeightDp, 26f..96f, ZoneComms) { v ->
@@ -346,7 +332,7 @@ fun AppearanceTab(
             // 4. SYSTEM STATUS / CONFIG ISLANDS (Zone 6 Energy)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.Bolt,
+                    icon = ChalkIcons.Bolt,
                     iconTint = ZoneEnergy,
                     title = s.secSystemConfigState,
                     summary = "${profile.systemWidthDp.roundToInt()}×${profile.systemHeightDp.roundToInt()} dp",
@@ -366,10 +352,10 @@ fun AppearanceTab(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        MiniTestChip(Modifier.weight(1f), Icons.Rounded.Contactless, s.demoWallet, ZoneEnergy, onTestWallet)
-                        MiniTestChip(Modifier.weight(1f), Icons.Rounded.LockOpen, s.demoUnlock, ZoneSystem, onTestUnlock)
-                        MiniTestChip(Modifier.weight(1f), Icons.Rounded.Headphones, s.demoEarbuds, ZoneAudio, onTestEarbuds)
-                        MiniTestChip(Modifier.weight(1f), Icons.Rounded.NotificationsOff, s.demoSilent, ZoneDanger, onTestSilent)
+                        MiniTestChip(Modifier.weight(1f), ChalkIcons.Contactless, s.demoWallet, ZoneEnergy, onTestWallet)
+                        MiniTestChip(Modifier.weight(1f), ChalkIcons.LockOpen, s.demoUnlock, ZoneSystem, onTestUnlock)
+                        MiniTestChip(Modifier.weight(1f), ChalkIcons.Headphones, s.demoEarbuds, ZoneAudio, onTestEarbuds)
+                        MiniTestChip(Modifier.weight(1f), ChalkIcons.NotificationsOff, s.demoSilent, ZoneDanger, onTestSilent)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     CompactSliderRow(s.offsetX, "${profile.systemOffsetXDp.roundToInt()} dp", profile.systemOffsetXDp.coerceIn(offsetXRange), offsetXRange, ZoneEnergy) { v ->
@@ -392,11 +378,15 @@ fun AppearanceTab(
 
             // 5. EXPANDED PANEL (Zone 7 Style)
             item {
+                val effectiveExpandedWidthDp = profile.expandedWidthDp.coerceIn(
+                    com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MIN_EXPANDED_WIDTH_DP,
+                    maxExpandedWidthDp
+                )
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.OpenInFull,
+                    icon = ChalkIcons.OpenInFull,
                     iconTint = ZoneStyle,
                     title = s.secExpandedState,
-                    summary = "${profile.expandedWidthDp.roundToInt()}×${profile.expandedHeightDp.roundToInt()} dp",
+                    summary = "${effectiveExpandedWidthDp.roundToInt()}×${profile.expandedHeightDp.roundToInt()} dp",
                     expanded = openCards.contains(4),
                     onToggleExpand = { toggleCard(4) },
                     testLabel = if (isExpanded) s.btnCollapse else s.btnTestExpand,
@@ -408,7 +398,13 @@ fun AppearanceTab(
                     CompactSliderRow(s.offsetY, "${profile.expandedOffsetYDp.roundToInt()} dp", profile.expandedOffsetYDp, 0f..72f, ZoneStyle) { v ->
                         updateProfile { it.copy(expandedOffsetYDp = v) }
                     }
-                    CompactSliderRow(s.expandedWidth, "${profile.expandedWidthDp.roundToInt()} dp", profile.expandedWidthDp, 140f..356f, ZoneStyle) { v ->
+                    CompactSliderRow(
+                        s.expandedWidth,
+                        "${effectiveExpandedWidthDp.roundToInt()} dp",
+                        effectiveExpandedWidthDp,
+                        com.oppo.dynamicisland.core.coordinator.IslandOverlayLayoutPolicy.MIN_EXPANDED_WIDTH_DP..maxExpandedWidthDp,
+                        ZoneStyle
+                    ) { v ->
                         updateProfile { it.copy(expandedWidthDp = v) }
                     }
                     CompactSliderRow(s.expandedHeight, "${profile.expandedHeightDp.roundToInt()} dp", profile.expandedHeightDp, 76f..320f, ZoneStyle) { v ->
@@ -426,7 +422,7 @@ fun AppearanceTab(
             // 6. SPLIT BUBBLE (Zone 7 Style)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.Layers,
+                    icon = ChalkIcons.Layers,
                     iconTint = ZoneStyle,
                     title = s.secSplitBubble,
                     summary = "${profile.splitBubbleSizeDp.roundToInt()} dp • ${if (profile.splitBubbleOnLeft) s.bubbleLeftShort else s.bubbleRightShort}",
@@ -458,7 +454,7 @@ fun AppearanceTab(
             // SUB-TAB 2: Fluid Non-Bouncy Motion & 120Hz Physics
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.Animation,
+                    icon = ChalkIcons.Animation,
                     iconTint = ZoneStyle,
                     title = s.secSpringPresets,
                     summary = "%.2f • %d".format(cal.springDamping, cal.springStiffness.roundToInt()),
@@ -521,7 +517,7 @@ fun AppearanceTab(
             // Music Studio Visuals (Zone 2 Audio)
             item {
                 IslandStyleAccordionCard(
-                    icon = Icons.Rounded.MusicNote,
+                    icon = ChalkIcons.MusicNote,
                     iconTint = ZoneAudio,
                     title = s.secMusicStudioVisuals,
                     summary = "${(prefs.ambientGlowIntensity * 100f).roundToInt()}% • ${prefs.marqueeSpeedDp.roundToInt()} dp/s",
@@ -547,7 +543,7 @@ fun AppearanceTab(
                         onChange = onSetMarqueeSpeed
                     )
                     SettingSwitchRow(
-                        icon = Icons.Rounded.Lyrics,
+                        icon = ChalkIcons.Lyrics,
                         iconTint = ZoneAudio,
                         title = s.lyricsTwoLineTitle,
                         subtitle = s.lyricsTwoLineDesc,
@@ -562,7 +558,7 @@ fun AppearanceTab(
         item {
             LiquidGlassActionButton(
                 label = s.resetAllCalibration,
-                icon = Icons.Rounded.Restore,
+                icon = ChalkIcons.Restore,
                 accent = ZoneSystem,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -631,7 +627,7 @@ private fun IslandStyleAccordionCard(
                 Text(
                     text = summary,
                     fontSize = 10.5.sp,
-                    style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+                    style = tabularTextStyle(),
                     color = OppoTextSecondary,
                     maxLines = 1
                 )
@@ -647,7 +643,7 @@ private fun IslandStyleAccordionCard(
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = iconTint, modifier = Modifier.size(13.5.dp))
+                Icon(ChalkIcons.PlayArrow, contentDescription = null, tint = iconTint, modifier = Modifier.size(13.5.dp))
                 Spacer(modifier = Modifier.width(2.dp))
                 Text(
                     text = testLabel,
@@ -659,7 +655,7 @@ private fun IslandStyleAccordionCard(
             }
             Spacer(modifier = Modifier.width(6.dp))
             Icon(
-                imageVector = Icons.Rounded.ExpandMore,
+                imageVector = ChalkIcons.ExpandMore,
                 contentDescription = null,
                 tint = if (expanded) iconTint else OppoTextSecondary,
                 modifier = Modifier.size(20.dp).rotate(chevronRot)
@@ -686,7 +682,7 @@ private fun SyncPositionWithIdleButton(
     Spacer(modifier = Modifier.height(6.dp))
     LiquidGlassActionButton(
         label = label,
-        icon = Icons.Rounded.Sync,
+        icon = ChalkIcons.Sync,
         accent = accent,
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick
@@ -804,7 +800,7 @@ private fun SpringPresetCard(
             text = subtitle,
             fontSize = 9.5.sp,
             fontWeight = FontWeight.SemiBold,
-            style = TextStyle(fontFeatureSettings = TABULAR_NUMS),
+            style = tabularTextStyle(),
             color = if (selected) accent else OppoTextSecondary
         )
     }
@@ -893,7 +889,7 @@ private fun IdleBorderCustomizerBlock(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Block,
+                    imageVector = ChalkIcons.Block,
                     contentDescription = s.idleBorderOff,
                     tint = if (offSelected) OppoTextPrimary else OppoTextSecondary,
                     modifier = Modifier.size(16.dp)
@@ -918,7 +914,7 @@ private fun IdleBorderCustomizerBlock(
                 ) {
                     if (selected) {
                         Icon(
-                            imageVector = Icons.Rounded.Check,
+                            imageVector = ChalkIcons.Check,
                             contentDescription = null,
                             tint = palette.onPrimary,
                             modifier = Modifier.size(16.dp)
@@ -952,7 +948,7 @@ private fun IdleBorderCustomizerBlock(
                 ) {
                     if (selected) {
                         Icon(
-                            imageVector = Icons.Rounded.Check,
+                            imageVector = ChalkIcons.Check,
                             contentDescription = null,
                             tint = palette.onPrimary,
                             modifier = Modifier.size(16.dp)
@@ -1004,7 +1000,7 @@ private fun IdleBorderCustomizerBlock(
 
         AnimatedVisibility(visible = colorMode == IDLE_BORDER_RAINBOW) {
             SettingSwitchRow(
-                icon = Icons.Rounded.AutoAwesome,
+                icon = ChalkIcons.AutoAwesome,
                 iconTint = ZoneStyle,
                 title = s.idleBorderRainbowAnimTitle,
                 subtitle = s.idleBorderRainbowAnimDesc,

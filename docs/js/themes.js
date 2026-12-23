@@ -8,19 +8,19 @@
       key: 'CATPPUCCIN',
       dark: {
         isDark: true,
-        bg: '#11111B', surface: '#1E1E2E', surfaceVariant: '#313244',
-        textPrimary: '#CDD6F4', textSecondary: '#A6ADC8', onPrimary: '#11111B',
-        overlayExpandedBg: '#11111B',
-        z1: '#89B4FA', z2: '#89DCEB', z3: '#F9E2AF', z4: '#B4BEFE', z5: '#74C7EC',
-        z6: '#A6E3A1', z7: '#CBA6F7', z8: '#FAB387', z9: '#F38BA8'
+        bg: '#0D0F12', surface: '#15181E', surfaceVariant: '#1F242E',
+        textPrimary: '#F2EFE9', textSecondary: '#B8B4AC', onPrimary: '#111318',
+        overlayExpandedBg: '#000000',
+        z1: '#8ECAE6', z2: '#93E1D8', z3: '#F6D88C', z4: '#C5B8F6', z5: '#F4A7B9',
+        z6: '#9BE0A5', z7: '#D8B4F8', z8: '#F7B28B', z9: '#F49BA4'
       },
       light: {
         isDark: false,
-        bg: '#EFF1F5', surface: '#FFFFFF', surfaceVariant: '#DCE0E8',
-        textPrimary: '#4C4F69', textSecondary: '#6C6F85', onPrimary: '#FFFFFF',
-        overlayExpandedBg: '#11111B',
-        z1: '#1E66F5', z2: '#04A5E5', z3: '#DF8E1D', z4: '#7287FD', z5: '#209FB5',
-        z6: '#40A02B', z7: '#8839EF', z8: '#FE640B', z9: '#D20F39'
+        bg: '#F4F1EA', surface: '#FCFBF8', surfaceVariant: '#E7E2D8',
+        textPrimary: '#1F232B', textSecondary: '#535865', onPrimary: '#FFFFFF',
+        overlayExpandedBg: '#000000',
+        z1: '#1D6A96', z2: '#147670', z3: '#B37409', z4: '#5848B8', z5: '#B53B62',
+        z6: '#237D3B', z7: '#7B3FB8', z8: '#C25B21', z9: '#C23246'
       }
     },
     PASTEL_OCEAN: {
@@ -127,6 +127,16 @@
 
   // Extra Preview Lab Sandbox presets so visitors can experiment beyond the 6 official packs
   const LAB_COLOR_PRESETS = [
+    {
+      key: 'TOQGER_RAINBOW_CHALK',
+      name: 'ToQGer Chalk',
+      overrides: { z1: '#8ECAE6', z2: '#93E1D8', z3: '#F6D88C', z4: '#C5B8F6', z5: '#F4A7B9', z6: '#9BE0A5', z7: '#D8B4F8', z8: '#F7B28B', z9: '#F49BA4' }
+    },
+    {
+      key: 'CATPPUCCIN_MOCHA',
+      name: 'Catppuccin Mocha',
+      overrides: { z1: '#89B4FA', z2: '#89DCEB', z3: '#F9E2AF', z4: '#B4BEFE', z5: '#74C7EC', z6: '#A6E3A1', z7: '#CBA6F7', z8: '#FAB387', z9: '#F38BA8' }
+    },
     {
       key: 'CYBER_NEON',
       name: 'Cyber Neon',
