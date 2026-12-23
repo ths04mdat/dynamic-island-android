@@ -55,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -401,9 +402,9 @@ internal fun ChalkStationBoardBadge(
             .chalkDashedBorder(
                 color = accent.copy(alpha = 0.56f),
                 cornerRadius = 999.dp,
-                strokeWidth = 1.15.dp,
-                dashOn = 4.5.dp,
-                dashOff = 3.dp
+                strokeWidth = 1.05.dp,
+                dashOn = 2.4.dp,
+                dashOff = 2.6.dp
             )
             .then(if (onClick != null) Modifier.tactilePressClickable(pressedScale = 0.95f, onClick = onClick) else Modifier)
             .padding(horizontal = 8.dp, vertical = 2.5.dp),
@@ -437,30 +438,40 @@ internal fun ChalkRailDivider(
     accent: Color = Color(0xFFF2EFE9),
     modifier: Modifier = Modifier
 ) {
-    val railDash = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 6f), 0f) }
+    val density = LocalDensity.current
+    val railDash = remember(density) {
+        with(density) {
+            val intervals = TactileSurfaceTokens.computeRoundCapDashIntervals(
+                visualDashOnPx = 2.6.dp.toPx(),
+                visualDashOffPx = 3.0.dp.toPx(),
+                strokeWidthPx = 1.1.dp.toPx()
+            )
+            intervals?.let { PathEffect.dashPathEffect(it, 0f) }
+        }
+    }
     Canvas(
         modifier = modifier
             .fillMaxWidth()
             .height(9.dp)
     ) {
         val cy = size.height / 2f
-        val lineCol = accent.copy(alpha = 0.42f)
+        val lineCol = accent.copy(alpha = 0.44f)
         drawLine(
             color = lineCol,
             start = Offset(0f, cy),
             end = Offset(size.width, cy),
-            strokeWidth = 1.25.dp.toPx(),
+            strokeWidth = 1.1.dp.toPx(),
             cap = StrokeCap.Round,
             pathEffect = railDash
         )
-        val step = 13.dp.toPx()
-        var x = 7.dp.toPx()
-        while (x < size.width - 5.dp.toPx()) {
+        val step = 12.dp.toPx()
+        var x = 6.dp.toPx()
+        while (x < size.width - 4.dp.toPx()) {
             drawLine(
-                color = accent.copy(alpha = 0.36f),
-                start = Offset(x + 1.2.dp.toPx(), cy - 3.dp.toPx()),
-                end = Offset(x - 1.2.dp.toPx(), cy + 3.dp.toPx()),
-                strokeWidth = 1.15.dp.toPx(),
+                color = accent.copy(alpha = 0.38f),
+                start = Offset(x + 1.15.dp.toPx(), cy - 2.9.dp.toPx()),
+                end = Offset(x - 1.15.dp.toPx(), cy + 2.9.dp.toPx()),
+                strokeWidth = 1.05.dp.toPx(),
                 cap = StrokeCap.Round
             )
             x += step
@@ -1429,11 +1440,11 @@ internal fun ExpressivePillButton(
             .then(
                 if (!filled) {
                     Modifier.chalkDashedBorder(
-                        color = accent.copy(alpha = 0.56f),
+                        color = accent.copy(alpha = 0.54f),
                         cornerRadius = 999.dp,
-                        strokeWidth = 1.25.dp,
-                        dashOn = 5.5.dp,
-                        dashOff = 3.5.dp
+                        strokeWidth = 1.1.dp,
+                        dashOn = 2.6.dp,
+                        dashOff = 3.0.dp
                     )
                 } else {
                     Modifier.border(

@@ -476,9 +476,9 @@ private fun TactileTopHeader(
                         .chalkDashedBorder(
                             color = accent.copy(alpha = 0.62f),
                             cornerRadius = 999.dp,
-                            strokeWidth = 1.25.dp,
-                            dashOn = 4.5.dp,
-                            dashOff = 3.dp
+                            strokeWidth = 1.1.dp,
+                            dashOn = 2.4.dp,
+                            dashOff = 2.6.dp
                         )
                         .padding(horizontal = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -517,9 +517,9 @@ private fun TactileTopHeader(
                     .chalkDashedBorder(
                         color = accent.copy(alpha = 0.48f),
                         cornerRadius = 999.dp,
-                        strokeWidth = 1.15.dp,
-                        dashOn = 4.5.dp,
-                        dashOff = 3.dp
+                        strokeWidth = 1.05.dp,
+                        dashOn = 2.4.dp,
+                        dashOff = 2.6.dp
                     )
                     .padding(horizontal = 8.5.dp, vertical = 3.5.dp)
             ) {
@@ -574,9 +574,9 @@ private fun TactileTopHeader(
                         .chalkDashedBorder(
                             color = tokens.chalkBorder,
                             cornerRadius = 999.dp,
-                            strokeWidth = 1.1.dp,
-                            dashOn = 4.dp,
-                            dashOff = 3.dp
+                            strokeWidth = 1.0.dp,
+                            dashOn = 2.4.dp,
+                            dashOff = 2.6.dp
                         )
                         .padding(3.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -612,9 +612,9 @@ private fun TactileTopHeader(
                         .chalkDashedBorder(
                             color = tokens.chalkBorder,
                             cornerRadius = 999.dp,
-                            strokeWidth = 1.1.dp,
-                            dashOn = 4.dp,
-                            dashOff = 3.dp
+                            strokeWidth = 1.0.dp,
+                            dashOn = 2.4.dp,
+                            dashOff = 2.6.dp
                         )
                         .padding(3.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -678,8 +678,7 @@ private fun TactileBottomDock(
             .chalkDustOverlay(alpha = dockTokens.chalkDustAlpha, tint = palette.textPrimary)
             .chalkDashedBorder(
                 color = dockTokens.chalkBorder,
-                cornerRadius = dockCorner,
-                strokeWidth = 1.5.dp
+                cornerRadius = dockCorner
             )
             .padding(horizontal = 6.dp, vertical = 6.dp)
     ) {

@@ -472,21 +472,21 @@ fun DynamicIslandOverlay(coordinator: IslandStateCoordinator) {
                             } else {
                                 val resolvedWidth = when {
                                     isExpandedNow -> TactileSurfaceTokens.CHALK_STROKE_DP.dp
-                                    isPureIdleVisual -> idleBorderWidth.coerceAtLeast(1.1.dp)
-                                    else -> 1.25.dp
+                                    isPureIdleVisual -> idleBorderWidth.coerceAtLeast(1.0.dp)
+                                    else -> 1.1.dp
                                 }
                                 val chalkBorderColor = when {
-                                    isExpandedNow -> borderColor.copy(alpha = 0.62f)
+                                    isExpandedNow -> borderColor.copy(alpha = 0.56f)
                                     isPureIdleVisual -> borderColor.copy(alpha = idleBorderBrightness.coerceIn(0.24f, 1f))
-                                    else -> borderColor.copy(alpha = 0.52f)
+                                    else -> borderColor.copy(alpha = 0.50f)
                                 }
                                 Modifier.chalkDashedBorder(
                                     color = chalkBorderColor,
                                     cornerRadius = animatedCorner,
                                     strokeWidth = resolvedWidth,
-                                    dashOn = if (isExpandedNow) 6.dp else 4.5.dp,
-                                    dashOff = if (isExpandedNow) 4.dp else 3.dp,
-                                    innerSeamColor = if (isExpandedNow) Color(0xFFF2EFE9).copy(alpha = 0.14f) else null
+                                    dashOn = if (isExpandedNow) TactileSurfaceTokens.CHALK_DASH_ON_DP.dp else 2.6.dp,
+                                    dashOff = if (isExpandedNow) TactileSurfaceTokens.CHALK_DASH_OFF_DP.dp else 2.8.dp,
+                                    innerSeamColor = if (isExpandedNow) Color(0xFFF2EFE9).copy(alpha = 0.11f) else null
                                 )
                             }
                         } else {

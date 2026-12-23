@@ -42,9 +42,9 @@ class ChalkDesignSystemTest {
 
     @Test
     fun chalkSurfaceTokens_enforceOpacityAndMaxFivePercentDustContract() {
-        assertEquals(1.5f, TactileSurfaceTokens.CHALK_STROKE_DP, 0.001f)
-        assertEquals(6f, TactileSurfaceTokens.CHALK_DASH_ON_DP, 0.001f)
-        assertEquals(4f, TactileSurfaceTokens.CHALK_DASH_OFF_DP, 0.001f)
+        assertEquals(1.25f, TactileSurfaceTokens.CHALK_STROKE_DP, 0.001f)
+        assertEquals(3.0f, TactileSurfaceTokens.CHALK_DASH_ON_DP, 0.001f)
+        assertEquals(3.2f, TactileSurfaceTokens.CHALK_DASH_OFF_DP, 0.001f)
         assertTrue(TactileSurfaceTokens.MAX_CHALK_DUST_ALPHA <= 0.05f)
 
         val palettes = buildList {
@@ -66,5 +66,37 @@ class ChalkDesignSystemTest {
             assertTrue("chalkInnerSeam must remain subtle (<= 0.16)", tokens.chalkInnerSeam.alpha <= 0.16f)
             assertTrue("chalkDivider must be visible", tokens.chalkDivider.alpha > 0f)
         }
+    }
+
+    @Test
+    fun computeRoundCapDashIntervals_compensatesCapExtensionAndHandlesSolidStroke() {
+        // Solid stroke when visual gap <= 0
+        val solid = TactileSurfaceTokens.computeRoundCapDashIntervals(
+            visualDashOnPx = 30f,
+            visualDashOffPx = 0f,
+            strokeWidthPx = 4f
+        )
+        assertEquals(null, solid)
+
+        // At 3x density: visualOn=9px (3.0dp), visualOff=9.6px (3.2dp), stroke=3.75px (1.25dp)
+        val intervals = TactileSurfaceTokens.computeRoundCapDashIntervals(
+            visualDashOnPx = 9.0f,
+            visualDashOffPx = 9.6f,
+            strokeWidthPx = 3.75f
+        )!!
+        assertEquals(2, intervals.size)
+        // With StrokeCap.Round, painted dash = effectiveOn + strokeWidthPx, painted gap = effectiveOff - strokeWidthPx
+        assertEquals(9.0f, intervals[0] + 3.75f, 0.001f)
+        assertEquals(9.6f, intervals[1] - 3.75f, 0.001f)
+        assertEquals(9.0f + 9.6f, intervals[0] + intervals[1], 0.001f)
+
+        // Degenerate tiny dash clamps safely > 0
+        val tiny = TactileSurfaceTokens.computeRoundCapDashIntervals(
+            visualDashOnPx = 2.0f,
+            visualDashOffPx = 6.0f,
+            strokeWidthPx = 4.0f
+        )!!
+        assertTrue("effectiveOn must stay positive", tiny[0] >= 0.5f)
+        assertTrue("effectiveOff must exceed stroke width so gap remains visible", tiny[1] > 4.0f)
     }
 }

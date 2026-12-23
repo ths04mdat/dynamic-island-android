@@ -52,11 +52,31 @@ object TactileSurfaceTokens {
     const val DOCK_CORNER_DP = 32f
     const val PILL_CORNER_DP = 999f
 
-    // Chalk-on-Blackboard stroke & dust constants (strictly <= 5% dust opacity)
-    const val CHALK_STROKE_DP = 1.5f
-    const val CHALK_DASH_ON_DP = 6f
-    const val CHALK_DASH_OFF_DP = 4f
+    // Chalk-on-Blackboard stroke & dust constants (strictly <= 5% dust opacity; refined preview-matched dash cadence)
+    const val CHALK_STROKE_DP = 1.25f
+    const val CHALK_DASH_ON_DP = 3.0f
+    const val CHALK_DASH_OFF_DP = 3.2f
     const val MAX_CHALK_DUST_ALPHA = 0.045f
+
+    /**
+     * Converts desired visual dash-on and dash-off lengths (in px) into Skia `dashPathEffect`
+     * intervals compensated for [androidx.compose.ui.graphics.StrokeCap.Round] cap extensions.
+     *
+     * Because round caps add `strokeWidthPx / 2` to both ends of each dash, uncompensated intervals
+     * paint dashes `strokeWidthPx` longer and gaps `strokeWidthPx` shorter than requested.
+     * Returns `null` when [visualDashOffPx] <= 0f (indicating a solid stroke).
+     */
+    fun computeRoundCapDashIntervals(
+        visualDashOnPx: Float,
+        visualDashOffPx: Float,
+        strokeWidthPx: Float
+    ): FloatArray? {
+        if (visualDashOffPx <= 0f) return null
+        val cap = strokeWidthPx.coerceAtLeast(0f)
+        val effectiveOn = (visualDashOnPx - cap).coerceAtLeast(0.5f)
+        val effectiveOff = (visualDashOffPx + cap).coerceAtLeast(cap + 0.5f)
+        return floatArrayOf(effectiveOn, effectiveOff)
+    }
 
     /**
      * Resolves opaque Soft Pastel Bento & Velvety Matte OLED surface tokens from [palette] and [zoneAccent].

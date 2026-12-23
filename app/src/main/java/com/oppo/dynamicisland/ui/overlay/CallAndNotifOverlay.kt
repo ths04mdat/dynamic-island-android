@@ -40,14 +40,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -559,9 +558,9 @@ internal fun ExpandedNotificationContent(
                         .chalkDashedBorder(
                             color = accent.copy(alpha = 0.56f),
                             cornerRadius = 999.dp,
-                            strokeWidth = 1.2.dp,
-                            dashOn = 4.dp,
-                            dashOff = 3.dp
+                            strokeWidth = 1.05.dp,
+                            dashOn = 2.2.dp,
+                            dashOff = 2.6.dp
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -611,7 +610,7 @@ internal fun ExpandedNotificationContent(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth()
                 )
-                // Chalk Blackboard Message Ticket (clean matte body + pastel chalk left rail, zero dust over text)
+                // Chalk Blackboard Message Ticket (clean matte body + curved flush pastel left border matching preview)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -622,18 +621,51 @@ internal fun ExpandedNotificationContent(
                             color = Color(0xFFF2EFE9).copy(alpha = 0.14f),
                             shape = RoundedCornerShape(12.dp)
                         )
-                        .drawBehind {
-                            val barW = 3.dp.toPx()
-                            val insetY = 6.dp.toPx()
-                            val barH = (size.height - insetY * 2f).coerceAtLeast(8.dp.toPx())
-                            drawRoundRect(
-                                color = accent.copy(alpha = 0.85f),
-                                topLeft = Offset(5.dp.toPx(), (size.height - barH) / 2f),
-                                size = Size(barW, barH),
-                                cornerRadius = CornerRadius(barW / 2f, barW / 2f)
-                            )
+                        .drawWithCache {
+                            val r = minOf(12.dp.toPx(), size.height / 2f)
+                            val barW = 3.dp.toPx().coerceAtMost((r - 0.5f).coerceAtLeast(0f))
+                            val barColor = accent.copy(alpha = 0.85f)
+                            val leftCrescent = if (size.height > 0f && size.width > 0f && barW > 0f) {
+                                Path().apply {
+                                    arcTo(
+                                        rect = Rect(0f, 0f, 2f * r, 2f * r),
+                                        startAngleDegrees = -90f,
+                                        sweepAngleDegrees = -90f,
+                                        forceMoveTo = true
+                                    )
+                                    lineTo(0f, size.height - r)
+                                    arcTo(
+                                        rect = Rect(0f, size.height - 2f * r, 2f * r, size.height),
+                                        startAngleDegrees = 180f,
+                                        sweepAngleDegrees = -90f,
+                                        forceMoveTo = false
+                                    )
+                                    arcTo(
+                                        rect = Rect(barW, size.height - 2f * r, 2f * r - barW, size.height),
+                                        startAngleDegrees = 90f,
+                                        sweepAngleDegrees = 90f,
+                                        forceMoveTo = false
+                                    )
+                                    lineTo(barW, r)
+                                    arcTo(
+                                        rect = Rect(barW, 0f, 2f * r - barW, 2f * r),
+                                        startAngleDegrees = 180f,
+                                        sweepAngleDegrees = 90f,
+                                        forceMoveTo = false
+                                    )
+                                    close()
+                                }
+                            } else {
+                                null
+                            }
+                            onDrawWithContent {
+                                drawContent()
+                                if (leftCrescent != null) {
+                                    drawPath(path = leftCrescent, color = barColor)
+                                }
+                            }
                         }
-                        .padding(start = 14.dp, end = 10.dp, top = 7.dp, bottom = 7.dp)
+                        .padding(start = 13.dp, end = 10.dp, top = 6.5.dp, bottom = 6.5.dp)
                 ) {
                     Text(
                         text = when {
@@ -663,8 +695,8 @@ internal fun ExpandedNotificationContent(
                                     color = ZoneCommsAccent.copy(alpha = 0.45f),
                                     cornerRadius = 12.dp,
                                     strokeWidth = 1.dp,
-                                    dashOn = 4.dp,
-                                    dashOff = 3.dp
+                                    dashOn = 2.4.dp,
+                                    dashOff = 2.6.dp
                                 )
                                 .clickable { coordinator.sendNotificationReply(item, preset) }
                                 .padding(horizontal = 9.dp, vertical = 5.dp)

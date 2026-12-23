@@ -166,9 +166,9 @@ internal fun ExpandedTimerContent(
                         .chalkDashedBorder(
                             color = accent.copy(alpha = 0.56f),
                             cornerRadius = 999.dp,
-                            strokeWidth = 1.2.dp,
-                            dashOn = 4.dp,
-                            dashOff = 3.dp
+                            strokeWidth = 1.05.dp,
+                            dashOn = 2.2.dp,
+                            dashOff = 2.6.dp
                         ),
                     contentAlignment = Alignment.Center
                 ) {

@@ -85,19 +85,31 @@ fun Modifier.chalkDashedBorder(
     val density = LocalDensity.current
     val outerStroke = remember(density, strokeWidth, dashOn, dashOff) {
         with(density) {
+            val widthPx = strokeWidth.toPx()
+            val intervals = TactileSurfaceTokens.computeRoundCapDashIntervals(
+                visualDashOnPx = dashOn.toPx(),
+                visualDashOffPx = dashOff.toPx(),
+                strokeWidthPx = widthPx
+            )
             Stroke(
-                width = strokeWidth.toPx(),
+                width = widthPx,
                 cap = StrokeCap.Round,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashOn.toPx(), dashOff.toPx()), 0f)
+                pathEffect = intervals?.let { PathEffect.dashPathEffect(it, 0f) }
             )
         }
     }
     val innerStroke = remember(density, dashOn, dashOff) {
         with(density) {
+            val innerWidthPx = 0.85.dp.toPx()
+            val intervals = TactileSurfaceTokens.computeRoundCapDashIntervals(
+                visualDashOnPx = dashOn.toPx() * 0.85f,
+                visualDashOffPx = dashOff.toPx() * 1.15f,
+                strokeWidthPx = innerWidthPx
+            )
             Stroke(
-                width = 0.9.dp.toPx(),
+                width = innerWidthPx,
                 cap = StrokeCap.Round,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashOn.toPx() * 0.75f, dashOff.toPx() * 1.2f), 3f)
+                pathEffect = intervals?.let { PathEffect.dashPathEffect(it, 2.5.dp.toPx()) }
             )
         }
     }
@@ -292,9 +304,9 @@ fun TactileIconBadge(
             .chalkDashedBorder(
                 color = tint.copy(alpha = 0.42f),
                 cornerRadius = 999.dp,
-                strokeWidth = 1.1.dp,
-                dashOn = 4.dp,
-                dashOff = 3.dp
+                strokeWidth = 1.05.dp,
+                dashOn = 2.4.dp,
+                dashOff = 2.6.dp
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -325,7 +337,7 @@ fun TactileZoneBadge(
         modifier = modifier
             .clip(CircleShape)
             .background(tokens.zoneBadgeBg)
-            .chalkDashedBorder(color = tint.copy(alpha = 0.45f), cornerRadius = 999.dp, strokeWidth = 1.dp, dashOn = 4.dp, dashOff = 3.dp)
+            .chalkDashedBorder(color = tint.copy(alpha = 0.45f), cornerRadius = 999.dp, strokeWidth = 1.dp, dashOn = 2.4.dp, dashOff = 2.6.dp)
             .padding(horizontal = 9.dp, vertical = 3.5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -396,9 +408,9 @@ fun TactileActionButton(
                     Modifier.chalkDashedBorder(
                         color = if (enabled) effectiveAccent.copy(alpha = 0.50f) else tokens.chalkDivider,
                         cornerRadius = 999.dp,
-                        strokeWidth = 1.3.dp,
-                        dashOn = 5.dp,
-                        dashOff = 3.5.dp
+                        strokeWidth = 1.15.dp,
+                        dashOn = 2.8.dp,
+                        dashOff = 3.0.dp
                     )
                 } else {
                     Modifier

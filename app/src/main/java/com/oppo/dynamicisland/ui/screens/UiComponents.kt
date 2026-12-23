@@ -212,9 +212,9 @@ fun ChalkSwitch(
             .chalkDashedBorder(
                 color = if (checked && enabled) accent.copy(alpha = 0.85f) else palette.textSecondary.copy(alpha = 0.42f),
                 cornerRadius = 999.dp,
-                strokeWidth = 1.4.dp,
-                dashOn = if (checked) 999.dp else 5.dp,
-                dashOff = if (checked) 0.dp else 3.5.dp
+                strokeWidth = 1.25.dp,
+                dashOn = if (checked) 999.dp else 2.6.dp,
+                dashOff = if (checked) 0.dp else 2.8.dp
             )
             .clickable(enabled = enabled, role = Role.Switch) { onCheckedChange(!checked) },
         contentAlignment = Alignment.CenterStart
@@ -497,9 +497,9 @@ fun SegmentedPillBar(
             .chalkDashedBorder(
                 color = tokens.chalkBorder,
                 cornerRadius = 999.dp,
-                strokeWidth = 1.25.dp,
-                dashOn = 5.dp,
-                dashOff = 3.5.dp
+                strokeWidth = 1.15.dp,
+                dashOn = 2.8.dp,
+                dashOff = 3.0.dp
             )
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
