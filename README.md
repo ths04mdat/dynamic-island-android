@@ -17,13 +17,13 @@ Built on the **v5.2.0 Tactile Bento & 100% Opaque Matte OLED** foundation and el
 ## Highlights
 
 ### v5.3.0 Rainbow Line Chalk & Matte OLED Design System
-- **100% Opaque Matte OLED Blackboard + Tactile Bento**: True `#000000` Island shell and `#0D0F12` / `#15181E` / `#1F242E` layered cards with dashed chalk borders (`drawWithContent`), `<= 4.5%` deterministic chalk dust (never over small text), 120Hz tactile mochi press physics, and zero blur/glass overdraw.
+- **100% Opaque Matte OLED Blackboard + Tactile Bento**: True `#000000` Island shell and `#0D0F12` / `#15181E` / `#1F242E` layered cards with round-cap compensated fine chalk dashed borders (`drawWithContent`, `1.25dp` stroke, `3.0dp` dash / `3.2dp` gap), `<= 4.5%` deterministic chalk dust (never over small text), 120Hz tactile mochi press physics, and zero blur/glass overdraw.
 - **129 Pure-Vector Chalk Icons (Single-Source 80/20 Pipeline)**: Authored in [`design-system/chalk-icons-catalog.json`](design-system/chalk-icons-catalog.json), validated with `scripts/validate_chalk_icons.mjs`, and compiled into `ChalkIcons.kt` (136 Android symbols, isolated `PathParser` per stroke) and `docs/js/icons.js` (125 Web keys) — 22.5% hero ToQGer Railway motifs + 77.5% crisp chalk system silhouettes.
 - **Vietnamese Display & Tabular Typography**: Bundled offline **Patrick Hand** (`>= 15sp` headers, station signs, song/sender titles, action labels) paired with **Be Vietnam Pro** / **IBM Plex Sans** (`tabularTextStyle()` enforcing `tnum` without falling back to system Roboto).
-- **ToQGer Station Dispatch & Full-Width Overlay Engine**:
+- **ToQGer Station Dispatch & Full-Width / Snug-Height Overlay Engine**:
   - **4-Station Floating Bottom Dock** with bottom scrim, symmetric **ChalkSwitch** toggles, and **ChalkRailwaySlider** tracks with slanted sleepers & rainbow chalk progress.
-  - **Station Dispatch Notification Panel**: `[🚂 App] ──╪──╪──╪── ● Now` railway header, single timestamp, chalk-accented blackboard message ticket, and `Patrick Hand` action pills.
-  - **True Edge-to-Edge Expanded Width**: Custom `OverlayRootContainer` signals `View.MEASURED_STATE_TOO_SMALL` to escape Android `ViewRootImpl`'s 320dp (`config_prefDialogWidth`) `WRAP_CONTENT` cap, expanding smoothly up to full physical display width (`360dp` edge-to-edge on 1080p @ 480dpi phones, up to `440dp` on wider displays).
+  - **Station Dispatch Notification Panel**: `[🚂 App] ──╪──╪──╪── ● Now` dp-scaled railway header, single timestamp, curved flush `3dp` pastel left ticket border (`drawWithCache` crescent matching Web Preview), and `Patrick Hand` action pills.
+  - **True Edge-to-Edge Width & Dynamic Anti-Squish Heights**: Custom `OverlayRootContainer` escapes Android's 320dp `WRAP_CONTENT` cap (`360dp` edge-to-edge on 1080p @ 480dpi, up to `440dp` on wider displays), while `resolveExpandedTopClearanceDp` & `resolveExpandedHeightDp` collapse every panel to its true snug height when pulled down (eliminating sagging floors and ensuring Media's `32dp` bottom dock never squishes with 1L/2L Lyrics or Queue open).
 
 ### Banking-Safe Dual-Mode Engine
 - **Banking-Safe Mode (Default — Zero Accessibility)**: Renders via `TYPE_APPLICATION_OVERLAY` + Android 15 `WindowContext` inside a silent foreground keep-alive host, keeping strict banking and ride-hailing apps (VietinBank, Techcombank, Vietcombank, Green SM, etc.) happy.
@@ -107,7 +107,7 @@ flowchart TD
 
 ### Build, Test & Install via ADB
 ```bash
-# 1. Run JVM unit tests (Lyrics parser, JSON backup, WCAG AA color contrast, OEM cutout, Calendar)
+# 1. Run all 72 JVM unit tests (Chalk WCAG AA, 136-icon PathParser, Overlay geometry, Lyrics, Backup, Calendar, StateEngine)
 ./gradlew testDebugUnitTest
 
 # 2. Build minified & shrunk Release APK (~4.9 MB)

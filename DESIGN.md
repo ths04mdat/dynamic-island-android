@@ -4,7 +4,7 @@
 > **Trường phái thị giác:** Vẽ tay nét phấn trên bảng đen (*Chalk-on-Blackboard*)  
 > **Chủ đề liên kết:** Tàu hỏa & Đường ray cầu vồng kiểu *ToQGer* (*Rainbow Line Express*)  
 > **Typography đã chốt:** `Patrick Hand` (tiêu đề / đồng hồ / nhãn lớn >= 15sp) + `Be Vietnam Pro` (mô tả / dòng cài đặt / số đếm `tabular-nums`)  
-> **Trạng thái duyệt:** Vertical Slice ([docs/chalk-preview.html](docs/chalk-preview.html)) đã được phê duyệt  
+> **Trạng thái:** Đã triển khai hoàn tất `v5.3.0` (Android Native + Web Preview + Vertical Slice [docs/chalk-preview.html](docs/chalk-preview.html))  
 > **Phạm vi áp dụng:** Đồng bộ 100% giữa Android Native (Kotlin + Jetpack Compose + `ImageVector`) và Web Preview (`docs/`)  
 > **Tài liệu kiến trúc gốc:** Giữ nguyên tại [docs/DESIGN.md](docs/DESIGN.md)
 
@@ -80,9 +80,11 @@ linear-gradient(90deg, #F49BA4 0%, #F7B28B 20%, #F6D88C 40%, #9BE0A5 60%, #8ECAE
 
 ## 3. Quy Chuẩn Bề Mặt, Viền Phấn & Nhiễu Bụi Phấn (<= 5%)
 
-1. **Viền phấn đứt & nét đôi nhẹ:**
-   - **Thẻ Bento cấp 1, Hộp thoại, Pill Mở Rộng:** Dùng viền đứt nét `1.5px dashed` với độ mờ phấn `28%–38%` (trạng thái thường dùng `--chalk-white` 26%; trạng thái kích hoạt dùng màu Zone tương ứng ở mức 48%–62%).
-   - **Nét đôi nhẹ (Double-stroke tùy chọn cho thẻ Hero / Pill Expanded):** Lớp viền thứ 2 cách `3px` vào trong, nét `1px dashed` ở độ mờ `<= 12%`, mô phỏng vết phấn lướt kép trên bảng.
+1. **Viền phấn đứt & nét đôi nhẹ (Đã bù đầu nét bo tròn `StrokeCap.Round`):**
+   - **Thẻ Bento cấp 1, Hộp thoại, Pill Mở Rộng:** Dùng viền đứt nét mảnh `1.25dp` (`1.5px` trên CSS) với nhịp đứt thực tế `3.0dp` nét / `3.2dp` hở (`computeRoundCapDashIntervals` trừ bù `strokeWidth` vào đoạn nét và cộng bù vào khoảng hở để đầu tròn `StrokeCap.Round` không làm nét bị dài thô), vẽ bằng `drawWithContent` đè sạch trên nền ambient glow ở độ mờ `28%–56%`.
+   - **Badge, vòng Avatar & nút hành động phụ:** Dùng nét mảnh `1.0–1.1dp`, nhịp `2.2–2.6dp` nét / `2.6–3.0dp` hở để đồng bộ độ tinh xảo 1:1 với bản Web Preview.
+   - **Nét đôi nhẹ (Double-stroke tùy chọn cho thẻ Hero / Pill Expanded):** Lớp viền thứ 2 cách `3.5dp` vào trong, nét `0.85dp dashed` ở độ mờ `<= 11%`, mô phỏng vết phấn lướt kép trên bảng.
+   - **Khung tin nhắn bảng đen (Notification Ticket):** Nền lì `#13171F`, viền phụ `1dp` (`#F2EFE9` 14%), kèm **viền nhấn trái `3dp` màu Zone bo cong ôm sát góc `12dp`** (vẽ bằng `Path` hình lưỡi liềm trong `drawWithCache` khớp 1:1 CSS `border-left: 3px solid; border-radius: 12px`).
    - **Ô con lồng bên trong (Inner Tiles / Setting Rows):** Không kẻ viền đứt rối mắt; chỉ phân tách bằng chênh lệch màu nền lì (`#15181E` → `#1F242E`) và đường kẻ phân cách mảnh `1px dashed` ở độ mờ `14%`.
 2. **Độ nhiễu bụi phấn (Chalk Dust Texture — Bắt buộc `opacity <= 5%`):**
    - Chỉ phủ trên lớp nền của **Thẻ Bento, Hộp thoại và vỏ Dynamic Island Mở Rộng**.
@@ -191,11 +193,8 @@ linear-gradient(90deg, #F49BA4 0%, #F7B28B 20%, #F6D88C 40%, #9BE0A5 60%, #8ECAE
 
 ---
 
-## 8. Lộ Trình Triển Khai
+## 8. Trạng Thái Triển Khai (`v5.3.0` — Hoàn Tất)
 
-1. **Bước 1 (Hiện tại — Chốt phong cách):** Tài liệu `DESIGN.md` + bản mẫu thử **Vertical Slice** tại [docs/chalk-preview.html](docs/chalk-preview.html) gồm:
-   - 10 icon đại diện (5 icon 20% ToQGer + 5 icon 80% hệ thống) kèm trình soi nét vẽ & mã `VectorDrawable`.
-   - 1 nhóm cài đặt Bento (Toggle + Railway Slider + Floating 4-Station Bottom Nav).
-   - 2 trạng thái Dynamic Island tương tác (Media + Notification, hỗ trợ bật/tắt Compact ↔ Expanded).
-2. **Bước 2 (Sau khi duyệt nét vẽ):** Mở rộng đủ bộ **125 icon nét phấn** dùng chung một nguồn path chuẩn cho cả `docs/js/icons.js` và `app/src/main/java/com/oppo/dynamicisland/ui/icons/ChalkIcons.kt`.
-3. **Bước 3:** Áp đồng bộ hệ bề mặt Bảng đen, Typography tiếng Việt (`Patrick Hand`/`Mali` + `Be Vietnam Pro`), thanh điều hướng 4 Nhà Ga và đường ray tiến trình lên toàn bộ ứng dụng Android v5.2.0+ và Web Preview.
+1. **Bước 1 (Hoàn tất):** Chốt `DESIGN.md` + bản mẫu thử Vertical Slice tại [docs/chalk-preview.html](docs/chalk-preview.html).
+2. **Bước 2 (Hoàn tất):** Hoàn thiện bộ **129 icon nét phấn vector thuần** dùng chung một nguồn tại `design-system/chalk-icons-catalog.json`, sinh tự động sang `ChalkIcons.kt` (136 biểu tượng Android) và `docs/js/icons.js` (125 khóa Web), `0` icon Material cũ còn sót, `0` `<filter>`/`feTurbulence`.
+3. **Bước 3 (Hoàn tất):** Đồng bộ 100% bề mặt Bảng đen OLED lì, Typography tiếng Việt (`Patrick Hand` + `Be Vietnam Pro` + `tabular-nums`), Thanh Dock 4 Nhà Ga, đường ray cầu vồng, Thông báo Nhà ga ToQGer, viền đứt bù `StrokeCap.Round`, chiều cao Expanded khít động & chống ép nút Lyrics trên cả Android Native lẫn Web Preview (`docs/`), xác minh bằng **72/72 JUnit tests** và bản Release APK ký sẵn trên OPPO A6 Pro 5G.

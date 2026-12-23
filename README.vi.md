@@ -1,18 +1,29 @@
-# Dynamic Island cho Android (`v5.0.0` — Liquid Glass Edition)
+# Dynamic Island cho Android (`v5.3.0` — Rainbow Line Chalk & Matte OLED Edition)
 
 [![Android CI](https://github.com/ths04mdat/dynamic-island-android/actions/workflows/android-ci.yml/badge.svg)](https://github.com/ths04mdat/dynamic-island-android/actions/workflows/android-ci.yml)
-[![Version](https://img.shields.io/badge/release-v5.0.0-89B4FA?style=flat)](https://github.com/ths04mdat/dynamic-island-android/releases/tag/v5.0.0)
+[![Version](https://img.shields.io/badge/release-v5.3.0-8ECAE6?style=flat)](https://github.com/ths04mdat/dynamic-island-android/releases/tag/v5.3.0)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0%20%2B%20Compose-CBA6F7?style=flat)](https://kotlinlang.org/)
 [![Android](https://img.shields.io/badge/Android-12%E2%80%9315%20(API%2031--35)-A6E3A1?style=flat)](https://developer.android.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F9E2AF?style=flat)](LICENSE)
 
-> **Ngôn ngữ:** [English (README.md)](README.md) • **Tiếng Việt**
+> **Ngôn ngữ:** [English (README.md)](README.md) • **Tiếng Việt** • [Hệ thống Thiết kế (`DESIGN.md`)](DESIGN.md)
 
 Ứng dụng **Dynamic Island 120Hz viết thuần Native Kotlin 2.0 + Jetpack Compose + Material 3**, siêu nhẹ (`< 5 MB`), không quảng cáo, không theo dõi dữ liệu và không chứa thư viện bên thứ ba nặng. Tối ưu chuyên sâu cho **OPPO / OnePlus / Realme (ColorOS 15)** đồng thời tự động thích ứng lỗ camera đa hãng (**Samsung, Xiaomi, Pixel, AOSP**).
+
+Xây dựng trên nền **v5.2.0 Tactile Bento & 100% Opaque Matte OLED** và nâng tầm trong **v5.3.0** với ngôn ngữ thị giác **Vẽ phấn trên bảng đen × Đường ray cầu vồng ToQGer (*Rainbow Line Chalk*)**, ứng dụng sở hữu **129 icon nét phấn vector thuần** (`0` bộ lọc SVG/blur), **Music Studio phong cách Chalk + Train Express**, **Thông báo Bảng tin Nhà ga ToQGer**, **mở rộng full chiều ngang & chiều cao khít động chống xệ/chống ép nút**, cùng **72 bài kiểm thử JUnit tự động**.
 
 ---
 
 ## Tính năng Nổi bật
+
+### 0. Hệ thống Thiết kế `v5.3.0` — Rainbow Line Chalk & Matte OLED
+- **Bảng đen OLED Lì 100% + Tactile Bento**: Vỏ Island `#000000` và các tầng thẻ `#0D0F12` / `#15181E` / `#1F242E` hoàn toàn không dùng blur/kính mờ, viền phấn đứt nét mảnh đã bù đầu nét bo tròn (`StrokeCap.Round`, `1.25dp`, `3.0dp` nét / `3.2dp` hở) vẽ đè sạch trên nền ambient glow (`drawWithContent`), bụi phấn `<= 4.5%` (tuyệt đối không phủ lên chữ nhỏ) và phản hồi chạm mềm *mochi* 120Hz.
+- **129 Icon Nét Phấn Vector Thuần (1 nguồn duy nhất 80/20)**: Quản lý tại [`design-system/chalk-icons-catalog.json`](design-system/chalk-icons-catalog.json), tự kiểm định bằng `scripts/validate_chalk_icons.mjs` và sinh đồng bộ sang `ChalkIcons.kt` (136 biểu tượng Android, cô lập `PathParser` theo từng nét) lẫn `docs/js/icons.js` (125 khóa Web) — 22.5% motif tàu hỏa ToQGer ở mặt tiền + 77.5% icon hệ thống nét phấn dễ nhận diện tức thì.
+- **Typography Tiếng Việt & Số Thẳng Hàng (`tnum`)**: Đóng gói offline **Patrick Hand** cho tiêu đề/tên ga/tên bài hát/nút hành động (`>= 15sp`, đủ chiều cao cho dấu kép tiếng Việt) kết hợp **Be Vietnam Pro** & **IBM Plex Sans** (`tabularTextStyle()` không bị rơi về Roboto hệ thống).
+- **Bảng Tin Nhà Ga & Động Cơ Hình Học Full-Width / Chiều Cao Khít Động**:
+  - **Thanh Dock 4 Nhà Ga** nổi có lớp scrim đáy, công tắc **ChalkSwitch** cân đối hai đầu và thanh trượt đường ray **ChalkRailwaySlider** có tà vẹt nghiêng & dải cầu vồng.
+  - **Thông báo Bảng tin Nhà ga**: Thanh điều độ `[🚂 App] ──╪──╪──╪── ● Now` chuẩn `dp`, 1 mốc giờ duy nhất, khung tin nhắn bảng đen có **viền trái `3dp` bo cong ôm sát góc `12dp`** khớp 1:1 bản Web Preview.
+  - **Thoát trần rộng `320dp` & Chiều cao khít chống xệ/chống ép nút**: `OverlayRootContainer` báo `MEASURED_STATE_TOO_SMALL` để kéo rộng sát mép màn hình (`360dp`–`440dp`); `resolveExpandedTopClearanceDp` & `resolveExpandedHeightDp` tự tính chiều cao khít theo từng loại panel và chừa đủ chiều cao ngăn **Lyrics 1L/2L, Queue, Sleep Timer** để hàng nút bottom `32dp` không bao giờ bị teo dẹt.
 
 ### 1. Kiến trúc Dual-Mode An toàn Ngân hàng (Banking-Safe)
 - **Mặc định chạy KHÔNG cần Dịch vụ Trợ năng (`AccessibilityService`)**: Sử dụng `TYPE_APPLICATION_OVERLAY` + `WindowContext` Android 15 để tương thích trơn tru với **VietinBank, Techcombank, Vietcombank, Green SM**...
@@ -45,7 +56,7 @@
 ## Cài đặt & Biên dịch
 
 ```powershell
-# 1. Chạy toàn bộ bộ kiểm thử tự động JUnit
+# 1. Chạy toàn bộ 72 bài kiểm thử tự động JUnit (Chalk WCAG AA, 136 icon PathParser, Hình học Overlay, Lyrics, Backup, Lịch)
 .\gradlew.bat testDebugUnitTest --console=plain
 
 # 2. Biên dịch bản Release APK (~4.9 MB, tự fallback chữ ký debug nếu chưa có signing.properties)
@@ -57,7 +68,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install_to_oppo.ps1
 > *Mẹo Banking-Safe*: Sau khi cài xong qua USB, hãy rút cáp và **tắt lại USB Debugging + Tùy chọn nhà phát triển** để mở app ngân hàng và Green SM bình thường.
 
 ## Bản Preview Tương tác & Tài liệu Chi tiết
-- **[Website Preview Tương tác (`docs/index.html`)](https://ths04mdat.github.io/dynamic-island-android/)** — trải nghiệm trực tiếp 100% tính năng, hiệu ứng, cử chỉ, 6 bộ màu, phông chữ, 4 tab App Cài đặt & toàn bộ 9 Dialogs trên trình duyệt (chi tiết tại [`docs/PREVIEW.md`](docs/PREVIEW.md))
+- **[Website Preview Tương tác (`docs/index.html`)](https://ths04mdat.github.io/dynamic-island-android/)** — trải nghiệm trực tiếp 100% giao diện `v5.3.0` Rainbow Line Chalk, thông báo Nhà ga ToQGer, Music Studio Chalk + Train, 6 bộ màu, phông Patrick Hand / Be Vietnam Pro / IBM Plex, 4 tab App Cài đặt & toàn bộ 9 Dialogs offline trên trình duyệt (xem [`docs/PREVIEW.md`](docs/PREVIEW.md) & [`docs/chalk-preview.html`](docs/chalk-preview.html))
+- [Hệ thống Thiết kế Rainbow Line Chalk (`DESIGN.md`)](DESIGN.md)
 - [Lịch sử thay đổi (`CHANGELOG.md`)](CHANGELOG.md)
 - [Đặc tả Kiến trúc ban đầu (`docs/DESIGN.md`)](docs/DESIGN.md)
 - [Báo cáo Tổng hợp Kỹ thuật & Sản phẩm (`docs/PROJECT_MASTER_SUMMARY.md`)](docs/PROJECT_MASTER_SUMMARY.md)
