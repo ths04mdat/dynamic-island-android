@@ -6,7 +6,7 @@
 [![Android](https://img.shields.io/badge/Android-12%E2%80%9315%20(API%2031--35)-A6E3A1?style=flat)](https://developer.android.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F9E2AF?style=flat)](LICENSE)
 
-> **Languages:** **English** • [Tiếng Việt (README.vi.md)](README.vi.md) • [Design System (`DESIGN.md`)](DESIGN.md)
+> **Languages:** **English** • [Tiếng Việt (README.vi.md)](README.vi.md) • [Design System (`DESIGN.md`)](DESIGN.md) • [**North-Star Audit & Roadmap (`v5.4 → v6.0`)**](docs/NORTH_STAR_AUDIT_AND_ROADMAP.md)
 
 A **native, zero-bloat, 120Hz Dynamic Island** built with **Kotlin 2.0 + Jetpack Compose + Material 3**, engineered from the ground up for centered and off-center punch-hole AMOLED Android devices (first-class tuning for **OPPO / OnePlus / Realme ColorOS 15** with Multi-OEM support for Samsung, Xiaomi, and Pixel).
 
@@ -123,6 +123,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install_to_oppo.ps1
 ---
 
 ## Documentation & Interactive Preview
+- **[North-Star Scientific Audit & Master Roadmap (`docs/NORTH_STAR_AUDIT_AND_ROADMAP.md`)](docs/NORTH_STAR_AUDIT_AND_ROADMAP.md)** — official engineering & UI/UX Pro Max audit for OPPO A6 Pro 5G (`CPH2781_16.0.5.1601`), locked `/grill-me` decisions, complete bug-fix playbook (`A1–A14`), 18-feature gap matrix, *Fluid Rail* responsive spec, and 4-release plan (`v5.4.0 → v6.0.0`) · [Project AI Rules (`AGENTS.md`)](AGENTS.md)
 - **[Interactive Live Web Preview (`docs/index.html`)](https://ths04mdat.github.io/dynamic-island-android/)** — experience 100% of v5.3.0 Rainbow Line Chalk states, ToQGer Station Dispatch notifications, Chalk + Train Media Deck, 6 Color Packs, Patrick Hand / Be Vietnam Pro / IBM Plex fonts, 4-Station Companion App & all 9 Dialogs live offline in your browser (see [`docs/PREVIEW.md`](docs/PREVIEW.md) & [`docs/chalk-preview.html`](docs/chalk-preview.html))
 - [Rainbow Line Chalk Design System (`DESIGN.md`)](DESIGN.md)
 - [Vietnamese README (`README.vi.md`)](README.vi.md)

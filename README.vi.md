@@ -6,7 +6,7 @@
 [![Android](https://img.shields.io/badge/Android-12%E2%80%9315%20(API%2031--35)-A6E3A1?style=flat)](https://developer.android.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F9E2AF?style=flat)](LICENSE)
 
-> **Ngôn ngữ:** [English (README.md)](README.md) • **Tiếng Việt** • [Hệ thống Thiết kế (`DESIGN.md`)](DESIGN.md)
+> **Ngôn ngữ:** [English (README.md)](README.md) • **Tiếng Việt** • [Hệ thống Thiết kế (`DESIGN.md`)](DESIGN.md) • [**Kim Chỉ Nam Kiểm Toán & Lộ Trình (`v5.4 → v6.0`)**](docs/NORTH_STAR_AUDIT_AND_ROADMAP.md)
 
 Ứng dụng **Dynamic Island 120Hz viết thuần Native Kotlin 2.0 + Jetpack Compose + Material 3**, siêu nhẹ (`< 5 MB`), không quảng cáo, không theo dõi dữ liệu và không chứa thư viện bên thứ ba nặng. Tối ưu chuyên sâu cho **OPPO / OnePlus / Realme (ColorOS 15)** đồng thời tự động thích ứng lỗ camera đa hãng (**Samsung, Xiaomi, Pixel, AOSP**).
 
@@ -68,6 +68,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install_to_oppo.ps1
 > *Mẹo Banking-Safe*: Sau khi cài xong qua USB, hãy rút cáp và **tắt lại USB Debugging + Tùy chọn nhà phát triển** để mở app ngân hàng và Green SM bình thường.
 
 ## Bản Preview Tương tác & Tài liệu Chi tiết
+- **[Báo Cáo Kiểm Toán Khoa Học & Kim Chỉ Nam Phát Triển (`docs/NORTH_STAR_AUDIT_AND_ROADMAP.md`)](docs/NORTH_STAR_AUDIT_AND_ROADMAP.md)** — tài liệu định hướng chính thức đã chốt qua `/grill-me` cho OPPO A6 Pro 5G (`CPH2781_16.0.5.1601`), gồm 8 quyết định bất biến, phương án vá 14 lỗi thuật toán (`A1–A14`), ma trận 18 tính năng còn thiếu, đặc tả *Fluid Rail Responsive Engine* và kế hoạch 4 đợt phát hành (`v5.4.0 → v6.0.0`) · [Luật dự án (`AGENTS.md`)](AGENTS.md)
 - **[Website Preview Tương tác (`docs/index.html`)](https://ths04mdat.github.io/dynamic-island-android/)** — trải nghiệm trực tiếp 100% giao diện `v5.3.0` Rainbow Line Chalk, thông báo Nhà ga ToQGer, Music Studio Chalk + Train, 6 bộ màu, phông Patrick Hand / Be Vietnam Pro / IBM Plex, 4 tab App Cài đặt & toàn bộ 9 Dialogs offline trên trình duyệt (xem [`docs/PREVIEW.md`](docs/PREVIEW.md) & [`docs/chalk-preview.html`](docs/chalk-preview.html))
 - [Hệ thống Thiết kế Rainbow Line Chalk (`DESIGN.md`)](DESIGN.md)
 - [Lịch sử thay đổi (`CHANGELOG.md`)](CHANGELOG.md)
